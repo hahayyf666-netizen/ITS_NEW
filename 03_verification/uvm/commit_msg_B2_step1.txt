@@ -1,0 +1,65 @@
+B2 step 1: prove the H-result sample edge, replace cg_sat with out_rail + clip_signed10
+
+B2 第一步的两件事一起进:先把采样沿证出来,再用两个新覆盖组替换 cg_sat。
+
+采样沿(b2_h_sample.py + TB 的 +H_AUDIT 记录)
+--------------------------------------------------
+记录三种行:H 行是 clocking block 采的 fire 与四个裁剪前 signed16 lane,
+HP 行是同一个边沿之后(隔 1ps)的裸读,O 行是 DUT 自己的 output_fire 与
+output_index,R 行是不带 clocking、不带延迟的裸读。
+
+single_tu(w=4 h=4)判定结果:fires=4 outputs=4 paired=4 mismatches=0,
+adjacent_differing=3,post_edge_observed=4 / post_edge_all_zero=4,
+cb_vs_raw_disagree=0。四组裁剪前 lane 裁剪后与 DUT 发出的输出字逐 lane 相等,
+且相邻两拍数据各不相同——采到的四个值确实属于该次 H 结果。
+post_edge_all_zero 说明裁剪前 lane 是一拍脉冲:边沿之后再采只能拿到 0,
+所以"边沿之后采样"根本得不到这些值,两个采样时刻是可区分的。
+
+途中实测到两条环境事实,已写进 its_if.sv 的注释,不是绕过去:
+1. clocking block 必须由 clocking event 触发(always @(cb_h))。写成
+   always @(posedge clk) 读 cb_h 会拿到上一个 clocking event 的采样,整整早
+   一拍——req 序列与 pin model 逐拍比对证实了这一点。改对之后 cb 与裸读在
+   共同边沿上逐值相同。
+2. $finish 落在最后一拍的 Active 区,clocking 事件不再触发,而每个 TU 的最后
+   一拍正好是 ±rail 最可能的来源。所以握手侧改用 R 行(裸读)配对,它跑满了
+   全部拍;O 行与 R 行在共同边沿上互相核对,0 处不一致。
+
+覆盖模型(its_uvm_pkg.sv / run_regress.py)
+--------------------------------------------------
+cg_sat 整组删除,换成:
+- out_rail:握手成功时按 10bit lane 分类 -512 / -511..510 / +511,三 bin。
+  在 its_out_coverage 里从 monitor 的 item.data 取,与 scoreboard 逐拍比对
+  过的是同一份数据。
+- clip_signed10:新增 its_h_item(四个裁剪前 lane),monitor 在 dbg_h_fire 上
+  发到 ap_h,并且只在 dbg_final_saturate 为 1 时发——这个信号接的是
+  dut.FINAL_SATURATE 参数本身,不是抄进 TB 的常数。逐 lane 记 >511 / <-512
+  两 bin。裁剪后的字里这两个值已经不存在,所以必须走裁剪前的通路。
+
+分母从 7 组 54 bin 变为 8 组 56 bin(54 - 3 + 5)。merge_coverage() 同时修掉
+了一处会让覆盖率虚高的行为:分母原先取自"这一轮实际报出来的组",某组整组缺
+失时分母会缩小、百分比反而上升;现在分母固定取 CG_TOTALS,缺失的组按 0/N 计
+并记进 missing_groups。
+
+实测(25 用例全 PASS,输入指纹 bf1322e14e39947f)
+--------------------------------------------------
+8 组 56 bin,命中 54/56 = 96.43%。out_rail 3/3、clip_signed10 2/2 全中,
+未命中的两 bin 仍是 stall_phase 的 lfnst 与 compute(B1 就在,本轮不动;
+RTL 1354 行把 compute_valid 门在 !output_active 上,两者构造上不共存)。
+
+按 lane 累加的计数与另一条独立通路互校:
+- single_tu:out_rail neg=6 mid=4 pos=6 与 CSV 记录逐 lane 相同;
+  clip_signed10 over=6 under=6,h_results=4 与记录的 4 次 fire 相同。
+- sweep / multi_tu_16 / rand:h_results 分别为 45636 / 524 / 2472,
+  与这三例报出的 beats 45636 / 524 / 2472 完全相等——一个 H 结果对应一拍。
+- out_rail 总数恒为 4 x beats(sweep 79527+46748+56269 = 182544 = 4x45636),
+  且 pos rail 计数不小于 over 计数(sweep 56269 vs 56232):差值正是那条恰好
+  等于 511 的 lane,它落在 rail 上但不属于"大于 511",两组定义没有互相污染。
+
+边界自检(b2_h_sample.py,无 DUT 参与):511 落 pos_rail、512 落 pos_rail 且算
+over、510 落 mid、-512 落 neg_rail 但不算 under、-513 落 neg_rail 且算 under、-511
+落 mid、±极值。旧 cg_sat 用 10'h1FF/10'h200 判轨,与新定义一致,但它把四个
+lane 折成一个分类,一个结果同时含正负裁剪时会丢掉一边。
+
+诚实边界:56 个 bin 里 54 个命中,不等于 B3 定标完成;采样证据钉住的是采样
+时刻与归属关系,不涉及 UVM 内部区域语义;out_rail 与 clip_signed10 的计数来自
+不同总体(输出拍 vs H 结果),在 beat==h_result 的用例上才逐条可比。

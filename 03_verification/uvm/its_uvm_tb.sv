@@ -49,6 +49,16 @@ module its_uvm_tb;
     assign dif.dbg_lfnst_busy    = dut.lfnst_busy;
     assign dif.dbg_kernel_busy   = dut.kernel_busy;
     assign dif.dbg_output_active = dut.output_active;
+    // The parameter, not a copy of its value: if a run ever elaborates the
+    // wrapper with FINAL_SATURATE=0 the clip coverage switches itself off.
+    assign dif.dbg_final_saturate = dut.FINAL_SATURATE;
+    assign dif.dbg_out_fire      = dut.output_fire;
+    assign dif.dbg_out_index     = dut.output_index;
+    assign dif.dbg_h_fire        = dut.horizontal_result_fire;
+    assign dif.dbg_h_lane0       = dut.kernel_out_data[15:0];
+    assign dif.dbg_h_lane1       = dut.kernel_out_data[31:16];
+    assign dif.dbg_h_lane2       = dut.kernel_out_data[47:32];
+    assign dif.dbg_h_lane3       = dut.kernel_out_data[63:48];
 
     // Grant-profile audit.  One CSV row per rising clock edge, recording what the
     // DUT actually saw on that edge rather than what the driver believes it
@@ -71,6 +81,87 @@ module its_uvm_tb;
 
     final begin
         if (audit_fd != 0) $fclose(audit_fd);
+    end
+
+    // Horizontal-result audit.  Two kinds of row, both sampled through the
+    // interface's #1step clocking block:
+    //   H,time,fire,pre0..pre3,post0..post3
+    //       pre*  are the lanes as sampled for the cycle the fire belongs to;
+    //       post* are the same four signals read one picosecond later, i.e. after
+    //             the edge has been processed.  They exist to show that the two
+    //             differ in exactly the one-cycle way, which is the difference
+    //             between "this H result's data" and "the next one's".
+    //   O,time,w0..w3
+    //       the four 10-bit lanes of a completed external output handshake.
+    // The judge pairs the k-th fire with the k-th handshake and checks that the
+    // clipped lanes of the former are the lanes of the latter.
+    int    h_fd = 0;
+    string h_path;
+    initial begin
+        if ($value$plusargs("H_AUDIT=%s", h_path))
+            h_fd = $fopen(h_path, "w");
+    end
+
+    always @(dif.cb_h) begin : h_audit
+        if (h_fd != 0) begin
+            automatic logic signed [15:0] p0, p1, p2, p3;
+            automatic logic signed [15:0] q0, q1, q2, q3;
+            automatic logic [39:0]        word;
+            automatic logic               vld, req, act, fire, ofire;
+            automatic logic [11:0]        oidx;
+            time                t;
+            t  = $time;
+            // Capture every clocking-block sample before anything can delay this
+            // block.  A clocking block input read after a delay follows the live
+            // signal in ModelSim, so a condition evaluated after the #1ps below
+            // would describe the next cycle - which is exactly the off-by-one
+            // this audit exists to rule out.
+            p0 = dif.cb_h.dbg_h_lane0;
+            p1 = dif.cb_h.dbg_h_lane1;
+            p2 = dif.cb_h.dbg_h_lane2;
+            p3 = dif.cb_h.dbg_h_lane3;
+            word = dif.cb_h.it_data_out;
+            fire = dif.cb_h.dbg_h_fire;
+            vld  = dif.cb_h.it_data_out_vld;
+            req  = dif.cb_h.it_data_out_req;
+            act  = dif.cb_h.dbg_output_active;
+            ofire = dif.cb_h.dbg_out_fire;
+            oidx  = dif.cb_h.dbg_out_index;
+            $fdisplay(h_fd, "H,%0t,%b,%0d,%0d,%0d,%0d,%b,%b,%b,%b,%0d",
+                      t, fire, p0, p1, p2, p3, vld, req, act, ofire, oidx);
+            // Emit the handshake record before the delay below.  A @(posedge)
+            // block that delays can be suspended by $finish on the last edge,
+            // and the last beat of a TU is exactly the one that matters for
+            // the +511 / -512 bins, so it must not depend on surviving the delay.
+            if (ofire === 1'b1)
+                $fdisplay(h_fd, "O,%0t,%0d,%0d,%0d,%0d,%0d", t, oidx,
+                          $signed(word[9:0]), $signed(word[19:10]),
+                          $signed(word[29:20]), $signed(word[39:30]));
+            #1ps;
+            q0 = dif.dbg_h_lane0;
+            q1 = dif.dbg_h_lane1;
+            q2 = dif.dbg_h_lane2;
+            q3 = dif.dbg_h_lane3;
+            $fdisplay(h_fd, "HP,%0t,%0d,%0d,%0d,%0d", t, q0, q1, q2, q3);
+        end
+    end
+
+    // A parallel reader that uses no clocking block and no delay: this is what a
+    // plain @(posedge clk) consumer (the UVM monitor) sees at the same edge.  It
+    // exists so the two sampling conventions can be compared on real data
+    // instead of being assumed to agree.
+    always @(posedge clk) begin : r_audit
+        if (h_fd != 0)
+            $fdisplay(h_fd, "R,%0t,%b,%b,%0d,%0d,%0d,%0d,%b",
+                      $time, dif.it_data_out_vld, dif.it_data_out_req,
+                      $signed(dif.it_data_out[9:0]),
+                      $signed(dif.it_data_out[19:10]),
+                      $signed(dif.it_data_out[29:20]),
+                      $signed(dif.it_data_out[39:30]), dif.it_done);
+    end
+
+    final begin
+        if (h_fd != 0) $fclose(h_fd);
     end
 
 endmodule

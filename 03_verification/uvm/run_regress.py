@@ -50,7 +50,8 @@ CG_TOTALS = {
     "xform": 9,
     "lfnst_mode": 3,
     "lfnst_idx": 4,
-    "sat": 3,
+    "out_rail": 3,
+    "clip_signed10": 2,
     "backpressure": 4,
     "stall_phase": 6,
 }
@@ -73,6 +74,9 @@ FINGERPRINT_FILES = list(env_mod.RTL) + list(env_mod.SRC) + [
     # change here can turn a stored result into a claim nobody re-checked.
     HERE / "b1_grant_audit.py",
     HERE / "b1_pin_model.py",
+    # B2 sampling judge: decides whether the H-result record is trusted, so it is
+    # an input to the verdict in exactly the same sense as the directed judge.
+    HERE / "b2_h_sample.py",
     HERE / "its_check_selftest_tb.sv",
     OUT / "unified_gate_c_vectors.txt",
     ROOT / "03_verification/sim/rom_coeffs.hex",
@@ -720,7 +724,14 @@ def coverage_bins(fields):
 
 
 def merge_coverage(per_run):
-    """Union of hit bins across runs, reported per group."""
+    """Union of hit bins across runs, reported per group.
+
+    The denominator comes from CG_TOTALS, never from the bins a run happened to
+    mention.  Taking it from the observed keys let a run that never reported a
+    group at all shrink the denominator and raise the percentage - the exact
+    failure mode a coverage number must not have.  A group that is missing from
+    the merged data is now pinned at 0/N and named in "missing".
+    """
     merged = {}
     for bins in per_run:
         for group, hits in bins.items():
@@ -729,17 +740,27 @@ def merge_coverage(per_run):
                 acc[binn] = acc.get(binn, 0) + n
     report = {}
     total_hit = total_bins = 0
-    for group, hits in merged.items():
-        total = CG_TOTALS.get(group)
+    missing = []
+    for group, total in CG_TOTALS.items():
+        hits = merged.get(group, {})
         hit_bins = sum(1 for n in hits.values() if n > 0)
-        if total:
-            report[group] = {
-                "hit_bins": hit_bins,
-                "total_bins": total,
-                "pct": round(100.0 * hit_bins / total, 2),
-            }
-            total_hit += hit_bins
-            total_bins += total
+        if not hits:
+            missing.append(group)
+        report[group] = {
+            "hit_bins": hit_bins,
+            "total_bins": total,
+            "pct": round(100.0 * hit_bins / total, 2),
+        }
+        total_hit += hit_bins
+        total_bins += total
+    for group, hits in merged.items():
+        if group not in CG_TOTALS:
+            # A group the runner does not know the size of cannot be scored;
+            # reporting it is better than silently dropping it.
+            hit_bins = sum(1 for n in hits.values() if n > 0)
+            report[group] = {"hit_bins": hit_bins, "total_bins": None,
+                             "pct": None}
+            missing.append(group)
     if total_bins:
         # Flat bin-hit ratio over all groups.  This weighting differs from
         # a covergroup's get_coverage() on partial runs, but the two agree at
@@ -748,6 +769,7 @@ def merge_coverage(per_run):
             "hit_bins": total_hit,
             "total_bins": total_bins,
             "pct": round(100.0 * total_hit / total_bins, 2),
+            "missing_groups": missing,
         }
     return report
 

@@ -212,7 +212,8 @@ def stage_run(only):
                       f" overlap={saw_overlap}")
         print(f"{status} err={n_err} fatal={fatal}{detail} ({dt:.0f}s)", flush=True)
         if cg:
-            for k in ("shape", "xform", "lfnst", "sat", "backpressure", "stall_phase"):
+            for k in ("shape", "xform", "lfnst_mode", "lfnst_idx", "out_rail",
+                      "clip_signed10", "backpressure", "stall_phase"):
                 if k in cg:
                     print(f"        cg {k:<14} {cg[k]['pct']:6.2f}%  bins={cg[k]['bins']}",
                           flush=True)
@@ -233,7 +234,11 @@ def stage_run(only):
             "xform":        "complete: DCT-II / DST-VII / DCT-VIII on both axes",
             "lfnst_mode":   "complete: off / set1 / set2",
             "lfnst_idx":    "complete: idx 0..3",
-            "sat":          "complete: no-clamp / positive rail / negative rail",
+            "out_rail":     "complete: -512 rail / in-range / +511 rail, per lane",
+            "clip_signed10": (
+                "complete: a pre-clip lane above 511 and one below -512 were both "
+                "observed, so the adapter is clamping in both directions"
+            ),
             "backpressure": "complete: depth 0 / 1 / 2 / >=3",
             "stall_phase": (
                 "4 of 6 reachable. lfnst and compute can never coincide with an "

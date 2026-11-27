@@ -22,6 +22,9 @@ package its_uvm_pkg;
     `uvm_analysis_imp_decl(_expected)
     `uvm_analysis_imp_decl(_actual)
     `uvm_analysis_imp_decl(_err)
+    // A subscriber can serve two item types only through the decl macro: SV has
+    // no function overloading, so a second write() in the same class is an error.
+    `uvm_analysis_imp_decl(_h)
 
     // ------------------------------------------------------------------
     // Transaction: one transform unit (TU) with its independent golden beats
@@ -172,6 +175,31 @@ package its_uvm_pkg;
 
         function new(string name = "its_out_item");
             super.new(name);
+        endfunction
+    endclass
+
+    // ------------------------------------------------------------------
+    // One H result as observed at the wrapper's horizontal drain, before the
+    // final 10-bit adapter clamps it.  Four signed 16-bit lanes; horizontal_
+    // result_fire is what makes them one result rather than four unrelated
+    // values, so the monitor emits this item only on that pulse.
+    //
+    // This is the only place the pre-clip values exist: the output beat carries
+    // the clamped 10-bit words, so a >511 or <-512 lane can never be recovered
+    // from the beat stream.
+    // ------------------------------------------------------------------
+    class its_h_item extends uvm_object;
+        int signed lanes[4];
+
+        `uvm_object_utils(its_h_item)
+
+        function new(string name = "its_h_item");
+            super.new(name);
+        endfunction
+
+        function string convert2string();
+            return $sformatf("H result %0d/%0d/%0d/%0d",
+                             lanes[0], lanes[1], lanes[2], lanes[3]);
         endfunction
     endclass
 
@@ -1468,6 +1496,9 @@ package its_uvm_pkg;
         virtual its_if               vif;
         uvm_analysis_port #(its_out_item) ap;
         uvm_analysis_port #(its_out_item) ap_err;
+        // One item per H result, carrying the four pre-clip lanes.
+        uvm_analysis_port #(its_h_item)   ap_h;
+        int unsigned h_results = 0;
         bit prev_error = 1'b0;
 
         // --------------------------------------------------------------
@@ -1508,6 +1539,7 @@ package its_uvm_pkg;
             super.build_phase(phase);
             ap     = new("ap", this);
             ap_err = new("ap_err", this);
+            ap_h   = new("ap_h", this);
             if (!uvm_config_db #(virtual its_if)::get(this, "", "vif", vif))
                 `uvm_fatal("ITS_MON", "monitor has no virtual interface in config db")
         endfunction
@@ -1603,6 +1635,23 @@ package its_uvm_pkg;
                         `uvm_error("ITS_IN_VLD_NO_REQ",
                                    $sformatf("stimulus presented in_vld while in_req low: addr=%0h t=%0t",
                                              vif.it_data_addr, $time))
+                    end
+                end
+
+                // ---- H result: the four pre-clip lanes -------------------
+                // Sampled at the same posedge as everything else here; B2 step 1
+                // measured this read to equal the clocking-block sample on every
+                // shared edge, so the association below is not an assumption.
+                if (vif.dbg_h_fire === 1'b1) begin
+                    h_results++;
+                    if (vif.dbg_final_saturate === 1'b1) begin
+                        its_h_item h;
+                        h = its_h_item::type_id::create("h");
+                        h.lanes[0] = $signed(vif.dbg_h_lane0);
+                        h.lanes[1] = $signed(vif.dbg_h_lane1);
+                        h.lanes[2] = $signed(vif.dbg_h_lane2);
+                        h.lanes[3] = $signed(vif.dbg_h_lane3);
+                        ap_h.write(h);
                     end
                 end
 
@@ -1927,19 +1976,40 @@ package its_uvm_pkg;
     class its_out_coverage extends uvm_subscriber #(its_out_item);
 
         int unsigned n_beats = 0;
-        int unsigned sat_hit[3];        // none / positive clamp / negative clamp
+        int unsigned rail_hit[3];       // -512 / -511..510 / +511, per lane
+        int unsigned clip_hit[2];       // >511 / <-512 on a pre-clip lane
         int unsigned depth_hit[4];      // 0 / 1 / 2 / 3+
         int unsigned phase_hit[6];      // five stages + no_stall
 
-        int unsigned cur_sat, cur_depth, cur_phase;
+        int unsigned cur_rail, cur_clip, cur_depth, cur_phase;
 
-        covergroup cg_sat;
+        // Pre-clip lanes arrive on their own port, not on the beat stream: the
+        // beat carries the clamped word, where a >511 lane no longer exists.
+        // write_h comes from the uvm_analysis_imp_decl(_h) at package scope.
+        uvm_analysis_imp_h #(its_h_item, its_out_coverage) imp_h;
+        int unsigned n_h_results = 0;
+
+        // Which 10-bit value each clamp rail carries.  The adapter clamps to
+        // +511 and -512, so the rails are those two values and nothing else.
+        localparam logic signed [9:0] RAIL_POS = 10'sd511;
+        localparam logic signed [9:0] RAIL_NEG = -10'sd512;
+
+        covergroup cg_rail;
             option.per_instance = 1;
-            option.name         = "its_sat";
-            cp_sat: coverpoint cur_sat {
-                bins none[]  = {0};
-                bins pos[]   = {1};
-                bins neg[]   = {2};
+            option.name         = "its_out_rail";
+            cp_rail: coverpoint cur_rail {
+                bins neg_rail[] = {0};
+                bins mid[]      = {1};
+                bins pos_rail[] = {2};
+            }
+        endgroup
+
+        covergroup cg_clip;
+            option.per_instance = 1;
+            option.name         = "its_clip_signed10";
+            cp_clip: coverpoint cur_clip {
+                bins over[]  = {0};
+                bins under[] = {1};
             }
         endgroup
 
@@ -1971,28 +2041,49 @@ package its_uvm_pkg;
 
         function new(string name, uvm_component parent);
             super.new(name, parent);
-            cg_sat   = new();
+            imp_h    = new("imp_h", this);
+            cg_rail  = new();
+            cg_clip  = new();
             cg_depth = new();
             cg_phase = new();
         endfunction
 
+        // One H result, four pre-clip lanes.  Each lane is classified on its own:
+        // a single result can carry a positive and a negative clip at once, and
+        // folding the four into one class per result would lose that.
+        function void write_h(its_h_item t);
+            n_h_results++;
+            for (int i = 0; i < 4; i++) begin
+                if (t.lanes[i] > 511) begin
+                    cur_clip = 0;
+                    clip_hit[0]++;
+                    cg_clip.sample();
+                end else if (t.lanes[i] < -512) begin
+                    cur_clip = 1;
+                    clip_hit[1]++;
+                    cg_clip.sample();
+                end
+                // A lane inside [-512:511] is not a clip event; the in-range
+                // distribution is what out_rail measures, on the clamped word.
+            end
+        endfunction
+
+        // One 10-bit lane of a handshake word, against the two clamp rails.
+        function automatic int unsigned rail_of(logic signed [9:0] v);
+            if (v == RAIL_NEG) return 0;
+            if (v == RAIL_POS) return 2;
+            return 1;
+        endfunction
+
         function void write(its_out_item t);
-            int unsigned cls = 0;
             its_out_item item;
             item = t;
             n_beats++;
-            // A word saturates when any 10-bit lane sits on the clamp rail.
-            foreach (item.data[i]) begin
-                if (item.data[i*10 +: 10] == 10'h1FF) cls = 1;
+            for (int i = 0; i < 4; i++) begin
+                cur_rail = rail_of($signed(item.data[i*10 +: 10]));
+                rail_hit[cur_rail]++;
+                cg_rail.sample();
             end
-            foreach (item.data[i]) begin
-                if (item.data[i*10 +: 10] == 10'h200) begin
-                    cls = (cls == 1) ? 0 : 2;
-                end
-            end
-            cur_sat = cls;
-            cg_sat.sample();
-            sat_hit[cls]++;
 
             cur_depth = (item.stall_depth >= 3) ? 3 : item.stall_depth;
             cg_depth.sample();
@@ -2014,15 +2105,21 @@ package its_uvm_pkg;
         endfunction
 
         function void report_phase(uvm_phase phase);
-            int unsigned sat_bins = 0, depth_bins = 0, phase_bins = 0;
+            int unsigned rail_bins = 0, clip_bins = 0, depth_bins = 0;
+            int unsigned phase_bins = 0;
             super.report_phase(phase);
-            foreach (sat_hit[i])   if (sat_hit[i]   > 0) sat_bins++;
+            foreach (rail_hit[i])  if (rail_hit[i]  > 0) rail_bins++;
+            foreach (clip_hit[i])  if (clip_hit[i]  > 0) clip_bins++;
             foreach (depth_hit[i]) if (depth_hit[i] > 0) depth_bins++;
             foreach (phase_hit[i]) if (phase_hit[i] > 0) phase_bins++;
             `uvm_info("ITS_CG",
-                      $sformatf("ITS_CG sat %.2f bins=%0d/3 none=%0d pos=%0d neg=%0d",
-                                cg_sat.get_coverage(), sat_bins, sat_hit[0],
-                                sat_hit[1], sat_hit[2]), UVM_LOW)
+                      $sformatf("ITS_CG out_rail %.2f bins=%0d/3 neg=%0d mid=%0d pos=%0d",
+                                cg_rail.get_coverage(), rail_bins, rail_hit[0],
+                                rail_hit[1], rail_hit[2]), UVM_LOW)
+            `uvm_info("ITS_CG",
+                      $sformatf("ITS_CG clip_signed10 %.2f bins=%0d/2 over=%0d under=%0d h_results=%0d",
+                                cg_clip.get_coverage(), clip_bins, clip_hit[0],
+                                clip_hit[1], n_h_results), UVM_LOW)
             `uvm_info("ITS_CG",
                       $sformatf("ITS_CG backpressure %.2f bins=%0d/4 d0=%0d d1=%0d d2=%0d d3plus=%0d",
                                 cg_depth.get_coverage(), depth_bins,
@@ -2084,6 +2181,7 @@ package its_uvm_pkg;
             mon.ap_err.connect(sb.imp_err);
             drv.ap_expected.connect(desc_cov.analysis_export);
             mon.ap.connect(out_cov.analysis_export);
+            mon.ap_h.connect(out_cov.imp_h);
             // The virtual sequencer only holds handles; it is not connected to
             // any driver itself.
             vseqr.in_seqr    = seqr;
@@ -2228,7 +2326,11 @@ package its_uvm_pkg;
                 $fdisplay(fd, "cg.lfnst_idx.%0d=%0d", i,
                           env.desc_cov.lfnst_idx_hit[i]);
             for (int i = 0; i < 3; i++)
-                $fdisplay(fd, "cg.sat.%0d=%0d", i, env.out_cov.sat_hit[i]);
+                $fdisplay(fd, "cg.out_rail.%0d=%0d", i,
+                          env.out_cov.rail_hit[i]);
+            for (int i = 0; i < 2; i++)
+                $fdisplay(fd, "cg.clip_signed10.%0d=%0d", i,
+                          env.out_cov.clip_hit[i]);
             for (int i = 0; i < 4; i++)
                 $fdisplay(fd, "cg.backpressure.%0d=%0d", i,
                           env.out_cov.depth_hit[i]);

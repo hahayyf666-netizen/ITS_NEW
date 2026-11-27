@@ -46,6 +46,53 @@ interface its_if (input logic clk);
     bit          dbg_grant_run;
     int          dbg_grant_deep;
 
+    // Horizontal-result taps for the output-rail coverage.  kernel_out_data holds
+    // the four pre-clip signed 16-bit lanes the wrapper is about to write into
+    // the four banks; horizontal_result_fire is the combinational condition that
+    // makes those four values one H result.  Both come out of the same
+    // combinational cone, so they describe the same cycle - but only if they are
+    // sampled at the same instant.
+    logic               dbg_out_fire;   // the DUT's own output_fire
+    logic [11:0]        dbg_out_index;  // the DUT's own output_index
+    logic               dbg_h_fire;
+    logic signed [15:0] dbg_h_lane0;
+    logic signed [15:0] dbg_h_lane1;
+    logic signed [15:0] dbg_h_lane2;
+    logic signed [15:0] dbg_h_lane3;
+    // The wrapper's FINAL_SATURATE parameter, carried on the interface so the
+    // clip coverage is gated on the value the DUT was actually elaborated with
+    // rather than on a number copied into the testbench.
+    logic               dbg_final_saturate;
+
+    // Every coverage sample in this interface goes through here, with an explicit
+    // #1step input skew.
+    //
+    // Measured on this testbench (single_tu, B2 step 1): a clocking-block read
+    // gives the values the DUT acted on at the edge *only* when the reading
+    // process is triggered by the clocking event itself (`always @(cb_h)`).  A
+    // process triggered by `@(posedge clk)` reads the sample from the previous
+    // clocking event, i.e. one whole cycle earlier - verified by comparing the
+    // req sequence against the pin model.  Triggered correctly, the clocking
+    // sample and a plain Active-region read agree value for value, and the
+    // record in b2_h_single_tu.csv shows 0 disagreements over the shared edges.
+    // The lanes and the fire are sampled together for exactly that reason: one
+    // of them a cycle late would silently pair this cycle's fire with the next
+    // cycle's data.
+    clocking cb_h @(posedge clk);
+        default input #1step;
+        input dbg_h_fire;
+        input dbg_h_lane0;
+        input dbg_h_lane1;
+        input dbg_h_lane2;
+        input dbg_h_lane3;
+        input it_data_out;
+        input it_data_out_vld;
+        input it_data_out_req;
+        input dbg_output_active;
+        input dbg_out_fire;
+        input dbg_out_index;
+    endclocking
+
     task automatic drive_idle();
         rst_n          = 1'b0;
         it_info        = '0;
