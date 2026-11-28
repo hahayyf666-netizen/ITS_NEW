@@ -1,0 +1,59 @@
+B3: validate the bin list, freeze per-bin counts, UCDB and fingerprint
+
+The bin list is validated, not assumed.  Before anything is frozen,
+b3_freeze.py checks that every case reports exactly the bins its group defines
+- no extra identifier, no missing one - using the same CG_BIN_IDS table the
+merge scores with.  It also refuses to write a record unless all 25 planned
+cases ran and passed, every row carries the same input fingerprint, the
+manifest agrees with the rows, no artefact drifted, and the merge reported no
+evidence problem.
+
+Frozen record: 03_verification/uvm/B3_FREEZE.json, generated from a clean tree
+at 56748c66e722, by b3_freeze.py, which is itself one of the fingerprinted
+inputs.
+
+  fingerprint   07ddff955ea2c845355ab2cd1e9017fcf17749e88391f31db11239cfb15c62dc
+  cases         25 planned, 25 executed, 25 PASS
+  denominator   8 groups / 56 bins
+  overall       54/56 = 96.43%
+  UCDB          run/uvm_merged.ucdb, 71771 B, sha256 661c01047ea1e283...
+  artefacts     25 per-case result files, each with the sha256 the manifest
+                recorded, re-verified at freeze time
+
+Per group, with the per-bin counts in the record:
+
+  shape          25/25  100.00%
+  xform           9/9   100.00%
+  lfnst_mode      3/3   100.00%
+  lfnst_idx       4/4   100.00%
+  out_rail        3/3   100.00%
+  clip_signed10   2/2   100.00%
+  backpressure    4/4   100.00%
+  stall_phase     4/6    66.67%
+
+The two misses are stated, not explained away:
+
+  stall_phase.2 (lfnst)   count 0, measured zero hits
+  stall_phase.3 (compute) count 0, measured zero hits
+
+Both stay in the denominator, labelled "measured zero hits; structural
+unreachability not yet proven".  Closing them needs a proof of two things at
+once: that the previous task's lfnst_busy / kernel_busy is already withdrawn at
+the first output_active edge, and that it cannot assert again while output is
+active.  Coverage samples those signals at stall edges, so the proof has to
+cover the entering segment as well as the holding one.  Until then 54/56 is
+the number, and 54/56 is what this record says.
+
+b3_freeze.py --check re-verifies a written record against the run on disk:
+per-bin counts, the fingerprint, and every artefact hash.  A stored baseline
+that nobody can re-check is a claim, not a measurement.
+
+Code coverage of the merged UCDB is unchanged from the D1 baseline
+(statements 85.16, branches 72.60, conditions 67.64, expressions 65.21,
+assertions 100, FSM states 100, FSM transitions 42.30, toggles 41.13), which
+is the expected outcome for a verification-only change.
+
+Files
+
+  b3_freeze.py    validates, then writes the record; --check re-verifies it (new)
+  B3_FREEZE.json  the frozen per-bin counts, UCDB hash, artefact hashes (new)

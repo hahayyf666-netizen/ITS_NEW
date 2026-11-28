@@ -1,0 +1,527 @@
+{
+  "label": "B3 functional-coverage freeze",
+  "generated_at": "2026-11-28T20:37:06",
+  "generated_by": "03_verification/uvm/b3_freeze.py",
+  "git": {
+    "branch": "dv/d10-checker-hardening",
+    "commit": "56748c66e72295a0ba54da590e8f0e74f5d316be",
+    "status_porcelain": ""
+  },
+  "inputs": {
+    "fingerprint": "07ddff955ea2c845355ab2cd1e9017fcf17749e88391f31db11239cfb15c62dc",
+    "manifest": "run/RUN_MANIFEST.json",
+    "regression": "run/REGRESSION.json"
+  },
+  "run": {
+    "planned": 25,
+    "executed": 25,
+    "pass": 25
+  },
+  "denominator": {
+    "groups": 8,
+    "bins": 56
+  },
+  "overall": {
+    "hit_bins": 54,
+    "total_bins": 56,
+    "pct": 96.43
+  },
+  "bin_list": {
+    "ok": true,
+    "problems": []
+  },
+  "groups": {
+    "shape": {
+      "total_bins": 25,
+      "hit_bins": 25,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0_0",
+          "count": 37,
+          "hit": true
+        },
+        {
+          "id": "0_1",
+          "count": 23,
+          "hit": true
+        },
+        {
+          "id": "0_2",
+          "count": 20,
+          "hit": true
+        },
+        {
+          "id": "0_3",
+          "count": 20,
+          "hit": true
+        },
+        {
+          "id": "0_4",
+          "count": 12,
+          "hit": true
+        },
+        {
+          "id": "1_0",
+          "count": 19,
+          "hit": true
+        },
+        {
+          "id": "1_1",
+          "count": 20,
+          "hit": true
+        },
+        {
+          "id": "1_2",
+          "count": 18,
+          "hit": true
+        },
+        {
+          "id": "1_3",
+          "count": 19,
+          "hit": true
+        },
+        {
+          "id": "1_4",
+          "count": 11,
+          "hit": true
+        },
+        {
+          "id": "2_0",
+          "count": 20,
+          "hit": true
+        },
+        {
+          "id": "2_1",
+          "count": 18,
+          "hit": true
+        },
+        {
+          "id": "2_2",
+          "count": 17,
+          "hit": true
+        },
+        {
+          "id": "2_3",
+          "count": 19,
+          "hit": true
+        },
+        {
+          "id": "2_4",
+          "count": 11,
+          "hit": true
+        },
+        {
+          "id": "3_0",
+          "count": 24,
+          "hit": true
+        },
+        {
+          "id": "3_1",
+          "count": 18,
+          "hit": true
+        },
+        {
+          "id": "3_2",
+          "count": 17,
+          "hit": true
+        },
+        {
+          "id": "3_3",
+          "count": 17,
+          "hit": true
+        },
+        {
+          "id": "3_4",
+          "count": 11,
+          "hit": true
+        },
+        {
+          "id": "4_0",
+          "count": 12,
+          "hit": true
+        },
+        {
+          "id": "4_1",
+          "count": 11,
+          "hit": true
+        },
+        {
+          "id": "4_2",
+          "count": 11,
+          "hit": true
+        },
+        {
+          "id": "4_3",
+          "count": 11,
+          "hit": true
+        },
+        {
+          "id": "4_4",
+          "count": 12,
+          "hit": true
+        }
+      ]
+    },
+    "xform": {
+      "total_bins": 9,
+      "hit_bins": 9,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0_0",
+          "count": 252,
+          "hit": true
+        },
+        {
+          "id": "0_1",
+          "count": 25,
+          "hit": true
+        },
+        {
+          "id": "0_2",
+          "count": 25,
+          "hit": true
+        },
+        {
+          "id": "1_0",
+          "count": 24,
+          "hit": true
+        },
+        {
+          "id": "1_1",
+          "count": 19,
+          "hit": true
+        },
+        {
+          "id": "1_2",
+          "count": 19,
+          "hit": true
+        },
+        {
+          "id": "2_0",
+          "count": 24,
+          "hit": true
+        },
+        {
+          "id": "2_1",
+          "count": 20,
+          "hit": true
+        },
+        {
+          "id": "2_2",
+          "count": 21,
+          "hit": true
+        }
+      ]
+    },
+    "lfnst_mode": {
+      "total_bins": 3,
+      "hit_bins": 3,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0",
+          "count": 223,
+          "hit": true,
+          "name": "off"
+        },
+        {
+          "id": "1",
+          "count": 105,
+          "hit": true,
+          "name": "set1"
+        },
+        {
+          "id": "2",
+          "count": 101,
+          "hit": true,
+          "name": "set2"
+        }
+      ]
+    },
+    "lfnst_idx": {
+      "total_bins": 4,
+      "hit_bins": 4,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0",
+          "count": 52,
+          "hit": true,
+          "name": "idx0"
+        },
+        {
+          "id": "1",
+          "count": 51,
+          "hit": true,
+          "name": "idx1"
+        },
+        {
+          "id": "2",
+          "count": 52,
+          "hit": true,
+          "name": "idx2"
+        },
+        {
+          "id": "3",
+          "count": 51,
+          "hit": true,
+          "name": "idx3"
+        }
+      ]
+    },
+    "out_rail": {
+      "total_bins": 3,
+      "hit_bins": 3,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0",
+          "count": 88865,
+          "hit": true,
+          "name": "neg_rail"
+        },
+        {
+          "id": "1",
+          "count": 49960,
+          "hit": true,
+          "name": "mid"
+        },
+        {
+          "id": "2",
+          "count": 60959,
+          "hit": true,
+          "name": "pos_rail"
+        }
+      ],
+      "note": "one sample per output beat lane, on the clamped 10-bit word"
+    },
+    "clip_signed10": {
+      "total_bins": 2,
+      "hit_bins": 2,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0",
+          "count": 60925,
+          "hit": true,
+          "name": "over"
+        },
+        {
+          "id": "1",
+          "count": 88835,
+          "hit": true,
+          "name": "under"
+        }
+      ],
+      "note": "one sample per H result lane, on the pre-clip signed16 lane; a different population from out_rail"
+    },
+    "backpressure": {
+      "total_bins": 4,
+      "hit_bins": 4,
+      "pct": 100.0,
+      "bins": [
+        {
+          "id": "0",
+          "count": 37077,
+          "hit": true,
+          "name": "depth0"
+        },
+        {
+          "id": "1",
+          "count": 10188,
+          "hit": true,
+          "name": "depth1"
+        },
+        {
+          "id": "2",
+          "count": 1551,
+          "hit": true,
+          "name": "depth2"
+        },
+        {
+          "id": "3",
+          "count": 1130,
+          "hit": true,
+          "name": "depth3plus"
+        }
+      ]
+    },
+    "stall_phase": {
+      "total_bins": 6,
+      "hit_bins": 4,
+      "pct": 66.67,
+      "bins": [
+        {
+          "id": "0",
+          "count": 3014,
+          "hit": true,
+          "name": "scrub"
+        },
+        {
+          "id": "1",
+          "count": 33,
+          "hit": true,
+          "name": "fill"
+        },
+        {
+          "id": "2",
+          "count": 0,
+          "hit": false,
+          "name": "lfnst"
+        },
+        {
+          "id": "3",
+          "count": 0,
+          "hit": false,
+          "name": "compute"
+        },
+        {
+          "id": "4",
+          "count": 12869,
+          "hit": true,
+          "name": "output"
+        },
+        {
+          "id": "5",
+          "count": 37077,
+          "hit": true,
+          "name": "none"
+        }
+      ],
+      "note": "4 of 6 bins reachable in this regression; lfnst and compute measured zero hits, constructive-unreachability proof pending"
+    }
+  },
+  "misses": [
+    {
+      "group": "stall_phase",
+      "bin": "2",
+      "count": 0,
+      "name": "lfnst",
+      "note": "measured zero hits; structural unreachability not yet proven, so the bin stays in the denominator"
+    },
+    {
+      "group": "stall_phase",
+      "bin": "3",
+      "count": 0,
+      "name": "compute",
+      "note": "measured zero hits; structural unreachability not yet proven, so the bin stays in the denominator"
+    }
+  ],
+  "ucdb": {
+    "per_case_files": 25,
+    "merged": {
+      "path": "run/uvm_merged.ucdb",
+      "sha256": "661c01047ea1e283e276f583627d1175d93d7879473b1c95b06fa5b72cbc8fd5",
+      "bytes": 71771
+    }
+  },
+  "artifacts": {
+    "count": 25,
+    "per_case": {
+      "single_tu": {
+        "path": "its_push/03_verification/uvm/run/results/single_tu.result",
+        "sha256": "774a4794286fe762ece4de12342777a65cdc0e90470d1299a6b307a2c7bb7aad"
+      },
+      "rect_tu": {
+        "path": "its_push/03_verification/uvm/run/results/rect_tu.result",
+        "sha256": "1f6121a7b39ec0e11b068dbf42550d04fd1ee3c12b1960ec97ac26cb64b4a620"
+      },
+      "multi_tu_4": {
+        "path": "its_push/03_verification/uvm/run/results/multi_tu_4.result",
+        "sha256": "89f6060006fb0b966a51406698ad3469fccf802c34e1780cef83a7e2d1194f4a"
+      },
+      "multi_tu_16": {
+        "path": "its_push/03_verification/uvm/run/results/multi_tu_16.result",
+        "sha256": "d23ebac76a5518409057636307c612bf49a2845a87c017cfd2deea66b1b619d9"
+      },
+      "neg_wrong_golden": {
+        "path": "its_push/03_verification/uvm/run/results/neg_wrong_golden.result",
+        "sha256": "f2cf499f8bdf40d9f5cd7d9a5662c19cbf770b27544acef2e0b2bdb4be15d335"
+      },
+      "neg_illegal_desc": {
+        "path": "its_push/03_verification/uvm/run/results/neg_illegal_desc.result",
+        "sha256": "e71ae4baab624d2d89750d8bee9a4e10e873917fb57cd9966bdbe6e8eb0f8a52"
+      },
+      "sweep": {
+        "path": "its_push/03_verification/uvm/run/results/sweep.result",
+        "sha256": "08ca0e042548796f9d89fc8b596677b5421c5c3cab83258421440d5ebae326f5"
+      },
+      "rand": {
+        "path": "its_push/03_verification/uvm/run/results/rand.result",
+        "sha256": "cfc8f715e0ff8e8bf41e03d44c0eaddc1b228ad95757ca77a4b72ceeb5fd6b9d"
+      },
+      "neg_lfnst_xform": {
+        "path": "its_push/03_verification/uvm/run/results/neg_lfnst_xform.result",
+        "sha256": "e7adb84d5ce92042de7ec1b86aaff9263ce78b2d0c256dfb58b63779cbf36fe2"
+      },
+      "neg_lfnst_mode3": {
+        "path": "its_push/03_verification/uvm/run/results/neg_lfnst_mode3.result",
+        "sha256": "5a7270866dc1447af5e5e40e4f1f412c7595fed8769e10b29fdb840769531f7d"
+      },
+      "neg_addr_overrun": {
+        "path": "its_push/03_verification/uvm/run/results/neg_addr_overrun.result",
+        "sha256": "17abc3a0a7884e9f627ed2c1455991330a14985cf7a3c734489aa95cdda322b2"
+      },
+      "neg_stray_end": {
+        "path": "its_push/03_verification/uvm/run/results/neg_stray_end.result",
+        "sha256": "5bdde158c5a052bdc365e8897523789d90ff05ab84240b19860833a0a0eccd85"
+      },
+      "neg_no_end": {
+        "path": "its_push/03_verification/uvm/run/results/neg_no_end.result",
+        "sha256": "bd0237c5d2980ba7a0e41e2c2b5ea528a22cfa779244fb3310238aee5daa1a65"
+      },
+      "neg_short_beats": {
+        "path": "its_push/03_verification/uvm/run/results/neg_short_beats.result",
+        "sha256": "e92770c3bc97e12279fdd27a40df095f546db725feed855f4174815df0aa17d9"
+      },
+      "reset_mid_tu": {
+        "path": "its_push/03_verification/uvm/run/results/reset_mid_tu.result",
+        "sha256": "54d544700c3f78a426a10963230cc410b0d540938d36d7ac18b953948fa6663d"
+      },
+      "vseq_multi_agent": {
+        "path": "its_push/03_verification/uvm/run/results/vseq_multi_agent.result",
+        "sha256": "7f167539bea7c702ce8da5ce25dae237a390182994e09ab894ff179cf4ef468e"
+      },
+      "neg_zero_data": {
+        "path": "its_push/03_verification/uvm/run/results/neg_zero_data.result",
+        "sha256": "bef4d18ea5eab66a07742842bb9e219bb10b25360da502c59714bdd81a05bb74"
+      },
+      "neg_desc_flood": {
+        "path": "its_push/03_verification/uvm/run/results/neg_desc_flood.result",
+        "sha256": "9a8049be051807948cb4079042e1ab756c3a2f6f06ef98821a588b7f43fd89db"
+      },
+      "neg_end_only_fill": {
+        "path": "its_push/03_verification/uvm/run/results/neg_end_only_fill.result",
+        "sha256": "4793c2951f1bd07ceda4eaa69cae54aa79eeefd68e2f2f2d4922fcbcceb0b590"
+      },
+      "grant_reset": {
+        "path": "its_push/03_verification/uvm/run/results/grant_reset.result",
+        "sha256": "2424e57f26fce90220266f357ef88a20cff4ded298e9c609e3e9fa4b6547b910"
+      },
+      "grant_deep_len": {
+        "path": "its_push/03_verification/uvm/run/results/grant_deep_len.result",
+        "sha256": "43594398879c78a0e2dacbc216bb8b724e3c056029f6ab82a256a7e896dd12b0"
+      },
+      "grant_dur": {
+        "path": "its_push/03_verification/uvm/run/results/grant_dur.result",
+        "sha256": "d575f3609059f2460f700e621b84b6e7a1c4f2e9226ca907e876118099dd8dd5"
+      },
+      "tail_stress": {
+        "path": "its_push/03_verification/uvm/run/results/tail_stress.result",
+        "sha256": "b20bd201d2a505efefd3be413638b463e4cf911bc562dc2734324186545dbe99"
+      },
+      "queued_end": {
+        "path": "its_push/03_verification/uvm/run/results/queued_end.result",
+        "sha256": "7c04cce15924d63dba44fecca1097b0023b074d0cda307327942b81e8ecb2df2"
+      },
+      "queued_end_store": {
+        "path": "its_push/03_verification/uvm/run/results/queued_end_store.result",
+        "sha256": "30809aea854bd69431f5735ac49b43e30ae81f9f15fc0fb4b9f196bfe1de50f1"
+      }
+    }
+  },
+  "faults": [],
+  "verdict": "FROZEN"
+}
