@@ -1,0 +1,117 @@
+B2 step 2: four-state lanes, per-edge sampling cross-check, bin identity
+
+Three defects found in an independent audit of 2fe7364.  All three let
+evidence look stronger than it was, so all three are fixed with a reverse
+test that fails if the fix is removed.
+
+1. X/Z on a lane was counted as a real value
+
+   its_h_item.lanes was `int signed`, which is two-state: an unknown lane on
+   the tap became 0 before the classifier saw it.  On the output side
+   rail_of() compared with ==, and a comparison against X returns X, so an
+   unknown lane fell through to the in-range branch.  A word carrying
+   +511, -512, X, Z therefore scored 1 neg / 2 mid / 1 pos instead of
+   1 neg / 1 pos with two lanes refused.
+
+   Now: lanes are `logic signed [15:0]`, and both paths test $isunknown per
+   lane before classifying.  An unknown lane is excluded from every numeric
+   bin and counted in x_lanes_out / x_lanes_h, which the covergroup report
+   prints, so an exclusion cannot be silent.  On the H side the monitor also
+   raises ITS_H_DATA_X (new id, new h_x_lanes= field in the result file), so
+   the case goes red rather than the coverage simply looking smaller.
+
+   b2_xz_selftest_tb.sv drives the real its_out_coverage and its_monitor:
+     rail_x    +511/-512/X/Z -> neg=1 mid=0 pos=1, x_out=2   (was 1/2/1, 0)
+     clip_x    X/600/Z/-600  -> over=1 under=1,   x_h=2
+     classic   +511/-511/+510/-512 -> neg=1 mid=2 pos=1, no exclusion
+     out_x_case  one beat carrying X -> ITS_DATA_X, beat still published,
+                 two lanes excluded (12 UVM errors in that scenario alone)
+     h_x_case    one H result carrying X -> ITS_H_DATA_X, two lanes excluded
+                 (13 UVM errors in that scenario alone)
+   18/18 checks pass.  b2_xz_mutation.py removes the rail guard and shows the
+   pre-fix counts 1/2/1 with nothing excluded, so the test is known to
+   discriminate rather than merely to pass.
+
+2. the two-path comparison could pass having compared nothing
+
+   b2_h_sample.py accepted a record whose O rows had all been deleted:
+   agree=0, disagree=0, no failure.  And the R rows carry the output word, so
+   agreeing there said nothing about the monitor's plain read of h_fire and
+   the four pre-clip lanes.
+
+   Now the judge requires the shared edges to be exactly every output edge
+   but the last (the clocking block cannot see the edge $finish lands on), and
+   the R rows carry the production path's read of h_fire + the four lanes, so
+   each H result is matched to a plain-read row at the same timestamp with the
+   same values.  judge_selftest() damages the record seven ways and requires a
+   failure each time; all seven are rejected, with the reason printed:
+     drop first O row      -> shared edges 2, expected 3
+     drop last O row       -> shared edges 2, expected 3
+     drop every O row      -> shared edges 0, expected 3
+     drop an R handshake   -> 4 H results but 3 output words
+     drop an R H row       -> 1 H result has no plain-read row at its time
+     drop an H fire row    -> 3 H results but 4 output words
+     flip one pre-clip lane-> 1 plain-read row disagrees
+   b2_probe_run.py now exits non-zero on a failed case, a missing CSV or a
+   rejected record; it previously printed a verdict and exited 0.
+
+3. an undefined bin identifier was scored
+
+   merge_coverage() counted any key it was given, so out_rail reported as
+   bins 0,1,2,99 scored 4/3 = 133.33%.  Bin identities now come from
+   CG_BIN_IDS, derived from CG_TOTALS and asserted equal to it, and an
+   undefined identifier is refused and reported instead of counted.  Negative
+   and non-integer counters are refused too, and a run that omits a declared
+   bin is reported.  The denominator stays fixed at 8 groups / 56 bins.  Four
+   checks were added to the classifier selftest (74/74 pass).
+
+Evidence, one regression, no hand-copied numbers
+
+   run_regress.py all -> 25/25 PASS, no artefact drift, no coverage evidence
+   problems, 54/56 = 96.43%, input fingerprint 07ddff955ea2c845.
+
+   The single_tu probe record, judged by the new checks:
+     4 H results, 4 output words, 4 paired, 0 lane mismatches
+     3 adjacent H results differ (the sample edge is observable)
+     4/4 fire cycles read all-zero one picosecond later (pre-edge sample)
+     plain-read H fires 4, matched by time 4, missing 0, wrong 0
+     shared clocking-block edges 3 of expected 3, agree 3, disagree 0
+     out_rail neg/mid/pos = 6/4/6, clip_signed10 over/under = 6/6
+   These reproduce the audit's numbers for the same case.
+
+   Merged code coverage is unchanged: statements 85.16, branches 72.60,
+   conditions 67.64, expressions 65.21, assertions 100, FSM states 100,
+   FSM transitions 42.30, toggles 41.13.  The change is verification-only.
+
+Scope of the numbers
+
+   Every aggregate above is over the 25-case regression in cases.json.  The
+   sweep case on its own reports pos-rail 56269 and over 56232, a difference
+   of 37; the same two numbers summed over all 25 cases differ by 34.  Those
+   are two different case scopes and must not be quoted interchangeably.
+
+   The claim that the difference equals "lanes that are exactly 511 before
+   clipping" is NOT proven.  It needs the pre-clip lanes paired with the
+   emitted word lane by lane; beats == h_results compares counts only.  The
+   single_tu record above does pair them (mismatches 0), so the method exists,
+   but it has not been run over the sweep case, and this commit does not
+   assert the identity.
+
+Still open
+
+   stall_phase.2 (lfnst) and stall_phase.3 (compute) are measured zero hits
+   and stay in the denominator: 54/56.  Structural unreachability is not yet
+   proven, so the bins are labelled "measured zero, proof pending" rather than
+   closed.
+
+Files
+
+   its_uvm_pkg.sv      four-state lanes, per-lane unknown exclusion, ITS_H_DATA_X,
+                       h_x_lanes result field, x_lanes reporting
+   its_uvm_tb.sv       R rows now carry the plain read of h_fire + 4 lanes
+   b2_h_sample.py      per-edge cross-check, expected shared edges, mutation selftest
+   b2_probe_run.py     non-zero exit on case/CSV/judge failure
+   run_regress.py      CG_BIN_IDS, counter validation, B2 self-test stage
+   b2_xz_selftest.py   four-state reverse test runner (new)
+   b2_xz_selftest_tb.sv reverse test testbench (new)
+   b2_xz_mutation.py   mutant that reproduces the two-state defect (new)

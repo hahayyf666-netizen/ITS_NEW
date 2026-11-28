@@ -189,7 +189,11 @@ package its_uvm_pkg;
     // from the beat stream.
     // ------------------------------------------------------------------
     class its_h_item extends uvm_object;
-        int signed lanes[4];
+        // Four-state on purpose.  An int is two-state: an X on the tap became a
+        // 0 before the classifier ever saw it, and a 0 then lands in a numeric
+        // bin as if the DUT had produced it.  logic keeps the unknown alive
+        // until the classifier can reject it.
+        logic signed [15:0] lanes[4];
 
         `uvm_object_utils(its_h_item)
 
@@ -1499,6 +1503,7 @@ package its_uvm_pkg;
         // One item per H result, carrying the four pre-clip lanes.
         uvm_analysis_port #(its_h_item)   ap_h;
         int unsigned h_results = 0;
+        int unsigned h_x_lanes = 0;   // H results carrying an unknown lane
         bit prev_error = 1'b0;
 
         // --------------------------------------------------------------
@@ -1644,13 +1649,31 @@ package its_uvm_pkg;
                 // shared edge, so the association below is not an assumption.
                 if (vif.dbg_h_fire === 1'b1) begin
                     h_results++;
+                    // An unknown lane inside a valid window is an integrity
+                    // failure, not a value to classify.  It is reported here so
+                    // the case goes red, and the coverage subscriber excludes the
+                    // lane from every numeric bin.  Reporting without excluding
+                    // would poison a count; excluding without reporting would
+                    // hide the fault, so both halves are required.
+                    if (checks_on &&
+                        (not_two_state(vif.dbg_h_lane0) ||
+                         not_two_state(vif.dbg_h_lane1) ||
+                         not_two_state(vif.dbg_h_lane2) ||
+                         not_two_state(vif.dbg_h_lane3))) begin
+                        h_x_lanes++;
+                        `uvm_error("ITS_H_DATA_X",
+                                   $sformatf("H result carries an unknown pre-clip lane: %b %b %b %b t=%0t",
+                                             vif.dbg_h_lane0, vif.dbg_h_lane1,
+                                             vif.dbg_h_lane2, vif.dbg_h_lane3,
+                                             $time))
+                    end
                     if (vif.dbg_final_saturate === 1'b1) begin
                         its_h_item h;
                         h = its_h_item::type_id::create("h");
-                        h.lanes[0] = $signed(vif.dbg_h_lane0);
-                        h.lanes[1] = $signed(vif.dbg_h_lane1);
-                        h.lanes[2] = $signed(vif.dbg_h_lane2);
-                        h.lanes[3] = $signed(vif.dbg_h_lane3);
+                        h.lanes[0] = vif.dbg_h_lane0;
+                        h.lanes[1] = vif.dbg_h_lane1;
+                        h.lanes[2] = vif.dbg_h_lane2;
+                        h.lanes[3] = vif.dbg_h_lane3;
                         ap_h.write(h);
                     end
                 end
@@ -1988,6 +2011,9 @@ package its_uvm_pkg;
         // write_h comes from the uvm_analysis_imp_decl(_h) at package scope.
         uvm_analysis_imp_h #(its_h_item, its_out_coverage) imp_h;
         int unsigned n_h_results = 0;
+        // Unknown lanes seen on each path.  Counted and reported, never binned.
+        int unsigned x_lanes_out = 0;
+        int unsigned x_lanes_h   = 0;
 
         // Which 10-bit value each clamp rail carries.  The adapter clamps to
         // +511 and -512, so the rails are those two values and nothing else.
@@ -2054,6 +2080,14 @@ package its_uvm_pkg;
         function void write_h(its_h_item t);
             n_h_results++;
             for (int i = 0; i < 4; i++) begin
+                // An unknown lane is not a data point: it is excluded from the
+                // numeric bins and counted on its own, so it can neither create a
+                // hit nor hide one.  The error itself is raised by the monitor
+                // (ITS_H_DATA_X), which is what turns a case red.
+                if ($isunknown(t.lanes[i])) begin
+                    x_lanes_h++;
+                    continue;
+                end
                 if (t.lanes[i] > 511) begin
                     cur_clip = 0;
                     clip_hit[0]++;
@@ -2080,6 +2114,13 @@ package its_uvm_pkg;
             item = t;
             n_beats++;
             for (int i = 0; i < 4; i++) begin
+                // Same rule as the H side.  rail_of() compares with ==, and a
+                // comparison against X is X, so an unknown lane used to fall
+                // through to the in-range branch and be counted as mid.
+                if ($isunknown(item.data[i*10 +: 10])) begin
+                    x_lanes_out++;
+                    continue;
+                end
                 cur_rail = rail_of($signed(item.data[i*10 +: 10]));
                 rail_hit[cur_rail]++;
                 cg_rail.sample();
@@ -2113,13 +2154,13 @@ package its_uvm_pkg;
             foreach (depth_hit[i]) if (depth_hit[i] > 0) depth_bins++;
             foreach (phase_hit[i]) if (phase_hit[i] > 0) phase_bins++;
             `uvm_info("ITS_CG",
-                      $sformatf("ITS_CG out_rail %.2f bins=%0d/3 neg=%0d mid=%0d pos=%0d",
+                      $sformatf("ITS_CG out_rail %.2f bins=%0d/3 neg=%0d mid=%0d pos=%0d x_lanes=%0d",
                                 cg_rail.get_coverage(), rail_bins, rail_hit[0],
-                                rail_hit[1], rail_hit[2]), UVM_LOW)
+                                rail_hit[1], rail_hit[2], x_lanes_out), UVM_LOW)
             `uvm_info("ITS_CG",
-                      $sformatf("ITS_CG clip_signed10 %.2f bins=%0d/2 over=%0d under=%0d h_results=%0d",
+                      $sformatf("ITS_CG clip_signed10 %.2f bins=%0d/2 over=%0d under=%0d h_results=%0d x_lanes=%0d",
                                 cg_clip.get_coverage(), clip_bins, clip_hit[0],
-                                clip_hit[1], n_h_results), UVM_LOW)
+                                clip_hit[1], n_h_results, x_lanes_h), UVM_LOW)
             `uvm_info("ITS_CG",
                       $sformatf("ITS_CG backpressure %.2f bins=%0d/4 d0=%0d d1=%0d d2=%0d d3plus=%0d",
                                 cg_depth.get_coverage(), depth_bins,
@@ -2291,6 +2332,9 @@ package its_uvm_pkg;
             // ---- independent protocol checks -----------------------------
             $fdisplay(fd, "sig_errors=%0d",       env.mon.sig_errors);
             $fdisplay(fd, "x_errors=%0d",         env.mon.x_errors);
+              // Unknown lanes on the pre-clip tap.  Separate from x_errors,
+              // which is the output-beat tap: the two paths are independent.
+              $fdisplay(fd, "h_x_lanes=%0d",        env.mon.h_x_lanes);
             $fdisplay(fd, "vld_stall_guard=%0d",  env.mon.vld_stall_guard);
             $fdisplay(fd, "in_errors=%0d",        env.mon.in_errors);
             // ---- per-id severity counts ---------------------------------

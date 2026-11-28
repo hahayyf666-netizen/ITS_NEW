@@ -148,16 +148,20 @@ module its_uvm_tb;
 
     // A parallel reader that uses no clocking block and no delay: this is what a
     // plain @(posedge clk) consumer (the UVM monitor) sees at the same edge.  It
-    // exists so the two sampling conventions can be compared on real data
-    // instead of being assumed to agree.
+    // carries the production path's read of both the output handshake and the
+    // four pre-clip lanes, so those can be aligned with the clocking-block
+    // samples by time rather than by count.
     always @(posedge clk) begin : r_audit
         if (h_fd != 0)
-            $fdisplay(h_fd, "R,%0t,%b,%b,%0d,%0d,%0d,%0d,%b",
+            $fdisplay(h_fd, "R,%0t,%b,%b,%0d,%0d,%0d,%0d,%b,%b,%0d,%0d,%0d,%0d",
                       $time, dif.it_data_out_vld, dif.it_data_out_req,
                       $signed(dif.it_data_out[9:0]),
                       $signed(dif.it_data_out[19:10]),
                       $signed(dif.it_data_out[29:20]),
-                      $signed(dif.it_data_out[39:30]), dif.it_done);
+                      $signed(dif.it_data_out[39:30]), dif.it_done,
+                      dif.dbg_h_fire,
+                      $signed(dif.dbg_h_lane0), $signed(dif.dbg_h_lane1),
+                      $signed(dif.dbg_h_lane2), $signed(dif.dbg_h_lane3));
     end
 
     final begin

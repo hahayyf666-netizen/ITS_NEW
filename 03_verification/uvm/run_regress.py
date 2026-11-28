@@ -56,6 +56,26 @@ CG_TOTALS = {
     "stall_phase": 6,
 }
 
+def _bin_ids(group):
+    """The bin identifiers the emitter writes for one group.
+
+    Two groups are two-dimensional and name their bins "i_j"; the rest number
+    them from zero.  This is derived from CG_TOTALS so the two cannot drift, and
+    the assertion below fails loudly if someone changes a total without changing
+    the naming.
+    """
+    if group == "shape":
+        return {f"{i}_{j}" for i in range(5) for j in range(5)}
+    if group == "xform":
+        return {f"{i}_{j}" for i in range(3) for j in range(3)}
+    return {str(i) for i in range(CG_TOTALS[group])}
+
+
+CG_BIN_IDS = {group: _bin_ids(group) for group in CG_TOTALS}
+for _g, _ids in CG_BIN_IDS.items():
+    assert len(_ids) == CG_TOTALS[_g], (
+        f"{_g}: {len(_ids)} bin identifiers but CG_TOTALS says {CG_TOTALS[_g]}")
+
 # Everything a verdict depends on.  If any of these changes, a stored result is
 # no longer evidence about the current tree, so the manifest records all of them.
 #
@@ -77,6 +97,13 @@ FINGERPRINT_FILES = list(env_mod.RTL) + list(env_mod.SRC) + [
     # B2 sampling judge: decides whether the H-result record is trusted, so it is
     # an input to the verdict in exactly the same sense as the directed judge.
     HERE / "b2_h_sample.py",
+    # The reverse self-test of the coverage components and its testbench: it is
+    # what shows the numeric bins cannot absorb an unknown lane.
+    HERE / "b2_xz_selftest.py",
+    HERE / "b2_xz_selftest_tb.sv",
+    # The B3 freeze tool decides what a baseline record says, so it is an input
+    # to the frozen numbers in the same sense the judges are.
+    HERE / "b3_freeze.py",
     HERE / "its_check_selftest_tb.sv",
     OUT / "unified_gate_c_vectors.txt",
     ROOT / "03_verification/sim/rom_coeffs.hex",
@@ -706,37 +733,80 @@ def classify(fields, case, parse_error, loginfo, timed_out,
 
 
 def coverage_bins(fields):
-    """Extract cg.<group>.<bin> counters into {group: {bin: count}}."""
-    out = {}
+    """Extract cg.<group>.<bin> counters into ({group: {bin: count}}, problems).
+
+    A counter that is malformed, non-integer or negative is a problem, not a
+    value to skip: skipping it silently removes the bin from the evidence while
+    leaving the percentage looking healthy.
+    """
+    out, problems = {}, []
     for key, value in fields.items():
         if not key.startswith("cg."):
             continue
         parts = key.split(".")
         if len(parts) != 3:
+            problems.append(f"malformed coverage key {key!r}")
             continue
         group, binn = parts[1], parts[2]
         try:
             n = int(value)
         except ValueError:
+            problems.append(f"{key}: count {value!r} is not an integer")
+            continue
+        if n < 0:
+            problems.append(f"{key}: negative count {n}")
             continue
         out.setdefault(group, {})[binn] = n
-    return out
+    return out, problems
 
 
-def merge_coverage(per_run):
+def merge_coverage(per_run, problems=None, require_complete=False):
     """Union of hit bins across runs, reported per group.
 
     The denominator comes from CG_TOTALS, never from the bins a run happened to
     mention.  Taking it from the observed keys let a run that never reported a
     group at all shrink the denominator and raise the percentage - the exact
     failure mode a coverage number must not have.  A group that is missing from
-    the merged data is now pinned at 0/N and named in "missing".
+    the merged data is pinned at 0/N and named in "missing".
+
+    Bin identity is checked as well: an identifier the group does not define is
+    an evidence failure, not an extra bin.  Counting it inflated a group past
+    100% (out_rail reported as 0,1,2,99 scored 4/3 = 133.33%), and dropping it
+    silently would be no better, so it is refused and the refusal is reported.
     """
+    problems = list(problems or [])
     merged = {}
     for bins in per_run:
         for group, hits in bins.items():
+            if group not in CG_TOTALS:
+                problems.append(f"unknown coverage group {group!r}")
+                acc = merged.setdefault(group, {})
+                for binn, n in hits.items():
+                    acc[binn] = acc.get(binn, 0) + n
+                continue
+            legal = CG_BIN_IDS[group]
+            illegal = sorted(set(hits) - legal)
+            if illegal:
+                problems.append(
+                    f"{group}: bin identifier(s) {illegal[:5]} are not defined "
+                    f"by this group ({len(legal)} bins)")
+            if require_complete:
+                absent = sorted(legal - set(hits))
+                if absent:
+                    problems.append(
+                        f"{group}: {len(absent)} declared bin(s) missing from the "
+                        f"report, e.g. {absent[:5]}")
             acc = merged.setdefault(group, {})
             for binn, n in hits.items():
+                # The count itself is validated too: a negative or non-integer
+                # counter is a damaged record, and merging it would corrupt
+                # every run it is combined with.
+                if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+                    problems.append(
+                        f"{group}.{binn}: count {n!r} is not a non-negative integer")
+                    continue
+                if binn not in legal:
+                    continue        # never scored
                 acc[binn] = acc.get(binn, 0) + n
     report = {}
     total_hit = total_bins = 0
@@ -761,6 +831,7 @@ def merge_coverage(per_run):
             report[group] = {"hit_bins": hit_bins, "total_bins": None,
                              "pct": None}
             missing.append(group)
+    report["_evidence"] = {"problems": problems, "ok": not problems}
     if total_bins:
         # Flat bin-hit ratio over all groups.  This weighting differs from
         # a covergroup's get_coverage() on partial runs, but the two agree at
@@ -902,6 +973,10 @@ def run_one(case, vector_file, want_ucdb=False, fp=None, extra_plusargs=(),
         data = res_path.read_bytes()
         artifact = {"path": str(res_path), "bytes": len(data),
                     "sha256": hashlib.sha256(data).hexdigest()}
+    # Bin identity is checked here, next to the parse, so a damaged result file
+    # is reported by the run that read it rather than by the merge.
+    cov_bins, cov_problems = coverage_bins(fields)
+
     return {
         "name": case["name"],
         "testname": case["testname"],
@@ -930,7 +1005,8 @@ def run_one(case, vector_file, want_ucdb=False, fp=None, extra_plusargs=(),
         "evidence": evidence,
         "missing_inputs": missing,
         "fields": {k: v for k, v in fields.items() if not k.startswith("cg.")},
-        "coverage": coverage_bins(fields),
+        "coverage": cov_bins,
+        "coverage_problems": cov_problems,
     }
 
 
@@ -992,7 +1068,11 @@ def stage_run(only, cases_path=None):
         print(f"{r['status']}{('/', r['reason']) if r['reason'] else ''}{extra}"
               f" ({r['elapsed_s']:.0f}s)", flush=True)
 
-    merged = merge_coverage([r["coverage"] for r in rows])
+    merged = merge_coverage(
+        [r["coverage"] for r in rows],
+        [p for r in rows for p in r.get("coverage_problems", [])],
+        require_complete=True)
+    cov_problems = merged.get("_evidence", {}).get("problems", [])
 
     # SKIP is INCOMPLETE, per the plan: an unexecuted case is not a pass.
     for name in skipped:
@@ -1055,16 +1135,25 @@ def stage_run(only, cases_path=None):
     print("=== merged functional coverage ===")
     for group in sorted(merged):
         m = merged[group]
-        if group == "_overall":
+        if group.startswith("_"):
+            continue        # _overall and _evidence are reported separately
+        if m.get("pct") is None:
+            print(f"  {group:<14}    n/a  bins={m['hit_bins']}/unknown"
+                  f"   (group not defined)")
             continue
         print(f"  {group:<14} {m['pct']:6.2f}%  bins={m['hit_bins']}/{m['total_bins']}")
     ov = merged.get("_overall")
     if ov:
         print(f"  {'OVERALL':<14} {ov['pct']:6.2f}%  bins={ov['hit_bins']}/{ov['total_bins']}")
+    if cov_problems:
+        print("=== coverage evidence problems ===")
+        for problem in cov_problems:
+            print(f"  {problem}")
     ok = counts.get("PASS", 0)
     print(f"\nsummary: {ok}/{len(rows)} PASS"
-          f"{'   ARTEFACT DRIFT' if drift else '   artefacts verified'}")
-    return 0 if (ok == len(rows) and not drift) else 1
+          f"{'   ARTEFACT DRIFT' if drift else '   artefacts verified'}"
+          f"{'   COVERAGE EVIDENCE INVALID' if cov_problems else ''}")
+    return 0 if (ok == len(rows) and not drift and not cov_problems) else 1
 
 
 def stage_selftest():
@@ -1436,12 +1525,54 @@ def stage_selftest():
     ok = (m.get("hit_bins") == 2)
     if not ok:
         bad += 1
-    print(f"  {'ok ' if ok else 'BAD'} merge unions bins      -> "
+    print(f"  {'ok' if ok else 'BAD'}  merge unions bins      -> "
           f"hit={m.get('hit_bins')} pct={m.get('pct')}  want hit=2", flush=True)
 
-    total = len(cases) + 8   # + merge, both-reasons, four-reasons, timeout-alone,
+    # A bin identifier the group does not define must not be scored.  Reporting
+    # out_rail as 0,1,2,99 used to give 4/3 = 133.33%: a percentage above 100 is
+    # the signature of a numerator counted outside the declared bin set.
+    extra_checks += 1
+    bad_bins = merge_coverage([{"out_rail": {"0": 1, "1": 1, "2": 1, "99": 1}}])
+    ov = bad_bins.get("out_rail", {})
+    problems = bad_bins["_evidence"]["problems"]
+    ok = (ov.get("hit_bins") == 3 and ov.get("total_bins") == 3
+          and ov.get("pct", 101) <= 100.0 and any("99" in p for p in problems))
+    if not ok:
+        bad += 1
+    print(f"  {'ok' if ok else 'BAD'}  'illegal bin 99 refused' -> "
+          f"hit={ov.get('hit_bins')}/{ov.get('total_bins')} "
+          f"pct={ov.get('pct')} problems={problems[:1]}", flush=True)
+
+    # A negative or non-integer counter is a damaged record, not a value.
+    extra_checks += 1
+    neg = merge_coverage([{"out_rail": {"0": -3, "1": 0, "2": 0}}])
+    nonint = merge_coverage([{"out_rail": {"0": "3", "1": 0, "2": 0}}])
+    raw_bins, raw_problems = coverage_bins(
+        {"cg.out_rail.0": "1", "cg.out_rail.1": "x", "cg.out_rail.2": "-1",
+         "cg.out_rail": "5"})
+    ok = (neg["_evidence"]["problems"] and nonint["_evidence"]["problems"]
+          and len(raw_problems) == 3)
+    if not ok:
+        bad += 1
+    print(f"  {'ok' if ok else 'BAD'}  'illegal counts refused' -> "
+          f"neg={bool(neg['_evidence']['problems'])} "
+          f"text={bool(nonint['_evidence']['problems'])} "
+          f"parse={len(raw_problems)}/3", flush=True)
+
+    # A truncated report has to be visible as missing declared bins.
+    extra_checks += 1
+    trunc = merge_coverage([{"shape": {"0_0": 1, "0_1": 0}}],
+                           require_complete=True)
+    ok = bool(trunc["_evidence"]["problems"])
+    if not ok:
+        bad += 1
+    print(f"  {'ok' if ok else 'BAD'}  'truncated group caught' -> "
+          f"{trunc['_evidence']['problems'][:1]}", flush=True)
+
+    total = len(cases) + 11  # + merge, both-reasons, four-reasons, timeout-alone,
     #                          exit-in-reasons, torn-finding, firm-beats-torn,
-    #                          duplicate-key-in-reasons
+    #                          duplicate-key-in-reasons, illegal-bin,
+    #                          illegal-count, truncated-group
     print(f"\nselftest: {'PASS' if bad == 0 else 'FAIL'} ({total - bad}/{total})")
     return 0 if bad == 0 else 1
 
@@ -1502,9 +1633,44 @@ def stage_coverage_merge():
     return out
 
 
+def stage_b2_selftest():
+    """The B2 evidence checks that do not need a DUT run.
+
+    Two things are proven here rather than asserted in a report:
+
+      * the coverage components reject an unknown lane instead of counting it
+        (b2_xz_selftest.py drives the real its_out_coverage and its_monitor);
+      * the sampling judge rejects a damaged record (judge_selftest removes or
+        edits rows of the recorded probe and requires a failure every time).
+
+    Imported inside the function because those modules import this one.
+    """
+    import b2_xz_selftest as xz
+    import b2_h_sample as hs
+
+    print("=== B2 evidence self-tests ===", flush=True)
+    rc = xz.main()
+    print(f"  coverage components: {'PASS' if rc == 0 else 'FAIL'}", flush=True)
+
+    probe = OUT / "probe" / "b2_h_single_tu.csv"
+    if not probe.exists():
+        print(f"  sampling judge: {probe.name} absent, mutation test skipped",
+              flush=True)
+        judge_ok = True
+    else:
+        escaped = hs.judge_selftest(str(probe))
+        judge_ok = not escaped
+        print(f"  sampling judge: {'PASS' if judge_ok else 'FAIL'} "
+              f"({len(escaped)} mutation(s) escaped)", flush=True)
+        for f in escaped:
+            print(f"    {f}", flush=True)
+    return 0 if (rc == 0 and judge_ok) else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["prep", "run", "all", "selftest", "coverage"])
+    ap.add_argument("stage", choices=["prep", "run", "all", "selftest", "coverage",
+                                      "b2selftest"])
     ap.add_argument("--only", default="")
     ap.add_argument("--cases", default="",
                     help="alternate case list (used to prove failure classification)")
@@ -1513,10 +1679,17 @@ def main():
     cases_path = Path(args.cases) if args.cases else None
     if args.stage == "selftest":
         return stage_selftest()
+    if args.stage == "b2selftest":
+        return stage_b2_selftest()
     if args.stage == "coverage":
         return 0 if stage_coverage_merge() else 1
     if args.stage in ("prep", "all"):
         stage_prep()
+    if args.stage == "all":
+        if stage_b2_selftest() != 0:
+            print("[regress] B2 evidence self-test failed; not starting the run",
+                  flush=True)
+            return 1
     if args.stage in ("run", "all"):
         return stage_run(only, cases_path)
     return 0
