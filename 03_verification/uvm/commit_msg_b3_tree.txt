@@ -1,0 +1,44 @@
+B3 gate: the frozen fingerprint must be the fingerprint of the inputs on disk
+
+Found while preparing the A commit, on my own tree: e57dba8's freeze records
+fingerprint 5b5ceb8660b2c56d, but the b3_freeze.py in that commit hashes to
+something else, so the inputs on disk no longer produce the number the record
+names.  Cause: I edited a fingerprinted tool after running the regression.  Every
+row agreed with the manifest, so all the checks added in 69e9218 passed - the
+record was internally consistent and described a tree that no longer existed.
+
+This is a fourth counterexample, in the same family as the third: the record has
+to be checked against what is here, not only against itself.
+
+  build()  refuses to write a record whose run fingerprint differs from
+           rr.fingerprint() computed now.
+  check()  reports the same difference as a distinct problem ("the record
+           describes a different tree") instead of only comparing the record
+           with the run.
+  tests    a uniform foreign fingerprint in every row and in the manifest is
+           rejected in both directions - it passes identity because it is
+           consistent, and is caught only by the comparison with the inputs.
+
+The rejection is a real one, not a formality: a baseline whose fingerprint does
+not match its inputs cannot be re-checked by whoever picks it up next, which is
+the whole purpose of freezing the number.
+
+Acceptance: 13/13, the eleven from 69e9218 plus
+
+  run fingerprint is not the tree's -> NOT FROZEN
+      "the run's fingerprint dddddddddddddddd is not the fingerprint of the
+       inputs on disk (0db5001f527c0df9)"
+  record naming a foreign tree -> rejected
+      same comparison, from the record's side
+
+Numbers are unchanged by this fix - it only refuses bad records.  Regenerated
+from the same sources as e57dba8: 25/25 PASS, 8 groups / 56 bins, 54/56 raw with
+2 proven unreachable, 54/54 over reachable targets, input fingerprint
+0db5001f527c0df9, merged UCDB 72011 B 116402e671e9ad0b, 25 input UCDBs and 25
+artefacts frozen.
+
+Files
+
+  b3_freeze.py           run_fingerprint() / tree_fingerprint() and both checks
+  b3_freeze_selftest.py  the fourth counterexample, in both directions
+  B3_FREEZE.json         regenerated; the fingerprint now matches the inputs

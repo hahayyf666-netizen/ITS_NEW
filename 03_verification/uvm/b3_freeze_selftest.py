@@ -118,6 +118,28 @@ def main():
     check(f"frozen bin count edited ({edited}) -> rejected",
           b3.check(broken, reg=reg, man=man), edited)
 
+    # ---- 6. a run that is self-consistent but names a tree that is not here -
+    # This one is not invented: it happened, by editing a fingerprinted tool
+    # after the run.  Every row and the manifest agreed on the old digest, so
+    # only a comparison against the inputs on disk can catch it.
+    reg6 = copy.deepcopy(reg)
+    for r in reg6["cases"]:
+        r["fingerprint"] = "d" * 64
+    man6 = copy.deepcopy(man)
+    if isinstance(man6.get("fingerprint"), dict):
+        man6["fingerprint"]["digest"] = "d" * 64
+    else:
+        man6["fingerprint"] = "d" * 64
+    built = b3.build(reg=reg6, man=man6)
+    results.append(("run fingerprint is not the tree's -> NOT FROZEN",
+                    built["verdict"] == "NOT FROZEN"
+                    and any("on disk" in f for f in built["faults"]),
+                    f"verdict={built['verdict']} faults={built['faults'][:1]}"))
+    foreign = copy.deepcopy(freeze)
+    foreign["inputs"]["fingerprint"] = "d" * 64
+    check("record naming a foreign tree -> rejected",
+          b3.check(foreign, reg=reg6, man=man6), "on disk")
+
     bad = [r for r in results if not r[1]]
     for label, ok, detail in results:
         print(f"  {'ok ' if ok else 'BAD'} {label:<52} {detail}")

@@ -317,6 +317,20 @@ def merged_counts(rows):
     return counts
 
 
+def run_fingerprint(reg):
+    """The single fingerprint the run's rows carry."""
+    fps = {r.get("fingerprint") for r in (reg.get("cases") or [])}
+    return next(iter(fps), "unrecorded") if len(fps) == 1 else "inconsistent"
+
+
+def tree_fingerprint():
+    """Fingerprint of the fingerprinted inputs as they are on disk right now."""
+    try:
+        return rr.fingerprint().get("digest")
+    except Exception:      # a fingerprinted input is missing; identity reports it
+        return None
+
+
 def build(reg=None, man=None, out=None, verify_disk=True):
     out = Path(out or OUT)
     if reg is None or man is None:
@@ -327,6 +341,16 @@ def build(reg=None, man=None, out=None, verify_disk=True):
 
     faults = list(identity_problems(reg, man, verify_disk=verify_disk))
     faults.extend(ucdb_problems(planned_names, out, verify_disk=verify_disk))
+
+    # The rows agree with the manifest, but do they describe the tree that is
+    # actually here?  A record can be internally consistent and still name a
+    # fingerprint the inputs no longer produce - that happened once, when a tool
+    # was edited after the run.  The fingerprint is only worth something if the
+    # inputs on disk still hash to it.
+    on_disk = tree_fingerprint()
+    if on_disk and run_fingerprint(reg) != on_disk:
+        faults.append(f"the run's fingerprint {run_fingerprint(reg)[:16]} is not "
+                      f"the fingerprint of the inputs on disk ({on_disk[:16]})")
 
     drift = reg.get("artifact_drift") or []
     if drift:
@@ -489,6 +513,11 @@ def check(freeze, reg=None, man=None, out=None, verify_disk=True):
                         f"fingerprint the run carries ({sorted(fps)})")
     if len(fps) != 1:
         problems.append(f"the run carries {len(fps)} fingerprints: {sorted(fps)}")
+    on_disk = tree_fingerprint()
+    if on_disk and frozen_fp and frozen_fp != on_disk:
+        problems.append(f"the frozen fingerprint {frozen_fp[:16]} is not the "
+                        f"fingerprint of the inputs on disk ({on_disk[:16]}): the "
+                        f"record describes a different tree")
 
     run = freeze.get("run") or {}
     if run.get("planned") != len(planned_names):
