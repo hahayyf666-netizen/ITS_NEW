@@ -1,0 +1,104 @@
+A: prove the two unhit stall_phase bins unreachable, and count the invariant
+
+The two bins left a hole in the report: measured zero hits, no reason given.
+This closes the reason, and reports both numbers instead of picking one.
+
+Claim.  A hit on stall_phase.2 (lfnst) or stall_phase.3 (compute) requires, on
+one and the same edge,
+
+    output_active == 1 && (lfnst_busy == 1 || kernel_busy == 1)
+
+because the stage flags are latched only inside `if (stalled)` and `stalled`
+already contains output_active (its_uvm_pkg.sv:1711-1719, sample used at :2169);
+the three signals are the RTL signals themselves (its_uvm_tb.sv:49-51).
+
+So the bins are unreachable if output_active implies both busy signals are low.
+Two obligations per signal, proved separately in A_STALL_UNREACHABILITY.md:
+
+  kernel_busy (wrapper:482 <- unified_p4_kernel.sv:894-905)
+
+    entry    output_active rises at exactly one place, wrapper:2847, in
+             K_H_WAIT_COMMIT after the final horizontal row committed; the same
+             edge drops kernel_run_q (:2843).  That state is reached from
+             K_H_DRAIN on kernel_done (:2816, :2834), i.e. after the final
+             out_last_fire (kernel:882), which is the last pop of the output
+             queue.  At that pop every term of busy is already idle: the fifo
+             count (:747-753), the reserved-group count (:885-890) and the ready
+             count (:874-880) have decremented to zero, the slot went FREE when
+             its last descriptor was consumed (:863-864), and the s0..s6 /
+             pipe_out pipeline is empty because the fired token was last in
+             issue order (:557-613).  No load, ingress or issue can be pending
+             either, because kernel_start needs phase K_V_START/K_H_START
+             (wrapper:1372-1377) and kernel_in_valid needs the feed phases
+             (wrapper:1378-1392), neither of which the FSM is in.
+
+    during   the whole phase machine is inside `if (kernel_run_q)`
+             (wrapper:2704-2705) and kernel_run_q is 0, so no phase transition,
+             no kernel_start, no ingress; and compute_valid - the only other
+             admission path - is gated by !output_active (wrapper:1354).  With
+             no start, no ingress and no issue, every term keeps its zero entry
+             value.  output_active leaves 1 only on output_last_fire
+             (:2627-2631).
+
+  lfnst_busy (wrapper:492 <- bounded_lfnst_engine.sv:152-154)
+
+    entry    the engine starts only from lfnst_start_q (wrapper:489), raised
+             only in the LFNST gather FSM (wrapper:2372-2381) under
+             `if (lfnst_run_q)` (:2642).  lfnst_run_q clears on lfnst_done at
+             :2673-2674, and the same edge starts the kernel run (:2675-2676),
+             so the engine's residue - out_valid, defaulted low every cycle
+             (engine:231-233) and asserted for one cycle at :286 - is gone
+             long before the kernel's vertical and horizontal passes hand over
+             to the output stage (:2841-2847).
+
+    during   lfnst_run_q stays 0: it is set again only at :2592, inside the
+             compute_valid branch (:2520), which needs !output_active (:1354);
+             the engine has no autonomous start (engine:295-300), so no engine
+             activity can begin at all.
+
+Both obligations hold for every edge, so the two bins are unreachable by
+construction rather than merely unhit.
+
+Corroboration, counted on every edge rather than only on the stalled edges the
+bins sample: the monitor now increments out_cycles whenever output_active is
+high, and out_busy_cycles when a compute stage is busy at the same time, raising
+ITS_OUT_STAGE_BUSY if that ever happens (its_uvm_pkg.sv:1688-1710).  Result
+files carry out_cycles= and out_busy_cycles=.
+
+    25 cases:  72,721 output-active cycles, 0 with a busy compute stage
+               16 of 25 cases have output activity; sweep alone 66,854 cycles
+
+This is corroboration on the stimulus that was run, not the proof; the proof is
+the argument above.
+
+Reporting
+
+  原始命中（分母不变）   54/56 = 96.43%
+  其中已证不可达         2 (stall_phase.2, stall_phase.3)
+  按可达目标统计         54/54 = 100.00%
+
+The raw denominator is not rewritten.  56/56 would only be correct if those two
+bins were actually sampled - which would mean the proof above is wrong or the
+RTL changed.  B3_FREEZE.json now carries a "reachable" block with both forms,
+and the freeze refuses to be produced if a bin declared unreachable was sampled
+anyway.
+
+Numbers, same regression, new fingerprint
+
+  25/25 PASS, 8 groups / 56 bins, 54/56 raw, 54/54 reachable,
+  input fingerprint 5b5ceb8660b2c56d, merged UCDB 71995 B eaa2c58b84dc, 25
+  input UCDBs and 25 artefacts frozen, freeze selftest 11/11, --check intact.
+
+Limits
+
+  The proof is an argument over the cited lines, not a machine-checked or formal
+  proof, and any edit to those lines invalidates it.  It covers these two busy
+  signals only.  The 72,721-cycle measurement is over the 25-case scope.
+
+Files
+
+  A_STALL_UNREACHABILITY.md  the proof, with a line reference for every claim (new)
+  its_uvm_pkg.sv             per-edge stage-overlap counter + ITS_OUT_STAGE_BUSY,
+                             out_cycles= / out_busy_cycles= in the result file
+  b3_freeze.py               reachable block, the two miss notes, and the refusal
+                             to freeze if a proven-unreachable bin is sampled

@@ -1504,6 +1504,13 @@ package its_uvm_pkg;
         uvm_analysis_port #(its_h_item)   ap_h;
         int unsigned h_results = 0;
         int unsigned h_x_lanes = 0;   // H results carrying an unknown lane
+        // Stage-overlap invariant, counted on every cycle rather than only on
+        // the stalled ones the stall_phase bins sample: the bins can only be
+        // set while the output stage is active, so they are unreachable if the
+        // compute stages are idle for the whole output window.  See
+        // A_STALL_UNREACHABILITY.md for the structural argument.
+        int unsigned out_cycles      = 0;  // cycles with output_active high
+        int unsigned out_busy_cycles = 0;  // ... of which a compute stage was busy
         bit prev_error = 1'b0;
 
         // --------------------------------------------------------------
@@ -1675,6 +1682,29 @@ package its_uvm_pkg;
                         h.lanes[2] = vif.dbg_h_lane2;
                         h.lanes[3] = vif.dbg_h_lane3;
                         ap_h.write(h);
+                    end
+                end
+
+                // ---- stage-overlap invariant -----------------------------
+                // The stall_phase lfnst/compute bins require a stalled cycle,
+                // so they require output_active and a busy compute stage on the
+                // same edge.  That combination is claimed to be structurally
+                // impossible, which is a property of every cycle, not only of
+                // the cycles some bin happens to sample - so it is counted
+                // here on every edge.  A case where it fires is evidence the
+                // claim is wrong, which is exactly when the report must stop
+                // saying "unreachable".
+                if (vif.dbg_output_active === 1'b1) begin
+                    out_cycles++;
+                    if ((vif.dbg_lfnst_busy  === 1'b1) ||
+                        (vif.dbg_kernel_busy === 1'b1)) begin
+                        out_busy_cycles++;
+                        if (checks_on) begin
+                            `uvm_error("ITS_OUT_STAGE_BUSY",
+                                       $sformatf("compute stage busy while output is active: lfnst=%b kernel=%b t=%0t",
+                                                 vif.dbg_lfnst_busy,
+                                                 vif.dbg_kernel_busy, $time))
+                        end
                     end
                 end
 
@@ -2335,6 +2365,10 @@ package its_uvm_pkg;
               // Unknown lanes on the pre-clip tap.  Separate from x_errors,
               // which is the output-beat tap: the two paths are independent.
               $fdisplay(fd, "h_x_lanes=%0d",        env.mon.h_x_lanes);
+            // The stage-overlap invariant, with its denominator: a zero is
+            // only meaningful next to the number of cycles it was measured on.
+            $fdisplay(fd, "out_cycles=%0d",       env.mon.out_cycles);
+            $fdisplay(fd, "out_busy_cycles=%0d",  env.mon.out_busy_cycles);
             $fdisplay(fd, "vld_stall_guard=%0d",  env.mon.vld_stall_guard);
             $fdisplay(fd, "in_errors=%0d",        env.mon.in_errors);
             // ---- per-id severity counts ---------------------------------

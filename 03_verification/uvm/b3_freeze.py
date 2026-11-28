@@ -57,15 +57,28 @@ GROUP_NOTES = {
     "out_rail": "one sample per output beat lane, on the clamped 10-bit word",
     "clip_signed10": "one sample per H result lane, on the pre-clip signed16 lane; "
                      "a different population from out_rail",
-    "stall_phase": "4 of 6 bins reachable in this regression; lfnst and compute "
-                   "measured zero hits, constructive-unreachability proof pending",
+    "stall_phase": "4 of 6 bins are reachable; lfnst and compute are proven "
+                   "structurally unreachable in A_STALL_UNREACHABILITY.md and stay "
+                   "in the raw denominator (54/56 raw, 54/54 over reachable targets)",
 }
 
 MISS_NOTES = {
-    ("stall_phase", "2"): "measured zero hits; structural unreachability not yet "
-                          "proven, so the bin stays in the denominator",
-    ("stall_phase", "3"): "measured zero hits; structural unreachability not yet "
-                          "proven, so the bin stays in the denominator",
+    ("stall_phase", "2"): "measured zero hits, and structurally unreachable: the "
+                          "LFNST engine cannot be started while output is active "
+                          "(A_STALL_UNREACHABILITY.md section 3).  Kept in the raw "
+                          "denominator.",
+    ("stall_phase", "3"): "measured zero hits, and structurally unreachable: no new "
+                          "kernel run can be admitted while output is active "
+                          "(A_STALL_UNREACHABILITY.md section 2).  Kept in the raw "
+                          "denominator.",
+}
+
+# Bins proven unreachable by construction rather than merely unhit.  They are not
+# removed from the denominator; they are reported separately, and if one of them
+# is ever sampled the record says so instead of quietly re-scoring.
+PROVEN_UNREACHABLE = {
+    "stall_phase.2": "A_STALL_UNREACHABILITY.md section 3 (lfnst_busy)",
+    "stall_phase.3": "A_STALL_UNREACHABILITY.md section 2 (kernel_busy)",
 }
 
 
@@ -324,6 +337,13 @@ def build(reg=None, man=None, out=None, verify_disk=True):
     faults.extend(bin_list_check(rows))
 
     counts = merged_counts(rows)
+    # A bin claimed unreachable that was nonetheless sampled means the proof is
+    # wrong (or the RTL changed); the record must refuse rather than re-score.
+    for key in PROVEN_UNREACHABLE:
+        group, binn = key.split(".", 1)
+        if counts.get(group, {}).get(binn, 0):
+            faults.append(f"{key} is claimed structurally unreachable but was "
+                          f"sampled {counts[group][binn]} time(s)")
     groups = {}
     for group, ids in rr.CG_BIN_IDS.items():
         hits = counts.get(group, {})
@@ -379,6 +399,23 @@ def build(reg=None, man=None, out=None, verify_disk=True):
     fps = {r.get("fingerprint") for r in rows}
     fingerprint = next(iter(fps), "unrecorded")
 
+    # Both forms of the score, labelled.  The raw denominator is not rewritten:
+    # 56/56 would only be right if the two bins had actually been sampled.
+    unreachable = [k for k in PROVEN_UNREACHABLE
+                   if not any(b["hit"] for gg, g in groups.items() for b in g["bins"]
+                              if f"{gg}.{b['id']}" == k)]
+    reach_total = total_bins - len(unreachable)
+    reachable = {
+        "raw": {"hit": total_hit, "total": total_bins,
+                "pct": round(100.0 * total_hit / total_bins, 2)},
+        "proven_unreachable": {k: PROVEN_UNREACHABLE[k] for k in unreachable},
+        "over_reachable_targets": {
+            "hit": total_hit, "total": reach_total,
+            "pct": round(100.0 * total_hit / reach_total, 2) if reach_total else 0.0},
+        "note": "the raw denominator is unchanged; reclaiming the two bins as hits "
+                "would require sampling them, which would contradict the proof",
+    }
+
     return {
         "label": "B3 functional-coverage freeze",
         "generated_at": datetime.now().isoformat(timespec="seconds"),
@@ -398,6 +435,7 @@ def build(reg=None, man=None, out=None, verify_disk=True):
         "denominator": {"groups": len(groups), "bins": total_bins},
         "overall": {"hit_bins": total_hit, "total_bins": total_bins,
                     "pct": round(100.0 * total_hit / total_bins, 2)},
+        "reachable": reachable,
         "bin_list": {"ok": not bin_list_check(rows),
                      "problems": bin_list_check(rows)},
         "groups": groups,
@@ -485,6 +523,26 @@ def check(freeze, reg=None, man=None, out=None, verify_disk=True):
             continue
         if frozen.get("sha256") != art.get("sha256"):
             problems.append(f"{name}: artefact sha256 differs from the frozen value")
+
+    # The two forms of the score must still agree with the frozen bins, so a
+    # record cannot claim "54/54 reachable" while its own bins say otherwise.
+    reach = freeze.get("reachable") or {}
+    if reach:
+        raw = reach.get("raw") or {}
+        sums = sum(b.get("count", 0) > 0 for g in (freeze.get("groups") or {}).values()
+                   for b in (g.get("bins") or []))
+        if raw.get("hit") != sums:
+            problems.append(f"the reachable block says {raw.get('hit')} hit bins, the "
+                            f"frozen bins say {sums}")
+        unb = reach.get("proven_unreachable") or {}
+        over = reach.get("over_reachable_targets") or {}
+        if over.get("total") != (freeze.get("denominator") or {}).get("bins", 0) - len(unb):
+            problems.append("the reachable denominator does not equal total bins "
+                            "minus proven-unreachable bins")
+        for key in unb:
+            group, binn = key.split(".", 1)
+            if counts.get(group, {}).get(binn, 0):
+                problems.append(f"{key} is claimed unreachable but the run sampled it")
     return problems
 
 
@@ -522,6 +580,14 @@ def main(argv):
     for m in freeze["misses"]:
         print(f"[b3]   miss {m['group']}.{m['bin']} "
               f"({m.get('name', '?')}) count={m['count']}")
+    reach = freeze.get("reachable") or {}
+    if reach:
+        raw = reach["raw"]
+        over = reach["over_reachable_targets"]
+        print(f"[b3] raw {raw['hit']}/{raw['total']} = {raw['pct']}%, of which "
+              f"{len(reach['proven_unreachable'])} proven unreachable")
+        print(f"[b3] over reachable targets {over['hit']}/{over['total']} = "
+              f"{over['pct']}%")
     n_ucdb = len(freeze["ucdb"]["per_case"])
     u = freeze["ucdb"]["merged"]
     print(f"[b3] ucdb: {n_ucdb} input file(s)"

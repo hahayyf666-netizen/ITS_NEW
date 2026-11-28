@@ -1,14 +1,14 @@
 {
   "label": "B3 functional-coverage freeze",
-  "generated_at": "2026-11-28T21:19:12",
+  "generated_at": "2026-11-28T21:27:26",
   "generated_by": "03_verification/uvm/b3_freeze.py",
   "git": {
     "branch": "dv/d10-checker-hardening",
-    "commit": "5d50cc343efde762f9410d02071ace71c39b39dd",
-    "status_porcelain": "M 03_verification/uvm/b3_freeze.py\n M 03_verification/uvm/run_regress.py"
+    "commit": "69e9218fd8592e2d36b7edf8bac3532cd16faa23",
+    "status_porcelain": "M 03_verification/uvm/b3_freeze.py\n M 03_verification/uvm/its_uvm_pkg.sv"
   },
   "inputs": {
-    "fingerprint": "0efbe1d3790695ecb9807136d96f13f58644cadead9ea5f6b58c3c3660efb590",
+    "fingerprint": "5b5ceb8660b2c56d68ae1f80c6b278a64b39c324aea369d6a2d68deb3a84fce2",
     "manifest": "run/RUN_MANIFEST.json",
     "regression": "run/REGRESSION.json"
   },
@@ -25,6 +25,23 @@
     "hit_bins": 54,
     "total_bins": 56,
     "pct": 96.43
+  },
+  "reachable": {
+    "raw": {
+      "hit": 54,
+      "total": 56,
+      "pct": 96.43
+    },
+    "proven_unreachable": {
+      "stall_phase.2": "A_STALL_UNREACHABILITY.md section 3 (lfnst_busy)",
+      "stall_phase.3": "A_STALL_UNREACHABILITY.md section 2 (kernel_busy)"
+    },
+    "over_reachable_targets": {
+      "hit": 54,
+      "total": 54,
+      "pct": 100.0
+    },
+    "note": "the raw denominator is unchanged; reclaiming the two bins as hits would require sampling them, which would contradict the proof"
   },
   "bin_list": {
     "ok": true,
@@ -390,7 +407,7 @@
           "name": "none"
         }
       ],
-      "note": "4 of 6 bins reachable in this regression; lfnst and compute measured zero hits, constructive-unreachability proof pending"
+      "note": "4 of 6 bins are reachable; lfnst and compute are proven structurally unreachable in A_STALL_UNREACHABILITY.md and stay in the raw denominator (54/56 raw, 54/54 over reachable targets)"
     }
   },
   "misses": [
@@ -399,14 +416,14 @@
       "bin": "2",
       "count": 0,
       "name": "lfnst",
-      "note": "measured zero hits; structural unreachability not yet proven, so the bin stays in the denominator"
+      "note": "measured zero hits, and structurally unreachable: the LFNST engine cannot be started while output is active (A_STALL_UNREACHABILITY.md section 3).  Kept in the raw denominator."
     },
     {
       "group": "stall_phase",
       "bin": "3",
       "count": 0,
       "name": "compute",
-      "note": "measured zero hits; structural unreachability not yet proven, so the bin stays in the denominator"
+      "note": "measured zero hits, and structurally unreachable: no new kernel run can be admitted while output is active (A_STALL_UNREACHABILITY.md section 2).  Kept in the raw denominator."
     }
   ],
   "ucdb": {
@@ -414,158 +431,158 @@
       {
         "case": "grant_deep_len",
         "path": "its_push/03_verification/uvm/run/ucdb/grant_deep_len.ucdb",
-        "sha256": "1a28851af63a50899dc88b479c91e6e9ba9e77bd40a33620c2a7a61b0749653f",
-        "bytes": 62571
+        "sha256": "082afca7d4621eacb6a33931c4c933fb997ce7236823218608ea938de7fbe4ce",
+        "bytes": 62753
       },
       {
         "case": "grant_dur",
         "path": "its_push/03_verification/uvm/run/ucdb/grant_dur.ucdb",
-        "sha256": "4a302a33763af575f760280f8af2bae687bde46267ac634f8864a0e1b2730a54",
-        "bytes": 62670
+        "sha256": "52b487fca269b43d9f00f6c29ba5baceae52cfe7af154f49a8b6fd5f92d25fbe",
+        "bytes": 62842
       },
       {
         "case": "grant_reset",
         "path": "its_push/03_verification/uvm/run/ucdb/grant_reset.ucdb",
-        "sha256": "a5fdea476248757dde7eccc59665ade3d2416b3c8a8f459ba490bcbde06dafb4",
-        "bytes": 62651
+        "sha256": "4c659b18e83841b2255c7186f667a1fed11f9bec6f8c9a2f8eb99524c2c3c4fc",
+        "bytes": 62825
       },
       {
         "case": "multi_tu_16",
         "path": "its_push/03_verification/uvm/run/ucdb/multi_tu_16.ucdb",
-        "sha256": "918728d4677914a6a262d9b42f8e872f7e00a2e609aba7096e943cef92c23a42",
-        "bytes": 65734
+        "sha256": "b99eb3ce64efd6145278d0e7fadc85a8876c4411c30c98ddf400880ae97007c9",
+        "bytes": 65934
       },
       {
         "case": "multi_tu_4",
         "path": "its_push/03_verification/uvm/run/ucdb/multi_tu_4.ucdb",
-        "sha256": "bb1f34fa9fb38117d58e194abc31766ae133b39b368af55201f3eca927aa3b63",
-        "bytes": 65091
+        "sha256": "15b2a7e1237ee6198c0d5e9ef80a7e7a3419356d88ebb6af45e87edaf32fd7ae",
+        "bytes": 65293
       },
       {
         "case": "neg_addr_overrun",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_addr_overrun.ucdb",
-        "sha256": "d5a328441ebb53b78f8588178fbf87fcf0a00c914a17a46441b9fdff70f84186",
-        "bytes": 64590
+        "sha256": "39192533240a71cc8744348502d53b51b1a4312ce01c9c8e3ff372fe6e854904",
+        "bytes": 64786
       },
       {
         "case": "neg_desc_flood",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_desc_flood.ucdb",
-        "sha256": "9b51d76443bb83c8300f6267edf9159dabc58475cb7c02cd38d4042f84f57d51",
-        "bytes": 63147
+        "sha256": "8c1e1235b562f5a5309f953b6005afbca519622361b065df3d5ef3e92180e58c",
+        "bytes": 63332
       },
       {
         "case": "neg_end_only_fill",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_end_only_fill.ucdb",
-        "sha256": "26154e1f6f12a91712f2dd6c98c01975618f113c03e435d6c8185c1cb571bc72",
-        "bytes": 64265
+        "sha256": "0253277ce886eba57c58a28f3b0cfdc63574eaad93b0d720aaa76db6d7771d3a",
+        "bytes": 64462
       },
       {
         "case": "neg_illegal_desc",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_illegal_desc.ucdb",
-        "sha256": "8a2087e125ffd157e2b0f92959bdaf7881f1b4ecb88b398d7b3eb499a810e427",
-        "bytes": 62528
+        "sha256": "4ed86d07cccf31886cff8124065dcead8a8bf634069159b5163c30b16728fa6f",
+        "bytes": 62703
       },
       {
         "case": "neg_lfnst_mode3",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_lfnst_mode3.ucdb",
-        "sha256": "80e7f5b33f35dc230d91daa0e0b36d5a89c0a971a22cb906fd78f29dba652da3",
-        "bytes": 62655
+        "sha256": "8ab20061d0d95006577f40696ab625962e878894e6d38e14af5301e1412a859b",
+        "bytes": 62825
       },
       {
         "case": "neg_lfnst_xform",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_lfnst_xform.ucdb",
-        "sha256": "856dc921d915702039c1e45144711908808ae35c4b4806479f5c310559726eb4",
-        "bytes": 62640
+        "sha256": "04c6f49ffc595109a03c147812af53e120bf437eb438e2c23bd3d66fbec4f443",
+        "bytes": 62815
       },
       {
         "case": "neg_no_end",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_no_end.ucdb",
-        "sha256": "e74c477c06716434835a86e3d7497b4c6da1457dba2154882692a684e6441e7a",
-        "bytes": 63354
+        "sha256": "047bfc230449774e9739631f49c3bbd2b6de5435da2fe23fc338e9badcfa074f",
+        "bytes": 63542
       },
       {
         "case": "neg_short_beats",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_short_beats.ucdb",
-        "sha256": "383351ce59bde1ebb3e8a0303a948db048a51cb4373db813f59d1d160fe1c2cf",
-        "bytes": 64410
+        "sha256": "09a241d808d20f656cb99f6433577489e0a15bd231f43fedc8dbe07c18e8cf8a",
+        "bytes": 64606
       },
       {
         "case": "neg_stray_end",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_stray_end.ucdb",
-        "sha256": "07e61e0cb943521bcdbad9976b88e0737b7426e080893a6e5c55393ae4670cfa",
-        "bytes": 62596
+        "sha256": "0d74d1353b9c69bfb0b3ba7af930459e9f2582a42b8ddd83f38d0db5db5be8c2",
+        "bytes": 62770
       },
       {
         "case": "neg_wrong_golden",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_wrong_golden.ucdb",
-        "sha256": "3261485edf4e271081e2e33879821144eeaabe0c49b21bbc58969ce9a1251f76",
-        "bytes": 64655
+        "sha256": "2759a6d7228fecea4e0584a2ff873fc656e6fb5c4d823d6a6d597b1a3b931643",
+        "bytes": 64849
       },
       {
         "case": "neg_zero_data",
         "path": "its_push/03_verification/uvm/run/ucdb/neg_zero_data.ucdb",
-        "sha256": "e3825c6682560f553ce99dee3a01a8682189fe0ddf320c07809531bda254059d",
-        "bytes": 64225
+        "sha256": "6e99abec99bfbd9d96208ce34d3e174092e5eda1ab4f75a4ea88bbf63db35064",
+        "bytes": 64419
       },
       {
         "case": "queued_end",
         "path": "its_push/03_verification/uvm/run/ucdb/queued_end.ucdb",
-        "sha256": "d8460168326d57d4665877e87ad627816582ea08f27f80879c6895e2dfb9b5d6",
-        "bytes": 64706
+        "sha256": "ec28a0835d7980d656ed9bb2e233c653a2efe1e4015f8915ec124633491dec96",
+        "bytes": 64903
       },
       {
         "case": "queued_end_store",
         "path": "its_push/03_verification/uvm/run/ucdb/queued_end_store.ucdb",
-        "sha256": "c3e109b9df4a06c28436940fc9469ae93a5d7209b4891614426b13ae6e048531",
-        "bytes": 64219
+        "sha256": "99deea9a878f0b6a609d089f16f9ad780c8c8255743ce23b5a3c3ec014dbcd21",
+        "bytes": 64418
       },
       {
         "case": "rand",
         "path": "its_push/03_verification/uvm/run/ucdb/rand.ucdb",
-        "sha256": "ab87b055039ef72246697f6f03e50a3bfaf03733e874de76f6b4f64b3a4b1ad4",
-        "bytes": 66167
+        "sha256": "bfd3193122d8b44001048e85bed343cf8ee65d5eafda7ea26348ac9f9febb1d0",
+        "bytes": 66375
       },
       {
         "case": "rect_tu",
         "path": "its_push/03_verification/uvm/run/ucdb/rect_tu.ucdb",
-        "sha256": "5fc5a9ab7e7edc4fc082f17ca4849dec2a17c87b7569cbca1685a6ae293fdaac",
-        "bytes": 64703
+        "sha256": "88a69ed9617d520beff2a8927646d68d19e57be9b20fdc77346c96679134c119",
+        "bytes": 64907
       },
       {
         "case": "reset_mid_tu",
         "path": "its_push/03_verification/uvm/run/ucdb/reset_mid_tu.ucdb",
-        "sha256": "3147e09f271d2dd232a72a8f3ac95b163117ed1070aa699de38f3ef4fc9bd637",
-        "bytes": 64869
+        "sha256": "a6ffadcc027030b991f4f961d5cd66f5a181d3e3b54da64cbd1fc58a94ad09ab",
+        "bytes": 65056
       },
       {
         "case": "single_tu",
         "path": "its_push/03_verification/uvm/run/ucdb/single_tu.ucdb",
-        "sha256": "3ac5034fc9d61370c032a2a05f4719ceae8159c01799997fce92313583b704f8",
-        "bytes": 64591
+        "sha256": "6b6e25778c22b1449808d995d43b80cc2c67783118a490df33db71a2e3c0b7ee",
+        "bytes": 64782
       },
       {
         "case": "sweep",
         "path": "its_push/03_verification/uvm/run/ucdb/sweep.ucdb",
-        "sha256": "3ad3f396684d85c38cd725203495f218f906a0980ba9794e0bd03298742f6336",
-        "bytes": 66723
+        "sha256": "9d8c0bb62cecd9d1169b61e64cb1f48775e385cf81fdbbb05993db0511c34e2f",
+        "bytes": 66946
       },
       {
         "case": "tail_stress",
         "path": "its_push/03_verification/uvm/run/ucdb/tail_stress.ucdb",
-        "sha256": "2635dbb037e1ce858a994c5d1d87b830cc69f28107966c8a81629f6bbd7b9c40",
-        "bytes": 65131
+        "sha256": "4c46c5e6f44f1962b9ab7b69eec44e45ea4e82700659e8682f6e4e36c08e92ee",
+        "bytes": 65319
       },
       {
         "case": "vseq_multi_agent",
         "path": "its_push/03_verification/uvm/run/ucdb/vseq_multi_agent.ucdb",
-        "sha256": "25e35f81527ad40996657e878711479b98f6a3935508c68fa4aeed74836c40b3",
-        "bytes": 65667
+        "sha256": "398d241b2790f278d2b01bf0358ae61cedb835ee11c9723ee0faf3ff6d3975ab",
+        "bytes": 65868
       }
     ],
     "merged": {
       "path": "its_push/03_verification/uvm/run/uvm_merged.ucdb",
-      "sha256": "18b57d2b7027e6305e23a3078e830641e545597f07c382d681d4021b888cf4dc",
-      "bytes": 71771,
+      "sha256": "eaa2c58b84dc17ae6b8be2aced0f3425d98451a9bff68c522c15ac01ee4248a4",
+      "bytes": 71995,
       "inputs": 25
     }
   },
@@ -575,127 +592,127 @@
       {
         "case": "grant_deep_len",
         "path": "its_push/03_verification/uvm/run/results/grant_deep_len.result",
-        "sha256": "0d76f808501b4780f90f2f3f0f1e81fcba498d429a00447c6c21f241e9241f5f"
+        "sha256": "89764c7113351abd1977fb7283cc67227524dedf3d00e1c0db6d0b08b179908f"
       },
       {
         "case": "grant_dur",
         "path": "its_push/03_verification/uvm/run/results/grant_dur.result",
-        "sha256": "7be9a44063b1dcbdc158958d24da78760785ee2460109d156f5c5edf46fbdb9b"
+        "sha256": "3f7a74be823bab953f588c627bf9a186e530a144b73014fbf723372464a5ca82"
       },
       {
         "case": "grant_reset",
         "path": "its_push/03_verification/uvm/run/results/grant_reset.result",
-        "sha256": "9f75c093b661dd78411db87f7d19759ed31a077747340116226ffb5e3cd3e2c2"
+        "sha256": "f2a31ed230b8c4b3736b6813b1b03f58378434862456c18198fd95c91955fc51"
       },
       {
         "case": "multi_tu_16",
         "path": "its_push/03_verification/uvm/run/results/multi_tu_16.result",
-        "sha256": "d7dfc5a80826c6765cc2ffaa91f1b13914de40a1dbaf00312066355d8f748cee"
+        "sha256": "3214c3d6558d58bfe18355f9d9d38a62eb1bd90fd52cb7200ad3f94993c1499b"
       },
       {
         "case": "multi_tu_4",
         "path": "its_push/03_verification/uvm/run/results/multi_tu_4.result",
-        "sha256": "3f884bc54789b2ced89b94d8dc54cd0bf30fb6e84a824c6ca1899991d5aac5f5"
+        "sha256": "e6934348a97106bc603648442a8d3b3dd4e1c3deee0ca2a7a17bfc7334b60bcc"
       },
       {
         "case": "neg_addr_overrun",
         "path": "its_push/03_verification/uvm/run/results/neg_addr_overrun.result",
-        "sha256": "3a73911fbe9f651129b9b439c31c1d2e63ad7d8ee97b500d2ebaca8bc5594bec"
+        "sha256": "3d6a9f28122e0e7cdb6c2ac964c732bb66220380308be8d2a6a40794d4f331a8"
       },
       {
         "case": "neg_desc_flood",
         "path": "its_push/03_verification/uvm/run/results/neg_desc_flood.result",
-        "sha256": "380be45546b5fde675f41c097e0c56b503141bd4f03690413e6997141b2aa360"
+        "sha256": "22f1b634fd3eff3d83b527a80331a16420ce00c7d6d4e69601cdd19db8a454e1"
       },
       {
         "case": "neg_end_only_fill",
         "path": "its_push/03_verification/uvm/run/results/neg_end_only_fill.result",
-        "sha256": "b9b869eb5097f88e68709c6af8fe8e4e486a0d031380c7c9d754cdcdd30b8d2b"
+        "sha256": "f8df06a784433a225f6a2050e8c04dc92ad60c1a5cf06201c12804e23b1b2dda"
       },
       {
         "case": "neg_illegal_desc",
         "path": "its_push/03_verification/uvm/run/results/neg_illegal_desc.result",
-        "sha256": "002274250f285c5079e6187f2ca8e291e6a7595a964d00babb1da0b9d176cec2"
+        "sha256": "0fe1a733bf023f9ec99cc654cf449bb512301c05ddd9a93deffb5e149883d83b"
       },
       {
         "case": "neg_lfnst_mode3",
         "path": "its_push/03_verification/uvm/run/results/neg_lfnst_mode3.result",
-        "sha256": "a7ab4a14c35454aadc06835bddec2ded7ffba0130b2d75a3e528da485cbbd6a2"
+        "sha256": "f61938e6539bb4482e84f1c39a196edef5a0873248007aa4cd2235ab0c262625"
       },
       {
         "case": "neg_lfnst_xform",
         "path": "its_push/03_verification/uvm/run/results/neg_lfnst_xform.result",
-        "sha256": "c8af63335b2ec8adc6e89466d1973735ceefa625beff9db77563b4b78f1ac4ad"
+        "sha256": "e3278cc8ce773647fe108ff2e8f2723aaeb350e07f5acade76f7b34c8f339471"
       },
       {
         "case": "neg_no_end",
         "path": "its_push/03_verification/uvm/run/results/neg_no_end.result",
-        "sha256": "0d46c36af12c2e7707c5f28ffb21d55d71c73a6b29399eccb93655cf673b18fb"
+        "sha256": "96e0df164a52399e70d210300aedde79aece3c49801058d4d69a0030de8b0789"
       },
       {
         "case": "neg_short_beats",
         "path": "its_push/03_verification/uvm/run/results/neg_short_beats.result",
-        "sha256": "6d9d808cca6102da3f651a944f3f53c593bd6230d5ffeef2cd4c8f545f94458f"
+        "sha256": "4e737ad064787ec9c4ee569dc40e580a9b731c96a26743f6668c92492a1d4838"
       },
       {
         "case": "neg_stray_end",
         "path": "its_push/03_verification/uvm/run/results/neg_stray_end.result",
-        "sha256": "0426e41e255ee7bc4c06f01b161566a417de94bd9a463cc216314894264af065"
+        "sha256": "66be7c6e30de7346e3b6a2cbd82e6bf2054dc356179a5419b6f189ac98aada34"
       },
       {
         "case": "neg_wrong_golden",
         "path": "its_push/03_verification/uvm/run/results/neg_wrong_golden.result",
-        "sha256": "3b1fb8df6f3c2a2eeead7e5795f439b6f9260f6e84e6a1abf69f3aee72186ffa"
+        "sha256": "f0b2826ea09ec88b31f4e986b2c3997d68c80d893cb5390242a0c77cbda90bcb"
       },
       {
         "case": "neg_zero_data",
         "path": "its_push/03_verification/uvm/run/results/neg_zero_data.result",
-        "sha256": "76bb0adaff80b2e1ff72ce51fbe2fa1169f56eaafad20bf2dc957a239e692e13"
+        "sha256": "e57393ed6ca76aebd35dee6e955a1e9592b609d851bb184743c96a763640ac7f"
       },
       {
         "case": "queued_end",
         "path": "its_push/03_verification/uvm/run/results/queued_end.result",
-        "sha256": "9586eeec800816638fcba10c573f6d5760c39918046b8f9fcd68621149e6531c"
+        "sha256": "7fd8e1011049203dc8e42fd839a9f141f04fe20036747b8fc53809b68926b644"
       },
       {
         "case": "queued_end_store",
         "path": "its_push/03_verification/uvm/run/results/queued_end_store.result",
-        "sha256": "42d0ab33dddd6364305a55a01044fc89ebc86e05de6141a4d9e3f3373033644d"
+        "sha256": "f8f1b7d24610afc73697a85f6218993afa1227a7c30bc21bf7052582bad516a7"
       },
       {
         "case": "rand",
         "path": "its_push/03_verification/uvm/run/results/rand.result",
-        "sha256": "bfd903ae2a48ef663dab7a38be6694a767217c683bb5535069e5496e33c5daa0"
+        "sha256": "9879e0a6767df6b89fb33e209eb47165501c457f3bc591bf376c0fe68310995c"
       },
       {
         "case": "rect_tu",
         "path": "its_push/03_verification/uvm/run/results/rect_tu.result",
-        "sha256": "0ef2b32b77ea625d811dc676b78a89f8a9ee445ef2e8930b25d73f446b5f5625"
+        "sha256": "11f02aa73b0eaee1cd4d36d2e814d7061c7d9e152b4b06649bbec606c34e9b8f"
       },
       {
         "case": "reset_mid_tu",
         "path": "its_push/03_verification/uvm/run/results/reset_mid_tu.result",
-        "sha256": "34042151acdcd0681200172948a62ee759a68a63445d74f840bf3eec12853c65"
+        "sha256": "09966bee5a302745d84b9d487adfe4f95abd2a8db425e0d2cbec4d56d5adb6e5"
       },
       {
         "case": "single_tu",
         "path": "its_push/03_verification/uvm/run/results/single_tu.result",
-        "sha256": "2cd84ee82bc2da7382fddb6c3421f097c262f91064ecb3affc972285c0089073"
+        "sha256": "f65efdcf76bd69a81fe2c469a74a351c2c8b7ec7fbd8372d382083c691e301d8"
       },
       {
         "case": "sweep",
         "path": "its_push/03_verification/uvm/run/results/sweep.result",
-        "sha256": "d0a60ddac5895dbc5c3a8ff76bb081db0ebe00a366fa5f043764515000163361"
+        "sha256": "be56777d68554964a2ee799583cf6d57e4d35ef92c8fec82a5a16f1292c51b6e"
       },
       {
         "case": "tail_stress",
         "path": "its_push/03_verification/uvm/run/results/tail_stress.result",
-        "sha256": "83ed02c044d23dffa1a96f3c675fd711e6b39088d6573ecb1fb0433ad2a78f7e"
+        "sha256": "9dac369a8c8ea062e359b3f71ff4901b39d8497b021bc37dac9454dc8777efd1"
       },
       {
         "case": "vseq_multi_agent",
         "path": "its_push/03_verification/uvm/run/results/vseq_multi_agent.result",
-        "sha256": "22203e7503644c53730057a8005e4dd1b637a1838bee3f146091d110ae83fe27"
+        "sha256": "8d970bc38357812a798c0997c181432eeaa8fec10b193ec83186b75466c98e9d"
       }
     ]
   },
