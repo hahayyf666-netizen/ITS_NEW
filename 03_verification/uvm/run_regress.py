@@ -104,6 +104,9 @@ FINGERPRINT_FILES = list(env_mod.RTL) + list(env_mod.SRC) + [
     # The B3 freeze tool decides what a baseline record says, so it is an input
     # to the frozen numbers in the same sense the judges are.
     HERE / "b3_freeze.py",
+    # ... and its acceptance test, because "the gate rejects a damaged record"
+    # is part of what the frozen baseline claims.
+    HERE / "b3_freeze_selftest.py",
     HERE / "its_check_selftest_tb.sv",
     OUT / "unified_gate_c_vectors.txt",
     ROOT / "03_verification/sim/rom_coeffs.hex",
