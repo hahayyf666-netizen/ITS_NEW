@@ -67,6 +67,7 @@ DUT 是 `unified_its_wrapper #(.FINAL_SATURATE(1))`，与
 ```powershell
 python b3_freeze.py --check        # FREEZE INTACT / FREEZE BROKEN + 逐条问题
 python b3_freeze_selftest.py       # 19/19：把记录逐项注坏，确认门禁确实会拒
+python doc_consistency.py          # 34/34：本文件与 FINAL_STATUS.md 的数字逐项对齐 B3_FREEZE.json
 ```
 
 前提是磁盘上还留着这一轮生成的东西：`run/REGRESSION.json`、`run/RUN_MANIFEST.json`、

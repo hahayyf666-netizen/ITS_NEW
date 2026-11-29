@@ -67,7 +67,9 @@
 两种操作写在 `README.md` 的**「复现方法」**一节，这里只留要点：
 
 - **复验已有冻结产物**（不需要 ModelSim、不需要重跑仿真）：
-  `python b3_freeze.py --check` 与 `python b3_freeze_selftest.py`。
+  `python b3_freeze.py --check`、`python b3_freeze_selftest.py`，以及
+  `python doc_consistency.py`（把本文件与 `README.md` 里的数字逐项对齐
+  `B3_FREEZE.json`，当前 34/34）。
   `B3_FREEZE.json` 在 Git 里，它绑定 25 个输入 UCDB 与 25 个产物文件的哈希。
 - **从检出代码生成新一轮**：`python run_regress.py all` 只完成回归本身；
   **合并覆盖与缺口清单要再单独跑** `python run_regress.py coverage`，最后
