@@ -68,32 +68,47 @@ DUT 是 `unified_its_wrapper #(.FINAL_SATURATE(1))`，与
 python b3_freeze.py --check        # FREEZE INTACT / FREEZE BROKEN + 逐条问题
 python b3_freeze_selftest.py       # 19/19：把记录逐项注坏，确认门禁确实会拒
 python doc_consistency.py          # 34/34：本文件与 FINAL_STATUS.md 的数字逐项对齐 B3_FREEZE.json
+python doc_paths_selftest.py       # 8/8：下面三段说的失败路径，提示语与退出码都对得上
 ```
 
 前提是磁盘上还留着这一轮生成的东西：`run/REGRESSION.json`、`run/RUN_MANIFEST.json`、
 `run/ucdb/*.ucdb`、`run/uvm_merged.ucdb`、`run/results/*.result`。`B3_FREEZE.json`
-在 Git 里，但它绑定的是这些文件的**哈希**——只 clone 仓库、没跑过仿真时，`--check`
-会如实报"记录描述的是另一棵树"。那是它该说的话，不是坏掉。
+在 Git 里，它绑定的是这些文件的**哈希**，所以复验分两段：
+
+- **先看本轮回归在不在。** 没有 `run/REGRESSION.json` 就直接停：
+  `[b3] no REGRESSION.json; run the regression first`，退出码 1（`b3_freeze.py:634`），
+  这一步根本不看 `B3_FREEZE.json`。全新检出走的就是这条。
+- **产物在，才开始逐条比对**：缺 UCDB、缺合并库、产物哈希不符、指纹不符，各报一条，
+  最后一行 `FREEZE BROKEN`，退出码 1。其中 `the record describes a different tree`
+  只对应"进指纹的文件变了"这一类——比如改了 RTL/TB/判定器/覆盖组件/`run_regress.py`
+  却没有重新跑回归。
+
+`FREEZE INTACT` 只有一个含义：记录描述的就是磁盘上这一组输入和这一组产物。所以换台
+机器重新跑一遍，得到的是**新的一轮**；除非每个字节都相同，否则要先 `b3_freeze.py`
+重新冻结，再 `--check`。
 
 ### B. 从检出代码生成新一轮
 
 需要 ModelSim（`LM_LICENSE_FILE`、`vsim -batch`）。
 
 ```powershell
-python run_its_uvm.py prep         # 生成向量 + 编译（改过 RTL/TB 后必须重来）
-python run_regress.py all          # 25 例回归 + 功能覆盖合并 + 产物校验
+python run_regress.py all          # prep（生成向量 + 编译）+ 25 例回归 + 功能覆盖合并 + 产物校验
 python run_regress.py coverage     # 单独一步：代码覆盖合并 + 缺口清单
 python b3_freeze.py                # 生成新的 B3_FREEZE.json
 python b3_freeze_selftest.py       # 19/19
 python b3_freeze.py --check        # FREEZE INTACT
 ```
 
+`all` 内部已经调用 `stage_prep()`（`run_regress.py:1808`，就是 `run_its_uvm.py` 的
+prep：生成向量 + 编译），所以**不要**在它前面再单独跑一遍 `python run_its_uvm.py prep`，
+那会重复生成向量并重复编译。只有想先准备、暂不跑用例时才单独用 `prep`。
+
 三个容易踩的点：
 
-1. **`all` 不产生合并覆盖，也不产生缺口清单。** `run_regress.py all` 只做回归本身；
-   代码覆盖合并、`run/COVERAGE_CODE.json`、`run/UVM_GAPS.csv` 与 `run/UVM_GAPS.json`
-   全部在 `run_regress.py coverage` 里。只跑 `all` 就去看 `run/UVM_GAPS.csv`，看到的
-   是上一轮的文件。
+1. **`all` 产生功能覆盖合并，但不产生代码覆盖合并，也不产生缺口清单。** `run_regress.py all`
+   结束时打印的 `merged functional coverage` 就是功能覆盖；代码覆盖合并、`run/COVERAGE_CODE.json`、
+   `run/UVM_GAPS.csv` 与 `run/UVM_GAPS.json` 全部在 `run_regress.py coverage` 里。只跑 `all`
+   就去看 `run/UVM_GAPS.csv`，看到的是上一轮的文件。
 2. **`coverage` 只合本轮清单里的 UCDB。** 文件列表取自 `run/REGRESSION.json` 的行，
    并与 `run/RUN_MANIFEST.json` 的计划清单交叉核对；目录里多出来的文件被忽略并打印，
    缺一个就拒绝合并——合并子集会悄悄挪动数字。
