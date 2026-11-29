@@ -1,6 +1,21 @@
-# D3 UVM 协议层 + D4 功能覆盖率 + D5 回归 + 覆盖率/随机/复位补强
+# ITS 功能验证 · UVM 协议层 + 功能覆盖 + 回归 + 代码覆盖
 
-对应方案 D3（`agent + driver + monitor + scoreboard` + 2–3 个 sequence）。
+## 当前状态（2026-11-29，技术基线 `7933460`，分支 `dv/d10-checker-hardening`）
+
+| 项 | 值 |
+| --- | --- |
+| 回归 | **25/25 PASS**（`cases.json` 25 条） |
+| 功能覆盖 | **原始 54/56 = 96.43%**；其中 2 个已证不可达；**按已记录排除项 54/54 = 100%** |
+| 不可达依据 | `A_STALL_UNREACHABILITY.md`（`kernel_busy` / `lfnst_busy` 分别证明） |
+| 代码覆盖 | 语句 85.16 / 分支 72.60 / 条件 67.64 / 表达式 65.21 / 断言 100 / FSM 状态 100 / FSM 迁移 42.30 / 翻转 41.13（D8 UVM wrapper 口径） |
+| 代码覆盖缺口 | 290 个未覆盖 bin（语句 147 + 分支 143） |
+| 权威记录 | `B3_FREEZE.json`（输入指纹 `0256b2d8afbe1537`，25 个输入 UCDB + 25 个产物哈希） |
+| 门禁 | `b3_freeze.py --check` → `FREEZE INTACT`；`b3_freeze_selftest.py` → 19/19 |
+| 复验 / 重跑 | 见下面「复现方法」两节 |
+
+状态索引与已知边界在 **`FINAL_STATUS.md`**。下文按日期标注来源：旧数字只出现在标明
+日期与范围的地方（D3 八例、D4 单用例、D5 22 例、D8 快照）。
+
 范围为**协议层**：UVM 负责激励产生、握手检查、错误捕获；数值金标准不在这里
 重算，直接取项目自己的向量文件（由 `generate_gate_c_hdl_vectors.py` 从 VTM10
 oracle 生成），因此 UVM 层增加的是协议验证能力，不是第二个数值模型。
@@ -10,19 +25,26 @@ oracle 生成），因此 UVM 层增加的是协议验证能力，不是第二�
 | 文件 | 作用 |
 |---|---|
 | `its_if.sv` | DUT 接口，含 `drive_idle()` 复位辅助 |
-| `its_uvm_pkg.sv` | 全部 UVM 类：item / 数据库 / sequence / 两个 agent / monitor / scoreboard / env / virtual sequencer / 15 个 test |
+| `its_uvm_pkg.sv` | 全部 UVM 类：item / 数据库 / sequence / 两个 agent / monitor / scoreboard / env / virtual sequencer / 23 个具体 test 类 |
 | `its_uvm_tb.sv` | 顶层：时钟、接口、DUT、`run_test()` |
 | `run_its_uvm.py` | 生成向量、编译、跑 7 个用例（D3 冒烟路径）、独立核对数字 |
-| `run_regress.py` | D5/D7/D8 全量回归：22 个用例、结构化判定、覆盖率合并、代码覆盖率 |
-| `cases.json` | 回归用例表（19 条），判定期望写在这里而不是日志里 |
+| `run_regress.py` | 全量回归入口：**25 条**用例、结构化判定、功能覆盖合并、代码覆盖合并 + 缺口清单 |
+| `cases.json` | 回归用例表（**25 条**），判定期望写在这里而不是日志里；runner 只读它 |
+| `b3_freeze.py` | 生成 / 复验冻结记录 `B3_FREEZE.json`；`--check` 复验，不带参数则重新冻结 |
+| `b3_freeze_selftest.py` | 冻结门禁的验收：19 项，在内存副本上逐条注坏并确认被拒 |
+| `cov_extract_gaps.py` | 从本轮合并 UCDB 生成代码覆盖缺口清单 `run/UVM_GAPS.csv` + `run/UVM_GAPS.json` |
+| `cov_classify_gaps.py` | 按 RTL 例程归类缺口，并与 D1 全局缺口、D8 快照对照 |
+| `cov_list_live_gaps.py` | 按行段把死代码块（L841–1085）与其余缺口分开 |
+| `A_STALL_UNREACHABILITY.md` | `stall_phase` 两个不可达 bin 的证明与逐拍实测佐证 |
+| `B3_FREEZE.json` | **当前数字的权威记录**：56 bin 逐 bin 计数、两种口径、25 个 UCDB 与 25 个产物哈希、输入指纹 |
 | `probe_case.py` | 单个用例的诊断探针，跑完直接打印 `RESULT_FILE`，不在流水线里 |
-| `D3_RESULTS.json` | D3 证据：`run_its_uvm.py` 7 个用例的逐条结果与覆盖点 |
-| `D4_COVERAGE.json` | D4 证据：`sweep` 单独跑 369 个 case 时的 7 个功能覆盖点 |
-| `D5_REGRESSION.json` | D5 证据：22 个用例的结构化判定 + 合并功能覆盖率 + 失败分类表 |
-| `D8_CODE_COVERAGE.json` | 代码覆盖率：20 个 UCDB 合并，DUT 口径，机器可读 |
-| `D8_GAP_ATTRIBUTION.md` | 代码覆盖率缺口归因：147 条语句缺口逐类给出原因 |
-| `D8_GAPS.csv` | 384 行缺口明细（设计单元 / 类型 / 行号 / 是否全局缺口 / RTL 源码） |
-| `coverage_uvm_dut.txt` | 同一份代码覆盖率的 vcover 原始报告（给人看） |
+| `D3_RESULTS.json` | **2026-11-10 历史**：D3 冒烟 8 个用例的逐条结果 |
+| `D4_COVERAGE.json` | **2026-11-10 历史（单用例）**：`sweep` 单独跑 369 个 case 时的 7 个功能覆盖点 |
+| `D5_REGRESSION.json` | **2026-11-10 历史**：当时 22 个用例的结构化判定 + 合并功能覆盖率 |
+| `D8_CODE_COVERAGE.json` | **2026-11-10 历史**：代码覆盖率，22 个 UCDB 合并，DUT 口径（八项与当前同口径） |
+| `D8_GAP_ATTRIBUTION.md` | **2026-11-10 历史**：代码覆盖率缺口的逐类归因 |
+| `D8_GAPS.csv` | **2026-11-10 历史**：384 行缺口明细，全部实例级（`global_gap` 无一行） |
+| `run/` | **本地生成、不进 Git**：`RUN_MANIFEST.json`、`REGRESSION.json`、25 个 UCDB 与结果文件、`COVERAGE_CODE.json`、`UVM_GAPS.csv`、`stale_fixtures/` |
 
 DUT 是 `unified_its_wrapper #(.FINAL_SATURATE(1))`，与
 `its_unified_submission_top` 内部实例化的是同一个配置。选 wrapper 而不是 top，
@@ -36,15 +58,54 @@ DUT 是 `unified_its_wrapper #(.FINAL_SATURATE(1))`，与
   `+define+UVM_NO_DPI`；分两次编译会残留 DPI export，`vsim` 加载时转而要求
   C 编译器（`vsim-7019`）
 
-运行：
+## 复现方法
+
+两种操作，别混。
+
+### A. 复验已有的冻结产物（不需要 ModelSim，不重跑仿真）
 
 ```powershell
-python run_its_uvm.py prep    # 生成向量 + 编译
-python run_its_uvm.py run     # 跑 7 个用例（D3 冒烟路径）
-python run_its_uvm.py all
+python b3_freeze.py --check        # FREEZE INTACT / FREEZE BROKEN + 逐条问题
+python b3_freeze_selftest.py       # 19/19：把记录逐项注坏，确认门禁确实会拒
 ```
 
-## 结果（2026-11-10）
+前提是磁盘上还留着这一轮生成的东西：`run/REGRESSION.json`、`run/RUN_MANIFEST.json`、
+`run/ucdb/*.ucdb`、`run/uvm_merged.ucdb`、`run/results/*.result`。`B3_FREEZE.json`
+在 Git 里，但它绑定的是这些文件的**哈希**——只 clone 仓库、没跑过仿真时，`--check`
+会如实报"记录描述的是另一棵树"。那是它该说的话，不是坏掉。
+
+### B. 从检出代码生成新一轮
+
+需要 ModelSim（`LM_LICENSE_FILE`、`vsim -batch`）。
+
+```powershell
+python run_its_uvm.py prep         # 生成向量 + 编译（改过 RTL/TB 后必须重来）
+python run_regress.py all          # 25 例回归 + 功能覆盖合并 + 产物校验
+python run_regress.py coverage     # 单独一步：代码覆盖合并 + 缺口清单
+python b3_freeze.py                # 生成新的 B3_FREEZE.json
+python b3_freeze_selftest.py       # 19/19
+python b3_freeze.py --check        # FREEZE INTACT
+```
+
+三个容易踩的点：
+
+1. **`all` 不产生合并覆盖，也不产生缺口清单。** `run_regress.py all` 只做回归本身；
+   代码覆盖合并、`run/COVERAGE_CODE.json`、`run/UVM_GAPS.csv` 与 `run/UVM_GAPS.json`
+   全部在 `run_regress.py coverage` 里。只跑 `all` 就去看 `run/UVM_GAPS.csv`，看到的
+   是上一轮的文件。
+2. **`coverage` 只合本轮清单里的 UCDB。** 文件列表取自 `run/REGRESSION.json` 的行，
+   并与 `run/RUN_MANIFEST.json` 的计划清单交叉核对；目录里多出来的文件被忽略并打印，
+   缺一个就拒绝合并——合并子集会悄悄挪动数字。
+3. **冻结要在跑完之后生成。** 记录绑定输入指纹；跑完之后又改了任何进指纹的文件
+   （`run_regress.py`、判定器、覆盖组件、RTL/TB 源、`b3_freeze.py`、`cov_extract_gaps.py`），
+   `--check` 就会报"记录描述的是另一棵树"。重跑 `all` + `coverage` + `b3_freeze.py` 即可。
+
+进指纹的文件：RTL 源、TB/接口/cases、判定器与两个会驱动 DUT 的探针、覆盖自检及其
+测试台、`b3_freeze.py`、`b3_freeze_selftest.py`、`cov_extract_gaps.py`、输入向量。
+纯报告脚本（`cov_classify_gaps.py`、`cov_list_live_gaps.py`、`probe_case.py`）不进
+指纹，由 git 追踪。
+
+## D3 冒烟结果（2026-11-10 历史，8 个用例；当前回归是 25 条，见「复现方法」）
 
 | 用例 | 期望 | TU | beat | 重叠接纳 | UVM_ERROR | 结论 |
 |---|---|---:|---:|---:|---:|---|
@@ -60,7 +121,12 @@ python run_its_uvm.py all
 `TU` 与 `beat` 两列不是 scoreboard 自报，而是 `run_its_uvm.py` 用 Python 从向量
 文件独立重算后比对的结果，不一致即判 FAIL。
 
-## D4 功能覆盖率
+## D4 功能覆盖率（2026-11-10 单用例历史）
+
+> **这一节是历史。** 这里的 7 个覆盖点（含已废弃的 `cg_sat`）与 52/54 的口径，已被
+> B 阶段替换成 **8 组 / 56 bin**：`cg_sat` 由 `out_rail`(3) + `clip_signed10`(2)
+> 取代，当前数字见 `B3_FREEZE.json` 与文首表。下面保留 `D4_COVERAGE.json` 那份单用例
+> 证据的原貌，百分比不与当前 54/56 相比。
 
 覆盖点取自方案 D4 表，六个维度，全部实现在 `its_desc_coverage` 与
 `its_out_coverage` 两个 subscriber 里。采样口径：
@@ -68,7 +134,7 @@ python run_its_uvm.py all
 - 形状 / 变换类型 / LFNST 三个维度在 **TU 接纳时**采样，来自 `it_info` 字段
 - 饱和分级 / 反压深度 / 停拍阶段三个维度在 **每个输出 beat 上**采样
 
-### 结果（`sweep` 用例，369 TU / 45636 beat）
+### 结果（`sweep` 单用例，369 TU / 45636 beat，2026-11-10）
 
 | 覆盖点 | 百分比 | bin | 分布 |
 |---|---:|---|---|
@@ -104,7 +170,9 @@ if (!output_active && !kernel_run_q && !lfnst_run_q && !scrub_active) begin
 
 ## 补强：代码覆盖率、约束随机、运行中复位、负向用例
 
-D5 收口时判定这套 UVM 还不算完结，五个缺口里有四个在这里补上。
+D5 收口时判定这套 UVM 还不算完结，五个缺口里有四个在这里补上。本节其余内容写于
+2026-11-10（当时 22 例）；**当前是 25 例**，八项代码覆盖数字与该轮相同（同口径），
+逐项命中/总数以 `run/COVERAGE_CODE.json` 与 `B3_FREEZE.json` 为准。
 
 ### 一、UVM 流程现在有代码覆盖率
 
@@ -112,9 +180,10 @@ D5 收口时判定这套 UVM 还不算完结，五个缺口里有四个在这里
 
 - 编译加 `+cover=bcestf`
 - 每次仿真 `-coverage` 并 `coverage save -onexit <case>.ucdb`
-- `run_regress.py coverage` 合并 20 个 UCDB 后按 `-du=unified_its_wrapper` 出报告
+- `run_regress.py coverage` 只合并**本轮清单里**的 UCDB（当前 25 个；2026-11-10 是 22 个），
+  再按 `-du=unified_its_wrapper` 出报告，并从同一份合并库生成缺口清单
 
-DUT 口径（`unified_its_wrapper`，22 个用例合并）：
+DUT 口径（`unified_its_wrapper`，合并后）：
 
 | 指标 | 命中/总数 | 覆盖率 |
 |---|---|---:|
@@ -128,7 +197,8 @@ DUT 口径（`unified_its_wrapper`，22 个用例合并）：
 | Toggles | 2151/5229 | 41.13% |
 
 这组数字**不是**"全部覆盖"，也不是"和 D1 比谁强"，而是"每一条缺口都有归因"。
-147 条语句缺口的分层见 `D8_GAP_ATTRIBUTION.md`：
+当前这一轮的缺口清单由 `cov_extract_gaps.py` 从合并库重新生成（语句 147/991、分支
+143/522，行数与 `-du` 报告交叉核对），下面 2026-11-10 的分层表仍然成立：
 
 | 类别 | 语句 | 分支 | 说明 |
 |---|---:|---:|---|
@@ -245,7 +315,8 @@ its_if.sv 端口：it_info/it_data_in/it_data_addr/it_data_in_vld/it_data_end
   但有一个必须写明的差别：反压计数器 `cyc` 现在在独立组件里自由计数，起点不再
   与激励 driver 的 `run_phase` fork 点对齐，所以**单看某个短用例，反压 bin 的
   命中会变**（`rect_tu`、`multi_tu_4` 从 backpressure 3/4 变成 2/4）。DUT 侧
-  行为不受影响，16 个用例合并后仍是 4/4、总覆盖率仍是 52/54。这种"bin 相位变了
+  行为不受影响，16 个用例合并后仍是 4/4、总覆盖率仍是 52/54（2026-11-10 旧模型口径；
+  当前 25 例、8 组 56 bin，见文首）。这种"bin 相位变了
   但结论不变"的差别如果不说，事后对不上数就说不清。
 - `duration_cycles` 到期自动回落默认 profile，sequence 不需要知道时钟周期
 
@@ -292,7 +363,10 @@ ITS_VSEQ] vseq complete tus=12 beats=200 overlap=11
 `send_data` / `send_end_only` 里都有 20 万拍守卫，DUT 不再要数据会直接
 `uvm_fatal` 而不是挂住。
 
-## D5 回归（原始三个动作）
+## D5 回归（原始三个动作，2026-11-10 的 22 例口径）
+
+> 结构与判定规则沿用至今；用例数已从 22 条增到 **25 条**（新增 `grant_*` 三例与
+> `tail_stress`），本节的结果段落标的是 2026-11-10 那一次。
 
 三个动作按方案 84–87 条实现：
 
@@ -306,9 +380,10 @@ ITS_VSEQ] vseq complete tus=12 beats=200 overlap=11
 
 这是 D5 的关键约束。做法是让 TB 自己写结构化结果：
 
-`its_base_test::write_result_file()` 在 `report_phase` 把 54 个覆盖 bin 计数和
+`its_base_test::write_result_file()` 在 `report_phase` 把覆盖 bin 计数和
 `tus/beats/data_errors/done_errors/protocol_errors/unexpected/pending/overlap/
 uvm_error/uvm_fatal` 逐行写成 `key=value`，路径由 `+RESULT_FILE=` 指定。
+（bin 数当时是 54，现在 56；见文首。）
 
 runner 只读这个文件做判定，**从不 grep 仿真日志**。所以 UVM 消息文案改动
 不会翻转判定结果。
@@ -343,7 +418,7 @@ selftest: PASS (14/14)
 端到端也验过一次：把 `single_tu` 的期望改成 `beats=999`，runner 报
 `FAIL/BEATS_MISMATCH`、退出码 1——说明失败确实能被分类出来，不是只会报 PASS。
 
-### 结果
+### 结果（2026-11-10，22 例；当前 25/25，见文首）
 
 ```
 [regress] 16 case(s) from cases.json
@@ -372,7 +447,8 @@ merged functional coverage: 52/54 = 96.30%
 summary: 22/22 PASS，退出码 0
 ```
 
-合并后只有 `stall_phase` 的 2 个不可达 bin 未命中（见 D4 章节）。
+当时的 52/54 是旧覆盖模型（含 `cg_sat`）；当前模型 8 组 56 bin，原始 54/56、按已记录
+排除项 54/54，依据是 `B3_FREEZE.json`。
 
 ### 覆盖率合并的口径
 
@@ -381,7 +457,7 @@ summary: 22/22 PASS，退出码 0
 权重不同（`single_tu` 下 `shape` 自报 14.67%，扁平口径是 1/25 = 4.00%），
 但两者在 100% 时一致。两个数字不能混用，文档里分别标明。
 
-## D3 验收标准对照（方案第 66–69 块）
+## D3 验收标准对照（方案第 66–69 块；2026-11-10 的 22 例口径）
 
 | 标准 | 状态 | 依据 |
 |---|---|---|
@@ -427,20 +503,27 @@ summary: 22/22 PASS，退出码 0
 
 ## 已知限制
 
+- **官方规则 Q01–Q06 仍全部 OPEN**（`01_docs/current/SPEC_CLARIFICATIONS.md`），
+  `official_equivalence = NOT_PROVEN`。本套验证证明的是"在这些解释下协议与数值一致"，
+  不是"官方认定等价"
 - 数值正确性依赖项目向量集（369 case），UVM 层未独立实现变换模型
 - 随机化的对象是用例抽取/顺序/间隔，不是描述符本身的随机生成
-- `stall_phase` 的 lfnst / compute 两 bin 受 RTL 结构约束不可达（见上）
+- `stall_phase` 的 lfnst / compute 两 bin 经证明不可达
+  （`A_STALL_UNREACHABILITY.md`），原始 54/56 不改分母
+- `sweep` 的 37 差额暂缓：它是单例计数差（工具链侧），当前报告与缺口清单都不依赖它
 - 两个 agent 按管脚组拆分（激励 / 反压），**不是两路 DUT 通道并发**；DUT 只有
   一路输入和一路输出，这是接口决定的
 - 复位只测了"处理途中拉低 rst_n"一种时序，没有覆盖复位抖动或多拍复位
-- DUT 覆盖率是 22 个用例合并的 DUT 单模块口径，不是全设计口径，也不是与 D1
+- DUT 覆盖率是 25 个用例合并的 DUT 单模块口径，不是全设计口径，也不是与 D1
   定向套件合并后的数；跨套件合并（UCDB 联并）尚未做
 - 覆盖率合并（功能）是 bin 并集，不做加权
-- 代码覆盖率有归因（`D8_GAP_ATTRIBUTION.md`）：其中"零馈送量向量"一类只是**未能
-  证明可达**，不是**已证明不可达**；要证明需要形式化论证或用 `force` 注入，后者会
-  越过协议层验证的边界，尚未做
+- 代码覆盖率有归因（`D8_GAP_ATTRIBUTION.md`，2026-11-10 快照；当前清单由
+  `cov_extract_gaps.py` 重生成）：其中"零馈送量向量"一类只是**未能证明可达**，
+  不是**已证明不可达**；要证明需要形式化论证或用 `force` 注入，后者会越过协议层
+  验证的边界，尚未做
 - **`kernel_h_rd_raw_tail` 那 11 行 + 2 个分支**：协议管脚构造不出来，D1 是用
   `force dut.u_unified_p4_kernel.in_req` 打进去的。已实测宽变换 + 600 拍输出关断也
   不行。要覆盖只能加白盒 force 类用例，属另一个验证层级，未做
 - 分支缺口账目有一次对不齐：`vcover` 摘要报 144 miss，明细 CSV 是 145 行，
   **差 1 行原因未查明**，两边原始数字都保留
+- 两个 Notion 集成 token 待轮换（单独登记，不影响工程完成度）

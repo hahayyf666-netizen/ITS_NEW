@@ -1,0 +1,81 @@
+Docs: one entry point for the current state, and how to reproduce it
+
+Two steps of the ITS close-out, both documentation only - no RTL, no testbench,
+no coverage model touched, so the freeze fingerprint is unchanged and this
+commit needs no simulation.
+
+1. FINAL_STATUS.md was the document the report named: it still said "B 阶段未开工,
+   22/22, 52/54" and listed `cov_classify_gaps.py -> 不存在的 UVM_GAPS.csv` as
+   an open item.  It is rewritten as a single index for 7933460:
+
+     technical baseline     7933460 on dv/d10-checker-hardening, main at 71c71c5
+     regression             25/25 PASS
+     functional coverage    raw 54/56 = 96.43%, 2 proven unreachable,
+                            54/54 = 100% against the recorded exclusion set
+     code coverage          85.16 / 72.60 / 67.64 / 65.21 / 100 / 100 /
+                            42.30 / 41.13, D8 UVM-wrapper scope
+     code gaps              290 uncovered bins: 147 statements of 991,
+                            143 branches of 522
+     gate                    --check FREEZE INTACT, selftest 19/19
+
+   Three things a reader has to understand are stated before any number: the raw
+   denominator is not rewritten, 54/54 is computed against the recorded
+   exclusion set (and inherits A_STALL_UNREACHABILITY.md), and the eight code
+   coverage figures are D8's scope, not D1's whole-design scope.
+
+   The old numbers are kept, in one dated table, labelled with their scope:
+   2026-11-12 A acceptance (22/22, 52/54, 71/71, 46/46, 1104/1104), 2026-11-10
+   D8 snapshot (22 UCDBs, 384 gap rows, all instance-level), 2026-11-10 D4
+   single-case evidence (sweep, 369 TU / 45636 beats, the seven old
+   coverpoints), 2026-11-10 D3 (8 cases) and D5 (22 cases).
+
+   D4_COVERAGE.json gets the historical label the report asked for and nothing
+   else: it is one sweep run's descriptor/output distribution, not a regression
+   merge, and its percentages are not comparable with 54/56.  It is not
+   regenerated.
+
+2. README.md's first screen showed three different case counts at once (15
+   tests, 19 cases, a 22-case regression) and no statement of the current
+   result.  The head is now a status table for 7933460, and the counts are
+   corrected against the files: 25 cases in cases.json (the runner reads only
+   this file), 23 concrete test classes, and the file table lists the gate, the
+   gap extractor and the frozen record.  Every older section now carries its
+   date and scope in the heading.
+
+   New section "复现方法" separates the two operations, because they need
+   different things:
+
+     A. verify the frozen artefacts    python b3_freeze.py --check
+                                       python b3_freeze_selftest.py
+        no ModelSim, no re-run.  B3_FREEZE.json is in git; it binds the hashes
+        of 25 input UCDBs and 25 artefacts that are generated locally, so a
+        fresh clone honestly reports "the record describes a different tree".
+
+     B. regenerate from a checkout      run_its_uvm.py prep
+                                       run_regress.py all
+                                       run_regress.py coverage
+                                       b3_freeze.py
+                                       b3_freeze_selftest.py
+                                       b3_freeze.py --check
+
+   With the three traps written out: `all` does not produce the merged coverage
+   or the gap list - those come from `coverage` alone, so reading
+   run/UVM_GAPS.csv after `all` shows the previous round's file; `coverage`
+   merges only the round's case list and refuses on a missing input; and the
+   freeze must be generated after the run, because it binds the input
+   fingerprint.
+
+Boundaries kept in both files: Q01-Q06 remain OPEN with
+official_equivalence=NOT_PROVEN, the sweep 37 stays paused, the two Notion
+tokens are registered separately for rotation, the force-only tail lines, the
+cross-suite merge that was not done, and the 144/145 branch count that is still
+unexplained.
+
+Verification after this commit (documentation only, so the fingerprint is
+unchanged): b3_freeze.py --check -> FREEZE INTACT, b3_freeze_selftest.py ->
+19/19.
+
+Files
+
+  FINAL_STATUS.md  rewritten as the single index for 7933460; dated history table
+  README.md        status head, corrected counts, 复现方法, dated section labels
