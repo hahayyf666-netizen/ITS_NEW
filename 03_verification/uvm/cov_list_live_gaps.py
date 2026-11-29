@@ -13,8 +13,8 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-RTL = Path(r"C:\Users\Fine\Documents\deepseek-harness\default-workspace"
-           r"\its_push\02_rtl\rtl\unified_its_wrapper.sv")
+RUN = BASE / "run"
+RTL = BASE.parents[1] / "02_rtl" / "rtl" / "unified_its_wrapper.sv"
 DEAD_LO, DEAD_HI = 841, 1085
 
 
@@ -25,7 +25,11 @@ def load(path: Path) -> list[dict]:
 
 def main() -> int:
     src = RTL.read_text(encoding="utf-8", errors="replace").splitlines()
-    uvm = load(BASE / "UVM_GAPS.csv")
+    csv_path = RUN / "UVM_GAPS.csv"
+    if not csv_path.exists():
+        print(f"missing {csv_path}; run cov_extract_gaps.py first")
+        return 1
+    uvm = load(csv_path)
 
     for kind in ("Statement", "Branch", "Condition", "Expression"):
         rows = [r for r in uvm if r["coverage_type"] == kind]

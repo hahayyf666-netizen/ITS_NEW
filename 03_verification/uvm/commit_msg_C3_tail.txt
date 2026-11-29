@@ -1,0 +1,111 @@
+C3 tail: merge inputs from the case list, gap list from the merged UCDB, stale
+result out of the evidence directory
+
+Three items, in the order they depend on each other.
+
+1. Code-coverage merge takes this round's cases, not the directory
+
+   stage_coverage_merge() merged every *.ucdb under run/ucdb.  A leftover from an
+   earlier round, or an A5 artefact parked there, would enter the merged database
+   without any record of it.  merge_inputs() now builds the file list from
+   REGRESSION.json's rows, cross-checked against RUN_MANIFEST.json's planned
+   cases, and returns three things: the files, the files it ignored, and any
+   problem.  A missing input is a problem - merging a subset would move the
+   numbers - and on any problem it returns no files at all, so a caller that
+   ignores the problems cannot merge a partial set either.
+
+   Verified with a probe: a copy of grant_dur.ucdb dropped into run/ucdb as
+   a5_probe.ucdb (26 files present)
+
+       [cov] ignored 1 UCDB file(s) not in this round's case list: ['a5_probe.ucdb']
+       [cov] merge 25 ucdb -> exit=0
+       ... 85.16 / 72.60 / 67.64 / 65.21 / 100 / 100 / 42.30 / 41.13 unchanged
+
+   What the old behaviour would have done, measured on the same files: handing
+   all 26 to vcover produced a different merged database (72051 vs 72021 bytes,
+   different hash) with identical percentages and identical hit/total counts,
+   because the probe was a duplicate of an input already merged.  So a duplicate
+   is numerically invisible and an A5 database with different scope would not be.
+   The guarantee is about the input set, not about a number that would have
+   jumped.  COVERAGE_CODE.json now records the 25 input names with their hashes,
+   the merged hash and size, and the ignored list, so the merge can be audited
+   after the fact.
+
+2. Gap list derived from this round's merged UCDB
+
+   cov_classify_gaps.py pointed at C:\\Users\\... absolute paths and at
+   UVM_GAPS.csv, which does not exist in this repository - it had only ever been
+   produced ad hoc in the D8 work.  A gap list nobody can regenerate is not
+   evidence.
+
+   cov_extract_gaps.py (new) produces it: vcover report -details -zeros
+   -du=unified_its_wrapper on run/uvm_merged.ucdb, parsed into one row per
+   uncovered bin, with the merged hash and the 25 input hashes in
+   run/UVM_GAPS.json.  It refuses to run if the merged database is not the one
+   COVERAGE_CODE.json describes.  run_regress.py coverage now calls it, so the
+   list cannot outlive the merge it came from.
+
+   Two shapes had to be handled, found by the cross-check rather than assumed:
+   vcover prints a zero-count statement with an empty count column, and a
+   compound condition's last bin as an unnumbered "All False Count" that belongs
+   to the guard line printed above it.  130 numbered branch rows plus 13
+   all-false bins is exactly the 143 branch misses in the -du report - the script
+   now fails if its row count per metric disagrees with that report.
+
+   This round: 290 uncovered bins, 147 statements of 991 and 143 branches of 522.
+
+     statements missed by this round but covered by D1    11 lines (2279-2313,
+                                                          the H raw-read tail)
+     branches missed by this round but covered by D1      2 lines (2278, 2302)
+     missed by both flows (dead or unreachable)           136 statements,
+                                                          122 branches
+
+   The 136+122 double misses are dominated by the six never-called helper
+   functions at L841-1085; cov_list_live_gaps.py splits them out by line range.
+
+   D8_GAPS.csv is kept and read, never written.  It cannot be diffed against this
+   round: all 384 of its rows are instance-level misses with global_gap false, so
+   none of them is a gap in the -du view this round uses.  The script says that
+   instead of printing an empty diff.
+
+   Also fixed, because it made the routine attribution wrong rather than merely
+   coarse: routine_map() took the last identifier before a semicolon in a
+   five-line window, so coeff_base() was reported as "0()" - it had matched the
+   body line "{2'd0,7'd4}: coeff_base = 0;".  It now takes the identifier in
+   front of the argument list.
+
+3. deliberate_mismatch.result
+
+   First the question the report asked: does an old result in the directory
+   enter this round's evidence?  Tested on a freshly regenerated freeze -
+   appending "status=FAIL" to run/results/deliberate_mismatch.result left
+   b3_freeze.py --check reporting FREEZE INTACT, because the record binds 25
+   named artefacts and an unnamed file beside them is not one of them.  The first
+   attempt was inconclusive for a different reason worth recording: the freeze
+   had already gone stale because run_regress.py changed after the previous run,
+   and --check reported that staleness through the artefact hashes before the
+   probe told us anything.
+
+   Decided: kept, but out of the evidence directory.  It is now
+   run/stale_fixtures/deliberate_mismatch.result with a README that records what
+   it is and the test above.  run/results holds exactly this round's 25
+   artefacts, so "what is in run/results" and "what the freeze names" are the
+   same question.
+
+Other changes
+
+  run_regress.py   merge_inputs(); the merge reads COVERAGE_CODE.json's inputs;
+                   coverage chains into cov_extract_gaps; the merge-inputs
+                   self-test; cov_extract_gaps.py added to FINGERPRINT_FILES;
+                   the self-test total is now len(cases) + extra_checks instead
+                   of a hand-maintained constant, since the two numbers had
+                   already drifted once.
+  cov_list_live_gaps.py  same absolute-path and UVM_GAPS.csv defects, same fix.
+  A_ACCEPTANCE.md  section 14.6 updated: both leftovers resolved, D8 scope
+                   explained.
+
+Numbers unchanged: 25/25 PASS, 8 groups / 56 bins, 54/56 raw with 2 proven
+unreachable, 54/54 over reachable targets, code coverage 85.16 / 72.60 / 67.64 /
+65.21 / 100 / 100 / 42.30 / 41.13.  Freeze regenerated: fingerprint
+0256b2d8afbe1537, merged UCDB 72024 B 5b1b5b40559df574, 25 input UCDBs and 25
+artefacts, gate self-test 19/19, --check FREEZE INTACT.

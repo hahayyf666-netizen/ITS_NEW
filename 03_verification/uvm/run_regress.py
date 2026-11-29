@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -107,6 +108,9 @@ FINGERPRINT_FILES = list(env_mod.RTL) + list(env_mod.SRC) + [
     # ... and its acceptance test, because "the gate rejects a damaged record"
     # is part of what the frozen baseline claims.
     HERE / "b3_freeze_selftest.py",
+      # The gap list's numbers (147 statements, 143 branches) come out of this
+      # script's parse of the detail report, so it is an input to those numbers.
+      HERE / "cov_extract_gaps.py",
     HERE / "its_check_selftest_tb.sv",
     OUT / "unified_gate_c_vectors.txt",
     ROOT / "03_verification/sim/rom_coeffs.hex",
@@ -1572,12 +1576,85 @@ def stage_selftest():
     print(f"  {'ok' if ok else 'BAD'}  'truncated group caught' -> "
           f"{trunc['_evidence']['problems'][:1]}", flush=True)
 
-    total = len(cases) + 11  # + merge, both-reasons, four-reasons, timeout-alone,
-    #                          exit-in-reasons, torn-finding, firm-beats-torn,
-    #                          duplicate-key-in-reasons, illegal-bin,
-    #                          illegal-count, truncated-group
+    # The code-coverage merge must take exactly this round's databases.  A file
+    # that happens to be in the directory - an A5 artefact, or a leftover from
+    # an earlier round - must be reported and excluded, not merged: merging it
+    # would move the numbers without changing the code.
+    extra_checks += 1
+    probe_dir = Path(tempfile.mkdtemp(prefix="b3_merge_inputs_"))
+    try:
+        for name in ("auc_tu", "multi_tu_4"):
+            (probe_dir / f"{name}.ucdb").write_bytes(b"probe")
+        (probe_dir / "a5_probe.ucdb").write_bytes(b"probe")
+        rows = [{"name": "auc_tu"}, {"name": "multi_tu_4"}]
+        man = {"planned_cases": ["auc_tu", "multi_tu_4"]}
+        files, ignored, problems = merge_inputs(rows, man, probe_dir)
+        names = [p.name for p in files]
+        ok = (not problems and names == ["auc_tu.ucdb", "multi_tu_4.ucdb"]
+              and ignored == ["a5_probe.ucdb"])
+        # A missing input is refused outright rather than merged as a subset.
+        short_dir = Path(tempfile.mkdtemp(prefix="b3_merge_inputs_short_"))
+        try:
+            (short_dir / "auc_tu.ucdb").write_bytes(b"probe")
+            files2, ignored2, problems2 = merge_inputs(rows, man, short_dir)
+            ok = ok and bool(problems2) and files2 == []
+        finally:
+            shutil.rmtree(short_dir, ignore_errors=True)
+        if not ok:
+            bad += 1
+        print(f"  {'ok' if ok else 'BAD'}  'merge inputs come from the case list' -> "
+              f"merged={names} ignored={ignored} short={problems2[:1]}", flush=True)
+    finally:
+        shutil.rmtree(probe_dir, ignore_errors=True)
+
+    # Counted, not hardcoded: the two numbers drifted apart once, and a wrong
+    # denominator in a self-test is the same defect it is meant to catch.
+    total = len(cases) + extra_checks
     print(f"\nselftest: {'PASS' if bad == 0 else 'FAIL'} ({total - bad}/{total})")
     return 0 if bad == 0 else 1
+
+
+def merge_inputs(rows, man, ucdb_dir=None):
+    """The UCDB files the code-coverage merge may use: exactly this round's.
+
+    Scanning the directory instead would let a leftover from an earlier round
+    enter the merged database, which changes code coverage without changing the
+    code.  The case list comes from the run records, so the input set is the one
+    the functional coverage was scored on.
+
+    Returns (files, ignored, problems).  A missing input is a problem: merging a
+    subset would silently move the numbers.
+    """
+    ucdb_dir = Path(ucdb_dir or UCDB_DIR)
+    planned = [(c if isinstance(c, str) else c.get("name"))
+               for c in ((man or {}).get("planned_cases") or [])]
+    executed = [r.get("name") for r in (rows or [])]
+    problems = []
+    if planned and executed and planned != executed:
+        only_planned = sorted(set(planned) - set(executed))
+        only_executed = sorted(set(executed) - set(planned))
+        problems.append(f"planned and executed case lists differ: "
+                        f"{only_planned} planned only, {only_executed} executed only")
+    want = executed or planned
+    if not want:
+        problems.append("no case list to take merge inputs from")
+        return [], [], problems
+    files, missing = [], []
+    for name in want:
+        p = ucdb_dir / f"{name}.ucdb"
+        if p.exists():
+            files.append(p)
+        else:
+            missing.append(f"{name}.ucdb")
+    if missing:
+        problems.append(f"no UCDB for case(s): {missing}")
+    have = {p.name for p in ucdb_dir.glob("*.ucdb")}
+    ignored = sorted(have - {p.name for p in files})
+    if problems:
+        # Empty, not "whatever was found": a caller that ignores the problems
+        # must not be able to merge a subset.
+        return [], [], problems
+    return files, ignored, problems
 
 
 def stage_coverage_merge():
@@ -1588,7 +1665,23 @@ def stage_coverage_merge():
     to the RTL lines they execute.  Merging the per-case databases closes that.
     """
     vcover = env_mod.MS / "vcover.exe"
-    ucbs = sorted(UCDB_DIR.glob("*.ucdb"))
+    reg = man = None
+    if (OUT / "REGRESSION.json").exists():
+        reg = json.loads((OUT / "REGRESSION.json").read_text(encoding="utf-8"))
+    if (OUT / "RUN_MANIFEST.json").exists():
+        man = json.loads((OUT / "RUN_MANIFEST.json").read_text(encoding="utf-8"))
+    ucbs, ignored, problems = merge_inputs(
+        (reg or {}).get("cases"), man)
+    for problem in problems:
+        print(f"[cov] PROBLEM {problem}", flush=True)
+    if problems:
+        print("[cov] refusing to merge a partial or ambiguous input set", flush=True)
+        return None
+    if ignored:
+        # Reported, never merged: a file in the directory that is not one of
+        # this round's cases is not evidence for this round.
+        print(f"[cov] ignored {len(ignored)} UCDB file(s) not in this round's case "
+              f"list: {ignored}", flush=True)
     if not ucbs:
         print("[cov] no UCDB files, skipping merge", flush=True)
         return None
@@ -1624,15 +1717,41 @@ def stage_coverage_merge():
     for k in sorted(out):
         print(f"[cov] dut {k:<20} {out[k]}", flush=True)
     # Persist as JSON too: the vcover text report is human-readable but a
-    # regression gate cannot diff against it.
-    ucdbs = sorted(p.name for p in (OUT / "ucdb").glob("*.ucdb"))
+    # regression gate cannot diff against it.  The input list is written with
+    # the hash of each database, so a gap list built from this report can be
+    # traced back to exactly these inputs and no others.
+    inputs = []
+    for p in ucbs:
+        inputs.append({"file": p.name,
+                       "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
     (OUT / "COVERAGE_CODE.json").write_text(
         json.dumps({"dut": "unified_its_wrapper",
-                    "ucdbs": len(ucdbs),
-                    "ucdb_files": ucdbs,
+                    "ucdbs": len(ucbs),
+                    "ucdb_files": [p.name for p in ucbs],
+                    "ucdb_sha256": inputs,
+                    "ignored_in_ucdb_dir": ignored,
+                    "inputs_from": ["run/REGRESSION.json", "run/RUN_MANIFEST.json"],
+                    "merged": {"file": "run/uvm_merged.ucdb",
+                               "sha256": hashlib.sha256(merged.read_bytes()).hexdigest(),
+                               "bytes": merged.stat().st_size},
                     "metrics": out}, indent=2, ensure_ascii=False),
         encoding="utf-8")
-    print(f"[cov] wrote run/COVERAGE_CODE.json ({len(ucdbs)} ucdb)", flush=True)
+    print(f"[cov] wrote run/COVERAGE_CODE.json ({len(ucbs)} ucdb, "
+          f"{len(ignored)} ignored)", flush=True)
+
+    # Derive the gap list from what was just merged, in the same step, so the
+    # two cannot drift: a gap list that survives a coverage run it did not take
+    # part in is exactly the stale evidence this stage exists to prevent.
+    try:
+        import cov_extract_gaps
+        if cov_extract_gaps.main() != 0:
+            print("[cov] gap list FAILED; the coverage evidence is incomplete",
+                  flush=True)
+            return None
+    except SystemExit as exc:
+        print(f"[cov] gap list FAILED: {exc}; the coverage evidence is "
+              f"incomplete", flush=True)
+        return None
     return out
 
 

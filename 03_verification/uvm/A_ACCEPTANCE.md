@@ -935,9 +935,12 @@ probe    rc=0  status=FAIL  reason=UVM_FATAL_IN_LOG
 
 ### 14.6 已知的非阻塞遗留（转入各自阶段的待办）
 
-- `run/results/deliberate_mismatch.result` 是更早的探针残留，不在 22 例之内，
-  与 manifest 无关；确认后可直接删除或保留为反例样本。
+- `run/results/deliberate_mismatch.result` 是更早的探针残留（2026-11-10），不在本轮
+  25 例之内、不在 manifest 里。已实测：把它改成 `status=FAIL` 后 `b3_freeze.py
+  --check` 仍报 FREEZE INTACT——记录绑定的是 25 个具名产物，同目录里的无名文件不
+  进入证据。现已移到 `run/stale_fixtures/`，`run/results/` 只留本轮 25 个产物。
 - `FINAL_STATUS.md` 仍是 A 阶段早期的快照，与本文件冲突时以本文件为准。
-- `cov_classify_gaps.py` 指向不存在的 `UVM_GAPS.csv`；`D8_GAPS.csv` 的算术
-  在 C 阶段需要复核。
+- `cov_classify_gaps.py` 曾指向不存在的 `UVM_GAPS.csv`（已修：改读
+  `run/UVM_GAPS.csv`，由 `cov_extract_gaps.py` 从本轮合并 UCDB 生成）。`D8_GAPS.csv`
+  的 384 行全是实例级丢失、没有一行全局，与 `-du` 口径不可比，故只作历史快照保留。
 - 两处 Notion 集成 token 需要轮换（此前在会话中明文出现过）。
