@@ -67,13 +67,14 @@
 两种操作写在 `README.md` 的**「复现方法」**一节，这里只留要点：
 
 - **复验已有冻结产物**（不需要 ModelSim、不需要重跑仿真）：
-  `python b3_freeze.py --check`、`python b3_freeze_selftest.py`，以及
+  `python b3_freeze.py --check`、`python b3_freeze_selftest.py`、
   `python doc_consistency.py`（把本文件与 `README.md` 里的数字逐项对齐
-  `B3_FREEZE.json`，当前 34/34）。
+  `B3_FREEZE.json`，当前 34/34）、`python doc_paths_selftest.py`（核对 `--check`
+  三条失败路径的提示语与退出码，当前 8/8）。
   `B3_FREEZE.json` 在 Git 里，它绑定 25 个输入 UCDB 与 25 个产物文件的哈希。
-- **从检出代码生成新一轮**：`python run_regress.py all` 只完成回归本身；
-  **合并覆盖与缺口清单要再单独跑** `python run_regress.py coverage`，最后
-  `python b3_freeze.py` 生成新冻结。
+- **从检出代码生成新一轮**：`python run_regress.py all` 自己会先跑 prep（生成向量 +
+  编译），再完成 25 例回归与功能覆盖合并；**代码覆盖合并与缺口清单要再单独跑**
+  `python run_regress.py coverage`，最后 `python b3_freeze.py` 生成新冻结。
 - `run/` 下的一切（`RUN_MANIFEST.json`、`REGRESSION.json`、`UVM_GAPS.csv`、UCDB）
   都是本地生成的，不进 Git；进 Git 的只有冻结记录和脚本。
 
