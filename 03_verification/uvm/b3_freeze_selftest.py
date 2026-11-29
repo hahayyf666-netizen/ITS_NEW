@@ -118,7 +118,44 @@ def main():
     check(f"frozen bin count edited ({edited}) -> rejected",
           b3.check(broken, reg=reg, man=man), edited)
 
-    # ---- 6. a run that is self-consistent but names a tree that is not here -
+    # ---- 7. the reachable block itself -----------------------------------------
+    # Reported on 098d6c5: the reachable block was only checked "if present",
+    # and an unknown bin id scored as a zero-count bin, so all three of these
+    # passed.  Re-verification now recomputes both denominators from the
+    # declared bin list, the per-bin counts and the approved exclusion set.
+    broken = relabel(freeze, "reachable raw hit zeroed")
+    broken["reachable"]["raw"]["hit"] = 0
+    check("reachable raw hit 54 -> 0 (pct kept) -> rejected",
+          b3.check(broken, reg=reg, man=man), "reachable.raw.hit")
+
+    broken = relabel(freeze, "unreachable id replaced by a nonexistent bin")
+    unb = broken["reachable"]["proven_unreachable"]
+    victim = sorted(unb)[0]
+    unb["stall_phase.99"] = unb.pop(victim)
+    check("unreachable id replaced by stall_phase.99 -> rejected",
+          b3.check(broken, reg=reg, man=man), "stall_phase.99")
+
+    broken = relabel(freeze, "reachable block deleted")
+    del broken["reachable"]
+    check("reachable block deleted -> rejected",
+          b3.check(broken, reg=reg, man=man), "no reachable block")
+
+    broken = relabel(freeze, "reachable denominator edited")
+    broken["reachable"]["over_reachable_targets"]["total"] = 56
+    check("reachable denominator 54 -> 56 -> rejected",
+          b3.check(broken, reg=reg, man=man), "over_reachable_targets.total")
+
+    broken = relabel(freeze, "unreachable set emptied")
+    broken["reachable"]["proven_unreachable"] = {}
+    check("unreachable set emptied -> rejected",
+          b3.check(broken, reg=reg, man=man), "omits")
+
+    broken = relabel(freeze, "overall hit_bins edited")
+    broken["overall"]["hit_bins"] = 56
+    check("overall hit_bins edited -> rejected",
+          b3.check(broken, reg=reg, man=man), "overall.hit_bins")
+
+    # ---- 8. a run that is self-consistent but names a tree that is not here -
     # This one is not invented: it happened, by editing a fingerprinted tool
     # after the run.  Every row and the manifest agreed on the old digest, so
     # only a comparison against the inputs on disk can catch it.

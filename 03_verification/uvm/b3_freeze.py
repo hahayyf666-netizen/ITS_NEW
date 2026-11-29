@@ -81,6 +81,40 @@ PROVEN_UNREACHABLE = {
     "stall_phase.3": "A_STALL_UNREACHABILITY.md section 2 (kernel_busy)",
 }
 
+REACHABLE_NOTE = ("the raw denominator is unchanged; reclaiming these bins as hits "
+                  "would require sampling them, which would contradict the proof")
+
+
+def bin_count(counts, key):
+    group, binn = key.split(".", 1)
+    return counts.get(group, {}).get(binn, 0)
+
+
+def reachable_from_counts(counts):
+    """Recompute both denominators from the declared bins and the counts.
+
+    One implementation, used to write the record and to re-verify it.  The
+    exclusion set is the approved constant, never the record's own claim, and
+    the counts are the run's - so a record cannot carry a hit count, an id or a
+    denominator that its bins and the approved set do not produce.
+    """
+    total = hit = 0
+    for group, ids in rr.CG_BIN_IDS.items():
+        for binn in ids:
+            total += 1
+            if counts.get(group, {}).get(binn, 0) > 0:
+                hit += 1
+    approved = sorted(k for k in PROVEN_UNREACHABLE if not bin_count(counts, k))
+    reach_total = total - len(approved)
+    return {
+        "raw": {"hit": hit, "total": total, "pct": round(100.0 * hit / total, 2)},
+        "proven_unreachable": {k: PROVEN_UNREACHABLE[k] for k in approved},
+        "over_reachable_targets": {
+            "hit": hit, "total": reach_total,
+            "pct": round(100.0 * hit / reach_total, 2) if reach_total else 0.0},
+        "note": REACHABLE_NOTE,
+    }
+
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -423,22 +457,10 @@ def build(reg=None, man=None, out=None, verify_disk=True):
     fps = {r.get("fingerprint") for r in rows}
     fingerprint = next(iter(fps), "unrecorded")
 
-    # Both forms of the score, labelled.  The raw denominator is not rewritten:
-    # 56/56 would only be right if the two bins had actually been sampled.
-    unreachable = [k for k in PROVEN_UNREACHABLE
-                   if not any(b["hit"] for gg, g in groups.items() for b in g["bins"]
-                              if f"{gg}.{b['id']}" == k)]
-    reach_total = total_bins - len(unreachable)
-    reachable = {
-        "raw": {"hit": total_hit, "total": total_bins,
-                "pct": round(100.0 * total_hit / total_bins, 2)},
-        "proven_unreachable": {k: PROVEN_UNREACHABLE[k] for k in unreachable},
-        "over_reachable_targets": {
-            "hit": total_hit, "total": reach_total,
-            "pct": round(100.0 * total_hit / reach_total, 2) if reach_total else 0.0},
-        "note": "the raw denominator is unchanged; reclaiming the two bins as hits "
-                "would require sampling them, which would contradict the proof",
-    }
+    # Both forms of the score, computed by the same function re-verification
+    # uses.  The raw denominator is not rewritten: 56/56 would only be right if
+    # the two bins had actually been sampled.
+    reachable = reachable_from_counts(counts)
 
     return {
         "label": "B3 functional-coverage freeze",
@@ -553,25 +575,58 @@ def check(freeze, reg=None, man=None, out=None, verify_disk=True):
         if frozen.get("sha256") != art.get("sha256"):
             problems.append(f"{name}: artefact sha256 differs from the frozen value")
 
-    # The two forms of the score must still agree with the frozen bins, so a
-    # record cannot claim "54/54 reachable" while its own bins say otherwise.
-    reach = freeze.get("reachable") or {}
-    if reach:
-        raw = reach.get("raw") or {}
-        sums = sum(b.get("count", 0) > 0 for g in (freeze.get("groups") or {}).values()
-                   for b in (g.get("bins") or []))
-        if raw.get("hit") != sums:
-            problems.append(f"the reachable block says {raw.get('hit')} hit bins, the "
-                            f"frozen bins say {sums}")
-        unb = reach.get("proven_unreachable") or {}
-        over = reach.get("over_reachable_targets") or {}
-        if over.get("total") != (freeze.get("denominator") or {}).get("bins", 0) - len(unb):
-            problems.append("the reachable denominator does not equal total bins "
-                            "minus proven-unreachable bins")
-        for key in unb:
-            group, binn = key.split(".", 1)
-            if counts.get(group, {}).get(binn, 0):
-                problems.append(f"{key} is claimed unreachable but the run sampled it")
+    # The two forms of the score are recomputed from the declared bin list, the
+    # run's per-bin counts and the approved exclusion set, then compared field by
+    # field.  Checking only the pieces the record happens to contain would let a
+    # record state a hit count, an id or a denominator that nothing produces -
+    # and an unknown id would quietly score as a zero-count bin.
+    expected = reachable_from_counts(counts)
+    frozen_reach = freeze.get("reachable")
+    if not isinstance(frozen_reach, dict):
+        problems.append("the record has no reachable block; both denominators must "
+                        "be stated")
+    else:
+        for key in ("raw", "over_reachable_targets"):
+            got = frozen_reach.get(key) or {}
+            want = expected[key]
+            for field in ("hit", "total", "pct"):
+                if got.get(field) != want[field]:
+                    problems.append(f"reachable.{key}.{field}: the record says "
+                                    f"{got.get(field)}, the bins say {want[field]}")
+        declared = {f"{g}.{b}" for g, ids in rr.CG_BIN_IDS.items() for b in ids}
+        unb = frozen_reach.get("proven_unreachable")
+        if not isinstance(unb, dict):
+            problems.append("reachable.proven_unreachable is missing or not a map")
+        else:
+            stray = sorted(set(unb) - declared)
+            if stray:
+                problems.append(f"reachable.proven_unreachable names bin(s) no group "
+                                f"declares: {stray}")
+            want_unb = expected["proven_unreachable"]
+            missing = sorted(set(want_unb) - set(unb))
+            extra = sorted(set(unb) - set(want_unb))
+            if missing:
+                problems.append(f"reachable.proven_unreachable omits {missing}")
+            if extra:
+                problems.append(f"reachable.proven_unreachable claims {extra}, which "
+                                f"the approved exclusion set does not")
+            for key in sorted(set(unb) & set(want_unb)):
+                if unb[key] != want_unb[key]:
+                    problems.append(f"reachable.proven_unreachable[{key!r}]: evidence "
+                                    f"text is not the approved one")
+
+    # Same principle for the headline numbers: recomputed, not read back.
+    denom = freeze.get("denominator") or {}
+    if denom.get("bins") != expected["raw"]["total"]:
+        problems.append(f"denominator.bins: the record says {denom.get('bins')}, the "
+                        f"declared bin list has {expected['raw']['total']}")
+    overall = freeze.get("overall") or {}
+    for field, want in (("hit_bins", expected["raw"]["hit"]),
+                        ("total_bins", expected["raw"]["total"]),
+                        ("pct", expected["raw"]["pct"])):
+        if overall.get(field) != want:
+            problems.append(f"overall.{field}: the record says {overall.get(field)}, "
+                            f"the bins say {want}")
     return problems
 
 

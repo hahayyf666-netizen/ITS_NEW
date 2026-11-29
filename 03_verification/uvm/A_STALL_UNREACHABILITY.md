@@ -1,8 +1,13 @@
 # Why `stall_phase.2` (lfnst) and `stall_phase.3` (compute) cannot be sampled
 
-Status: proof complete against RTL at commit `69e9218`.  Raw denominator stays at
-8 groups / 56 bins; the report says *measured 54/56, of which 2 are proven
-unreachable*, and *54/54 over reachable targets*.
+Status: the `kernel_busy` branch is complete.  The `lfnst_busy` branch is
+complete as of the gather-attribution rewrite in section 3.1; the earlier version
+cited `if (lfnst_run_q)` (wrapper:2642) as the context of the start pulse, which
+that block does not establish.  Raw denominator stays at 8 groups / 56 bins; the
+report says *measured 54/56, of which 2 are proven unreachable*, and *54/54 over
+reachable targets* - the 54/54 is computed against the approved exclusion set
+{both bins}, so if section 3.1 were wrong, the reachable figure would be wrong
+with it.
 
 Every claim below names the line it depends on.  Nothing here is inferred from
 "the regression never hit it": that is the observation, not the argument.
@@ -25,12 +30,16 @@ the same edge:
 
 The three bits are the RTL signals themselves, not a reconstruction
 (`its_uvm_tb.sv:49-51`: `dut.lfnst_busy`, `dut.kernel_busy`,
-`dut.output_active`).  So the bins are unreachable if and only if
+`dut.output_active`).  A hit also requires the request to be low on that edge
+(`req == 0`), so:
 
     P:  output_active == 1  =>  lfnst_busy == 0  &&  kernel_busy == 0
 
-holds on every edge, for every stimulus.  The rest of this file proves P by two
-independent branches, one per busy signal.
+is *stronger* than what the bins need.  P on every edge for every stimulus is
+therefore sufficient to prove both bins unreachable - it is not the necessary
+condition, because a design could in principle be busy during output and still
+never stall with `req == 0`.  The rest of this file proves P by two independent
+branches, one per busy signal.
 
 ## 2. `kernel_busy` branch
 
@@ -96,23 +105,58 @@ While `output_active == 1`:
            red1_valid_q || red2_valid_q || red3_valid_q ||
            red4_valid_q || red5_valid_q || out_valid        // :152-154
 
-### 3.1 At the first edge with `output_active == 1`
+### 3.1 The only way the engine starts: gather request -> read command -> last
+response -> start pulse
 
 The engine can only be started by its `start` input, and `start` is
-`lfnst_start_q` (`wrapper:489`), which is raised at exactly one place: the LFNST
-gather FSM completion (`wrapper:2372-2381`), inside the `if (lfnst_run_q)`
-region (`wrapper:2642`).  So engine activity implies `lfnst_run_q == 1`, which
-in turn implies a run was admitted under `compute_valid` (`wrapper:2520`,
-`:2592`), which requires `!output_active` (`wrapper:1354`).
+`lfnst_start_q` (`wrapper:489`).  That register is raised at exactly one place
+(`wrapper:2376-2381`):
 
-Sequence of the LFNST path:
+    if (lfnst_mem_resp_pending_q) begin                       // :2372
+        lfnst_input_terms_q[...] <= lfnst_mem_resp_valid_q
+                                    ? lfnst_mem_resp_data_q : '0;  // :2373
+        if (lfnst_mem_resp_last_q)
+            lfnst_start_q <= 1'b1;                            // :2380
+    end
 
-    gather done  -> lfnst_start_q <= 1                  // :2380
-    engine runs  -> done at red5_last                   // engine:291-292
-    lfnst_done   -> lfnst_run_q  <= 0                   // :2673-2674
-                 -> kernel_run_q <= 1, phase K_V_START  // :2675-2676
-    ... full vertical + horizontal kernel run ...       // :2705-2852
-    K_H_WAIT_COMMIT -> output_active <= 1               // :2841-2847
+so the direct condition is "a response for the LFNST owner arrived, and the
+command that produced it carried `last`".  An earlier version of this section
+cited `if (lfnst_run_q)` (`wrapper:2642`) as the context of this pulse.  That is
+wrong: `:2642` is a later, separate block that captures `lfnst_out_data` into the
+grid; it does not enclose `:2380`, and `lfnst_run_q` alone would not exclude a
+late last response.  The attribution has to be made through the request path:
+
+* **Requests are generated only while gathering.**  A gather request is issued
+  under `if (lfnst_gather_q && (!lfnst_mem_req_q || lfnst_mem_req_accept))`
+  (`wrapper:2387-2388`).  `lfnst_gather_q` is set only at admission
+  (`wrapper:2594`, inside the `compute_valid` branch at `:2520`, which requires
+  `!output_active` at `:1354`), and it is cleared by the issue of the sixteenth
+  request (`wrapper:2410-2413`).  So one run issues exactly sixteen requests, all
+  from a context that cannot exist while output is active.
+* **Requests are tagged, and the tag rides with the command.**  Request 15 is
+  the one that carries `last` (`wrapper:2406`).  The response side copies its
+  metadata from the same physical read command - "so a cache response can never
+  be associated with a different gather index" (`wrapper:2416-2427`), including
+  `lfnst_mem_resp_last_q <= rd_cmd_lfnst_last_q` (`:2427`).  Therefore the start
+  pulse at `:2380` can only be produced by the response to the sixteenth
+  request; a response to any other request cannot raise it.
+* **Drain.**  The gather is already off when that response lands
+  (`lfnst_gather_q` cleared at the issue of request 15, `wrapper:2410-2411`), so
+  no further request can be generated in that run, and `lfnst_mem_resp_pending_q`
+  is a one-cycle flag: defaulted low every cycle (`wrapper:2364`) and set only by
+  an accepted response (`:2419-2421`).  Once the start pulse has fired, the
+  remaining path is the engine's own pipeline; there is nothing left in flight on
+  the gather side that could raise `lfnst_start_q` a second time.
+
+With the start pulse attributable and one-shot, engine activity is confined to
+the window between that pulse and `lfnst_done`:
+
+    start pulse      lfnst_start_q <= 1                     // :2380
+    engine runs      done at red5_last                      // engine:291-292
+    lfnst_done    -> lfnst_run_q  <= 0                      // :2673-2674
+                  -> kernel_run_q <= 1, phase K_V_START     // :2675-2676
+    ... full vertical + horizontal kernel run ...           // :2705-2852
+    K_H_WAIT_COMMIT -> output_active <= 1                    // :2841-2847
 
 The engine's residue after `done` is a single cycle: `out_valid` and `done` are
 both defaulted to 0 every cycle (`engine:231-233`) and asserted for one cycle at
@@ -125,18 +169,23 @@ window opens.
 
 ### 3.2 For the whole output window
 
-`lfnst_run_q == 0` throughout: it was cleared at `:2673` before the kernel run
-began, and it can be set again only at `:2592`, inside the `compute_valid`
-branch (`:2520`), which requires `!output_active` (`:1354`).  The engine has no
-autonomous start (`engine:295-300` requires the `start` input), and `start`
-cannot rise outside `if (lfnst_run_q)` (`wrapper:2372-2381`, `:2642`).
-Therefore no engine activity can begin, and the engine has no state that
-restarts itself.  `lfnst_busy == 0` on every edge of the output window.
+The engine can only start from a start pulse, and a start pulse needs a `last`
+response on the LFNST owner (`wrapper:2372-2381`), which needs a request, which
+needs `lfnst_gather_q` (`wrapper:2387`), which is set only at admission
+(`wrapper:2594` inside the `compute_valid` branch at `:2520`) and that requires
+`!output_active` (`:1354`).  So while output is active no request can be issued,
+no `last` response can follow, and no start pulse can be raised.  The engine has
+no autonomous start (`engine:295-300` requires the `start` input) and no state
+that restarts itself.  `lfnst_run_q` is additionally 0 for the whole window
+(cleared at `:2673` before the kernel run, set only at `:2592`), but the proof of
+the busy signal rests on the start-pulse chain above, not on that flag alone.
+`lfnst_busy == 0` on every edge of the output window.
 
 ## 4. Conclusion for the two bins
 
-Both branches establish P on every edge, independent of the stimulus, so the two
-bins are unreachable **by construction**, not merely unhit:
+Both branches establish P on every edge, independent of the stimulus.  P is
+stronger than the bins need (they also require `req == 0`), so it is sufficient:
+the two bins are unreachable **by construction**, not merely unhit.
 
 * `stall_phase.2` (lfnst) and `stall_phase.3` (compute) are structurally
   unreachable while the RTL is as cited here;
@@ -148,9 +197,11 @@ Report wording:
     其中已证不可达          2 个（stall_phase.2, stall_phase.3）
     按可达目标统计          54/54 = 100%
 
-The raw number is not rewritten to 56/56.  That would only be correct if the two
-bins were actually sampled, which would contradict section 2 or 3 - it would
-mean either the proof is wrong or the RTL changed.
+The 54/54 is computed against the approved exclusion set {stall_phase.2,
+stall_phase.3}, and the lfnst half of that set rests on section 3.1 as rewritten
+above.  The raw number is not rewritten to 56/56.  That would only be correct if
+the two bins were actually sampled, which would contradict section 2 or 3 - it
+would mean either the proof is wrong or the RTL changed.
 
 ## 5. Runtime corroboration
 
@@ -190,3 +241,8 @@ where a second TU is waiting.
   silently making these two bins reachable.
 * The 72,721-cycle measurement is over the 25-case scope only; it is not a claim
   about all possible traffic.
+* Section 3.1 argues that a start pulse can only come from the sixteenth gather
+  response and only once.  It does not argue about response ordering for the
+  other fifteen: they only write `lfnst_input_terms_q` (`wrapper:2373`) and
+  cannot raise `lfnst_start_q`, so ordering does not matter for `lfnst_busy`,
+  but a reader looking for a full ordering proof will not find one here.

@@ -1,0 +1,91 @@
+C3: recompute both denominators instead of trusting the record's own block
+
+Three silent passes on 098d6c5, all in the reachable block, all reproduced in
+memory from the shipped record:
+
+  raw hit 54 -> 0 with the percentage kept      -> check() returned []
+  one unreachable id replaced by stall_phase.99 -> returned []
+  the whole reachable block deleted             -> returned []
+
+Cause: check() looked at the block only when it was present, and a bin id that
+no group declares scored as a zero-count bin, so an invented id was as good as a
+missing one.
+
+Fix, in the shape the report asked for: one function computes both denominators
+from the declared bin list, the run's per-bin counts and the approved exclusion
+set, and re-verification recomputes it and compares field by field.
+
+  reachable_from_counts()  total/hit over CG_BIN_IDS and the merged counts; the
+                           exclusion set is the approved constant
+                           PROVEN_UNREACHABLE, never the record's own claim;
+                           returns raw, over_reachable_targets and the evidence
+                           map.  build() writes it, check() recomputes it.
+  check()                  compares raw.{hit,total,pct} and
+                           over_reachable_targets.{hit,total,pct}; rejects an id
+                           no group declares, an omitted approved id, an extra
+                           one, and an evidence text that is not the approved
+                           one; rejects a missing block outright; and now also
+                           recomputes denominator.bins and overall.{hit_bins,
+                           total_bins,pct} instead of reading them back.
+
+Acceptance: 19/19, the thirteen from 098d6c5 plus
+
+  reachable raw hit 54 -> 0 (pct kept)      -> reachable.raw.hit: record says 0,
+                                               bins say 54
+  unreachable id replaced by stall_phase.99 -> names a bin no group declares,
+                                               and omits stall_phase.2
+  reachable block deleted                   -> no reachable block
+  reachable denominator 54 -> 56            -> over_reachable_targets.total
+  unreachable set emptied                   -> omits both approved ids
+  overall hit_bins edited                   -> overall.hit_bins: 56 vs 54
+
+  and the positive control: the shipped record against the shipped run, clean.
+
+Correction to the A proof, A_STALL_UNREACHABILITY.md
+
+  Section 3.1 said lfnst_start_q is raised inside `if (lfnst_run_q)`
+  (wrapper:2642).  That is wrong: the pulse is at wrapper:2380 inside
+  `if (lfnst_mem_resp_pending_q)` with direct condition
+  `lfnst_mem_resp_last_q`, and :2642 is a later, separate block that captures
+  lfnst_out_data into the grid.  `lfnst_run_q == 0` alone therefore did not
+  exclude a late last gather response.
+
+  Section 3.1 now carries the attribution and drain argument along
+  request -> command -> last response -> start pulse:
+
+    requests only while gathering    wrapper:2387-2388, gated by lfnst_gather_q,
+                                     which is set only at admission (:2594 inside
+                                     the compute_valid branch :2520, requiring
+                                     !output_active at :1354) and cleared at the
+                                     sixteenth issue (:2410-2413)
+    the last tag rides the command   request 15 tags last (:2406); the response
+                                     metadata is copied from that same physical
+                                     command (:1145 -> :2081 -> :2419-2427)
+    so the pulse is attributable     only the response to request 15 can raise
+                                     lfnst_start_q (:2376-2381); the gather is
+                                     already off, and the pending flag is a
+                                     one-cycle default-low flag (:2364, :2419),
+                                     so it cannot fire twice
+    drain                            after the pulse the only remaining path is
+                                     the engine pipeline, whose residue after
+                                     done is one out_valid cycle (engine:231-233,
+                                     :286), consumed by the kernel V pass that
+                                     the same edge starts (:2675-2676)
+
+  Section 1 now says P is *sufficient*, not "if and only if": a hit also needs
+  req == 0, and P proves the stronger whole-window exclusion.  Section 4 records
+  that 54/54 is computed against the approved exclusion set, so it inherits
+  section 3.1.  Section 6 adds the limit that response ordering among the first
+  fifteen requests is not argued, because they cannot raise the start pulse.
+
+  No RTL change, no new measurement: the numbers stand at 25/25 PASS, 54/56 raw,
+  54/54 over reachable targets, fingerprint a9d92d7f0f9dd201, merged UCDB 72010 B
+  a5b9f27c84f30433, freeze intact after the edit.
+
+Files
+
+  b3_freeze.py             reachable_from_counts(), the field-by-field comparison,
+                           and recomputed denominator/overall
+  b3_freeze_selftest.py    the three reported counterexamples plus three extras
+  B3_FREEZE.json           regenerated (same numbers, same exclusion set)
+  A_STALL_UNREACHABILITY.md  section 3.1 rewritten, sections 1/4/6 corrected
