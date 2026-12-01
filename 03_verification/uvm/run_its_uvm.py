@@ -47,6 +47,7 @@ RTL = [
 SRC = [
     HERE / "its_if.sv",
     HERE / "its_uvm_pkg.sv",
+    HERE / "its_kernel_phase_checks.sv",
     HERE / "its_uvm_tb.sv",
 ]
 

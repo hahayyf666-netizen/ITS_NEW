@@ -63,6 +63,20 @@ module its_uvm_tb;
     assign dif.dbg_lfnst_busy_actual = dut.lfnst_busy;
     assign dif.dbg_lfnst_parameters = {dut.lfnst_ntrs48_q, dut.lfnst_nonzero8_q, dut.lfnst_set_q, dut.lfnst_idx_q};
     assign dif.dbg_compute_slot = dut.compute_slot_q;
+    its_kernel_phase_checks batch2_fsm (
+        .clk(clk), .rst_n(dif.rst_n), .phase(dut.kernel_phase_q),
+        .running(dut.kernel_run_q), .lfnst_running(dut.lfnst_run_q),
+        .kernel_busy(dut.kernel_busy), .lfnst_busy(dut.lfnst_busy),
+        .admit(dut.compute_valid),
+        .admit_lfnst(dut.slot_lfnst[dut.compute_slot] != 2'd0),
+        .lfnst_done(dut.lfnst_done), .width(dut.kernel_w_q), .height(dut.kernel_h_q),
+        .start(dut.kernel_start), .start_sent(dut.kernel_start_sent_q),
+        .start_accept(dut.u_unified_p4_kernel.start_accept),
+        .accept_last(dut.u_unified_p4_kernel.accept_last_c),
+        .commit_last(dut.u_unified_p4_kernel.ready_enqueue_c),
+        .vector_done(dut.kernel_input_vector_done), .kernel_done(dut.kernel_done),
+        .output_done(dif.it_done)
+    );
     for (genvar lane = 0; lane < 4; lane++) begin : v2_clip_taps
         assign dif.dbg_kernel_clip_wide[lane] = dut.u_unified_p4_kernel.shifted_wide_q[lane];
         assign dif.dbg_lfnst_clip_sum[lane] = dut.u_bounded_lfnst_engine.sum_c[lane];
