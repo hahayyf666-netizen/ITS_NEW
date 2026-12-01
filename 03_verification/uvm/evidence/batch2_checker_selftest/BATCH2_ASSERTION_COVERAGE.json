@@ -1,0 +1,300 @@
+{
+  "input_fingerprint": "189057314930a01fc2a26a4e635594ede0e21c835df78c5bd0f2bd59f95f1fbb",
+  "sources_sha256": {
+    "export_batch2_assertions.py": "5466825682b2a33673f8b8da90f0b07ad37bde9b19e039be83401f24eca675f6",
+    "its_kernel_phase_checks.sv": "bd8d430015f8b91a178efc0a5a49d7b92a89b2abbfb4d914f6af779ab17d91d4"
+  },
+  "simulator": "ModelSim SE-64 2020.4",
+  "counting": "Pass/Failure Count are vcover UCDB fields. Sweep antecedents are separate posedge counters. No tool attempt or per-edge success totals exported.",
+  "observer_sweep": {
+    "design_unit": "work.its_kernel_phase_checks",
+    "bins": 15,
+    "hit": 15,
+    "miss": 0,
+    "coverage": "100.00%",
+    "ucdb": "batch2_sweep.ucdb",
+    "ucdb_sha256": "dcc0d4abf70894ad110b9b25f84fe3a3ce88a182a81dc230bf0ba98ade80204e",
+    "raw_report": "sva_sweep.txt",
+    "raw_report_sha256": "1a12182528c994b3f33ae76428b1d01b5d4fc5bd9245a683c63150b76826f551"
+  },
+  "observer_merged": {
+    "design_unit": "work.its_kernel_phase_checks",
+    "bins": 15,
+    "hit": 15,
+    "miss": 0,
+    "coverage": "100.00%",
+    "ucdb": "batch2_uvm_merged.ucdb",
+    "ucdb_sha256": "5461ac2ef322255457a37312efc7cb327589544e6239c303e1ef2d353900f9e4",
+    "raw_report": "sva_merged.txt",
+    "raw_report_sha256": "f8a332a0a56fa52078be841b4400b80775b453a74cb62d54319a5d987771dd92"
+  },
+  "wrapper_merged": {
+    "design_unit": "work.unified_its_wrapper",
+    "bins": 27,
+    "hit": 27,
+    "miss": 0,
+    "coverage": "100.00%",
+    "ucdb": "batch2_uvm_merged.ucdb",
+    "ucdb_sha256": "5461ac2ef322255457a37312efc7cb327589544e6239c303e1ef2d353900f9e4",
+    "raw_report": "wrapper_assertions.txt",
+    "raw_report_sha256": "3af16bc881a9dba12ed44dd994908d4a4d02bc6ab60f11984c67da08f1ad3f49"
+  },
+  "sweep_log_sha256": "ea14efdde30e9304a91b4225940152c5ae071d56439530e2a262dd3c0f419bc6",
+  "rows": [
+    {
+      "assertion": "a_idle_without_run",
+      "antecedent_hits_in_sweep": 198341,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 30,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Idle, scrub and output intervals outside the kernel run",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_run_without_idle",
+      "antecedent_hits_in_sweep": 305570,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Both V/H kernel passes",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_lfnst_exclusive",
+      "antecedent_hits_in_sweep": 7624,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 3,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "LFNST paths before the V pass",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_busy_exclusive",
+      "antecedent_hits_in_sweep": 3624,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 3,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "LFNST engine busy with P4 engine idle",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_admit_lfnst",
+      "antecedent_hits_in_sweep": 200,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 3,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "LFNST-on descriptor admitted to compute",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_admit_main",
+      "antecedent_hits_in_sweep": 169,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "LFNST-off descriptor admitted to compute",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_lfnst_handoff",
+      "antecedent_hits_in_sweep": 200,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 3,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "LFNST done hands ownership to V_START",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_start_accepted",
+      "antecedent_hits_in_sweep": 11784,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Accepted start on V and H",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_start_arms_feed",
+      "antecedent_hits_in_sweep": 11784,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Start arms start_sent for both axes",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_no_start_done",
+      "antecedent_hits_in_sweep": 47964,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "V_START and H_START, including same-edge final accept",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_enter_feed",
+      "antecedent_hits_in_sweep": 11784,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "V/H start_sent followed by FEED",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_commit_last",
+      "antecedent_hits_in_sweep": 11784,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Last group accepted on V/H",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_done_after_commit",
+      "antecedent_hits_in_sweep": 11784,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Last ingress commit before V/H completion token",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_one_group_start",
+      "antecedent_hits_in_sweep": 2140,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 20,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "Start and last group accepted on the same edge",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    },
+    {
+      "assertion": "a_enter_drain",
+      "antecedent_hits_in_sweep": 11784,
+      "sweep_ucdb_pass_count": 1,
+      "sweep_ucdb_failure_count": 0,
+      "merged_ucdb_pass_count": 21,
+      "merged_ucdb_failure_count": 0,
+      "attempt_count": null,
+      "cycle_success_count": null,
+      "vacuity": "Antecedent positively observed in sweep; do not infer attempts from UCDB pass counts.",
+      "scenario": "V_FEED and H_FEED consume the completion token",
+      "evidence": [
+        "batch2_sweep.ucdb",
+        "batch2_uvm_merged.ucdb",
+        "regress_sweep.log"
+      ]
+    }
+  ]
+}
