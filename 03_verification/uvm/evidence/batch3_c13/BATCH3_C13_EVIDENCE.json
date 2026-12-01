@@ -1,0 +1,195 @@
+{
+  "input_fingerprint": "af1bc1c47a17afca72a5ced601a19ec4d34b5097809749e002d8471e03cfe467",
+  "planned": [
+    "queued_end_store",
+    "b3_full_queue_s01",
+    "b3_full_queue_s02",
+    "b3_queue_second_store_c13"
+  ],
+  "verified_cases": [
+    {
+      "case": "queued_end_store",
+      "status": "PASS",
+      "run_id": "20261201T163243-23780-001-queued_end_store",
+      "log_sha256": "09f119120b155a657159012a151c11655223f78cbe0b993a80561f118db17a14",
+      "result_sha256": "f3a361f058ff10b25d92cdb49bb7b58708e5ec8afe9b3069fa38dc47eff472c0"
+    },
+    {
+      "case": "b3_full_queue_s01",
+      "status": "PASS",
+      "run_id": "20261201T163247-23780-002-b3_full_queue_s01",
+      "log_sha256": "6ccdb693ec9f9b747ca76154f181053cb3e8a07cc7ccd4a75e77f708c0ab3037",
+      "result_sha256": "072a5fe0c3d6ba2ff2028dc493e81ae816238486e3c72bdfa8df6d39270fcca0"
+    },
+    {
+      "case": "b3_full_queue_s02",
+      "status": "PASS",
+      "run_id": "20261201T163250-23780-003-b3_full_queue_s02",
+      "log_sha256": "16b1ff188ec3ac427347f5f2c8e509f545928bdc7edd45221d6eab982ffcec2e",
+      "result_sha256": "68a7c05fb1392eae7da2a969516f813ffe18a0e744c8e1cd3fbcd66b4d81c389"
+    },
+    {
+      "case": "b3_queue_second_store_c13",
+      "status": "PASS",
+      "run_id": "20261201T163253-23780-004-b3_queue_second_store_c13",
+      "log_sha256": "2f5e601fd594e2b53b5372305877f30849904ce2c1bf7c390447c06882d6d458",
+      "result_sha256": "312fbbee6651e6d14c1a33f73df08df3c569ee835cbfb764e4168a8a85133e98"
+    }
+  ],
+  "c13": {
+    "events": {
+      "STORE": {
+        "edge": 2066,
+        "t": 4139000,
+        "depth": 2,
+        "bind": 0,
+        "push": 0,
+        "store": 1,
+        "pop": 0,
+        "seq": 4,
+        "cell": 1
+      },
+      "STORED": {
+        "edge": 2067,
+        "t": 4141000,
+        "seq": 4,
+        "cell": 1,
+        "end": 1
+      },
+      "BIND": {
+        "edge": 3096,
+        "t": 6199000,
+        "seq": 4,
+        "cell": 1,
+        "slot": 1
+      },
+      "BOUND": {
+        "edge": 3097,
+        "t": 6201000,
+        "seq": 4,
+        "slot": 1,
+        "slot_end": 1
+      },
+      "REUSE": {
+        "edge": 3101,
+        "t": 6209000,
+        "seq": 6,
+        "cell": 1,
+        "old_end": 1
+      },
+      "CLEARED": {
+        "edge": 3102,
+        "t": 6211000,
+        "seq": 6,
+        "cell": 1,
+        "end": 0
+      },
+      "NEW_BIND": {
+        "edge": 5148,
+        "t": 10303000,
+        "seq": 6,
+        "cell": 1,
+        "slot": 1,
+        "new_end": 0
+      },
+      "NEW_OPEN": {
+        "edge": 5149,
+        "t": 10305000,
+        "seq": 6,
+        "slot": 1,
+        "slot_end": 0
+      },
+      "FILL": {
+        "edge": 6173,
+        "t": 12353000,
+        "seq": 6,
+        "slot": 1,
+        "dc": -512,
+        "end": 1
+      }
+    },
+    "retired_sequence": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "accepted_descriptors": [
+      "000204",
+      "000404",
+      "000804",
+      "001004",
+      "000204",
+      "002004"
+    ],
+    "epoch": 1,
+    "scoreboard": {
+      "tus": "6",
+      "beats": "128",
+      "pending": "0",
+      "data_errors": "0",
+      "done_errors": "0",
+      "uvm_error": "0",
+      "protocol_errors": "0"
+    },
+    "coverage": {
+      "end_arrival.7": 1,
+      "descriptor_fifo.3": 0,
+      "end_full_bind.0": 0,
+      "end_full_bind.1": 0
+    }
+  },
+  "v2_freeze_sha256": "84baf2ebd8f58343ce690381e51224a4a4bd17609f14e9ef99c323a68de10379",
+  "production_rtl_sha256": "1f5a051d42dc2784f9a1f9dcc66b3900e6ef556f2e1b49d32ff800808051eefd",
+  "runner_sha256": "86c24260a350326a21a3b747af60f43df02d38a3f560a3af6a45cbf6ce2a5e41",
+  "scoreboard_reference": {
+    "model": "project Python model, SAT10",
+    "canonical_sha256": "d4c497cfbae64096c69d640bad154e4e3bae1f5834f82149623a83028b81e9f6",
+    "checks": [
+      {
+        "width": 4,
+        "height": 4,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 8,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 16,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 32,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 32,
+        "dc": 512,
+        "expected_sample": 16
+      },
+      {
+        "width": 4,
+        "height": 64,
+        "dc": -512,
+        "expected_sample": -16
+      },
+      {
+        "width": 4,
+        "height": 4,
+        "dc": 512,
+        "expected_sample": 16
+      }
+    ]
+  }
+}

@@ -29,7 +29,8 @@ package its_uvm_pkg;
     // ------------------------------------------------------------------
     // Transaction: one transform unit (TU) with its independent golden beats
     // ------------------------------------------------------------------
-    typedef enum {B3_NORMAL, B3_QUEUE, B3_QUEUE_ENDED, B3_REPLACE, B3_FILL} b3_queue_op_e;
+    typedef enum {B3_NORMAL, B3_QUEUE, B3_QUEUE_ENDED, B3_REPLACE, B3_FILL,
+                  B3_STORE_SECOND, B3_REUSE_SECOND} b3_queue_op_e;
 
     class its_tu_item extends uvm_sequence_item;
         b3_queue_op_e b3_op = B3_NORMAL;
@@ -1273,8 +1274,22 @@ package its_uvm_pkg;
                 send_data(0, tu.input_value[0], 1'b1);
                 return;
             end
+            if (tu.b3_op == B3_STORE_SECOND) begin
+                send_end_only(1'b1);
+                vif.b3_release_output = 1'b1;
+                return;
+            end
             ap_expected.write(tu);
-            if (tu.b3_op == B3_REPLACE) begin
+            if (tu.b3_op == B3_REUSE_SECOND) begin
+                int edges = 0;
+                while (!vif.b3_c13_second_bound && edges < 10000) begin
+                    @(negedge vif.clk);
+                    edges++;
+                end
+                if (!vif.b3_c13_second_bound)
+                    `uvm_fatal("ITS_B3_STIM", "C13 old second did not bind")
+                send_info(tu.case_desc);
+            end else if (tu.b3_op == B3_REPLACE) begin
                 int edges;
                 @(negedge vif.clk);
                 if (vif.dbg_desc_count !== 2 ||
@@ -1490,7 +1505,7 @@ package its_uvm_pkg;
             bit output_was_active;
             int tu_number, previous_index = -1, low_cycles;
             position_test = $test$plusargs("V2_POSITION_STALLS");
-            full_bind_test = $test$plusargs("B3_FULL_BIND=");
+            full_bind_test = $test$plusargs("B3_FULL_BIND=") || $test$plusargs("B3_C13");
             forever begin
                 @(negedge vif.clk);
                 #1ps;
@@ -3573,6 +3588,7 @@ package its_uvm_pkg;
     class its_full_queue_sequence extends uvm_sequence #(its_tu_item);
         `uvm_object_utils(its_full_queue_sequence)
         bit end_to_second;
+        bit store_without_bind;
 
         function new(string name = "its_full_queue_sequence");
             super.new(name);
@@ -3599,9 +3615,17 @@ package its_uvm_pkg;
             issue("B_ready",       8, 0, 0, B3_NORMAL);
             issue("C_old_head",   16, 0, 0, end_to_second ? B3_QUEUE_ENDED : B3_QUEUE);
             issue("D_old_second", 32, 0, end_to_second ? 10'sd0 : 10'sd16, B3_QUEUE);
-            issue("E_new_tail",   64, 0, -10'sd16, B3_REPLACE);
+            if (store_without_bind) begin
+                issue("D_queue_end",       32, 0, 0, B3_STORE_SECOND);
+                // The next push uses C's cell. The following push reuses D's cell.
+                issue("E_first_new",       4, 0, 10'sd16, B3_REUSE_SECOND);
+                issue("F_reuses_D_cell",  64, 0, -10'sd16, B3_QUEUE);
+                issue("E_end",            4, 512, 10'sd16, B3_FILL);
+            end else begin
+                issue("E_new_tail",   64, 0, -10'sd16, B3_REPLACE);
+            end
             if (!end_to_second) issue("D_end", 32, 512, 10'sd16, B3_FILL);
-            issue("E_end", 64, -512, -10'sd16, B3_FILL);
+            issue("last_end", 64, -512, -10'sd16, B3_FILL);
         endtask
     endclass
 
@@ -3616,14 +3640,18 @@ package its_uvm_pkg;
             its_full_queue_sequence seq;
             int scenario;
             phase.raise_objection(this);
-            if (!$value$plusargs("B3_FULL_BIND=%d", scenario) || !(scenario inside {1,2}))
+            if ($test$plusargs("B3_C13")) scenario = 3;
+            else if (!$value$plusargs("B3_FULL_BIND=%d", scenario) || !(scenario inside {1,2}))
                 `uvm_fatal("ITS_B3_STIM", "select B3_FULL_BIND=1 (S01) or 2 (S02)")
             seq = its_full_queue_sequence::type_id::create("seq");
-            seq.end_to_second = scenario == 2;
+            seq.end_to_second = scenario inside {2,3};
+            seq.store_without_bind = scenario == 3;
             seq.start(env.seqr);
-            wait_for_tus(5, 50000);
+            wait_for_tus(scenario == 3 ? 6 : 5, 50000);
             wait_cycles(4);
-            if (vif.b3_checked_replacements != 1)
+            if (scenario == 3 && (!vif.b3_c13_second_bound || !vif.b3_c13_new_open))
+                `uvm_fatal("ITS_B3_WITNESS", "C13 store, bind and reused-cell checks did not complete")
+            if (scenario != 3 && vif.b3_checked_replacements != 1)
                 `uvm_fatal("ITS_B3_WITNESS", "full-queue replacement was not verified exactly once")
             phase.drop_objection(this);
         endtask

@@ -37,6 +37,8 @@ interface its_if (input logic clk);
     bit          dbg_track_tus;
     bit          b3_release_output = 0;
     int unsigned b3_checked_replacements = 0;
+    bit b3_c13_second_bound = 0;
+    bit b3_c13_new_open = 0;
     logic        dbg_desc_push;
     logic        dbg_bind_event;
     logic        dbg_bind_slot;

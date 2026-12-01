@@ -15,7 +15,7 @@
 
 两例分别完成 5 笔 TU、124 个 beat，接受和退休顺序均为 1–5。数据、done、协议及 UVM 错误为 0。S02 命中的 end_arrival.7 来自同拍替换，C13 的专用独立用例仍待下一组实施。
 
-小范围回归 **5/5**，含 S01、S02、single_tu、queued_end、queued_end_store。完整回归及新合并覆盖报告留在第三批收尾。当前不按本组子集数字替代原始 V2 Freeze。
+两轮小范围回归均 **5/5**，含 S01、S02、single_tu、queued_end、queued_end_store。[两轮运行记录](evidence/batch3_queue_group/BATCH3_QUEUE_GROUP_REPLAY.json)保存全部十例的 Run ID、状态和实盘复验的日志及结果哈希。完整回归及新合并覆盖报告留在第三批收尾。当前不按本组子集数字替代原始 V2 Freeze。
 
 ## 复现
 

@@ -1,0 +1,202 @@
+CMD: D:\software\Modelsim\win64\vsim.exe -batch -coverage -t 1ps +UVM_NO_DPI -voptargs=+acc +UVM_TESTNAME=its_full_queue_test +B3_C13 +RESULT_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\results\b3_queue_second_store_c13.result +RUN_ID=20261201T163253-23780-004-b3_queue_second_store_c13 +CASE_NAME=b3_queue_second_store_c13 +VECTOR_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\unified_gate_c_vectors.txt -do coverage save -testname b3_queue_second_store_c13 -onexit {C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\ucdb\b3_queue_second_store_c13.ucdb}; run -all; quit -f work.its_uvm_tb
+
+# vsim -batch -coverage -t 1ps "+UVM_NO_DPI" -voptargs="+acc" "+UVM_TESTNAME=its_full_queue_test" "+B3_C13" "+RESULT_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\results\b3_queue_second_store_c13.result" "+RUN_ID=20261201T163253-23780-004-b3_queue_second_store_c13" "+CASE_NAME=b3_queue_second_store_c13" "+VECTOR_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\unified_gate_c_vectors.txt" -do "coverage save -testname b3_queue_second_store_c13 -onexit {C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\ucdb\b3_queue_second_store_c13.ucdb}; run -all; quit -f" work.its_uvm_tb 
+# Start time: 16:32:53 on Dec 01,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# ** Note: (vsim-8785) UVM-aware debugging capabilities will be disabled since no compiled "questa_uvm_pkg" can be found.
+# This also means that later if you turn on UVM-aware debugging your debug simulations may have
+# different random seeds from your non-debug simulations.
+# Loading sv_std.std
+# Loading work.its_if(fast)
+# Loading work.uvm_pkg(fast)
+# Loading work.its_uvm_pkg(fast)
+# Loading work.its_uvm_tb(fast)
+# Loading work.its_if(fast__2)
+# Loading work.unified_its_wrapper(fast)
+# Loading work.its_input_cache_bank(fast)
+# Loading work.its_simple_ram(fast)
+# Loading work.its_simple_ram(fast__1)
+# Loading work.unified_p4_kernel(fast)
+# Loading work.bounded_lfnst_engine(fast)
+# Loading work.its_kernel_phase_checks(fast)
+# 
+# coverage save -testname b3_queue_second_store_c13 -onexit {C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\ucdb\b3_queue_second_store_c13.ucdb}
+# run -all
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# 
+#   ***********       IMPORTANT RELEASE NOTES         ************
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+# 
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+# 
+# UVM_INFO D:\software\Modelsim\verilog_src\uvm-1.1d\src/base/uvm_root.svh(370) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+# UVM_INFO @ 0: reporter [RNTST] Running test its_full_queue_test...
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(343) @ 0: reporter [ITS_DB] loaded 369 cases from C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\unified_gate_c_vectors.txt
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2841) @ 0: uvm_test_top [ITS_TEST] case database holds 369 cases
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2803) @ 0: uvm_test_top.env [ITS_ENV] stimulus agent, back-pressure agent, scoreboard, coverage and virtual sequencer attached
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 9000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=descriptor_fifo bin=0 epoch=1 seq=0 t=9000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1743) @ 15000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=1 desc=000204
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 17000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=descriptor_fifo bin=1 epoch=1 seq=0 t=17000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 19000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=0 epoch=1 seq=1 t=19000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2067000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=1 epoch=1 seq=1 t=2067000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2067000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=end_arrival bin=2 epoch=1 seq=1 t=2067000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2067000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=sparse_input bin=0 epoch=1 seq=1 t=2067000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2069000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=3 epoch=1 seq=1 t=2069000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2071000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=4 epoch=1 seq=1 t=2071000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1743) @ 2071000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=2 desc=000404
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2075000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=dual_slot bin=0 epoch=1 seq=1 t=2075000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 2395000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=dual_slot bin=3 epoch=1 seq=1 t=2395000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 4123000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=dual_slot bin=2 epoch=1 seq=1 t=4123000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1743) @ 4127000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=3 desc=000804
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 4131000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=end_arrival bin=6 epoch=1 seq=3 t=4131000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1743) @ 4135000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=4 desc=001004
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 4137000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=descriptor_fifo bin=2 epoch=1 seq=0 t=4137000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 4139000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=end_arrival bin=7 epoch=1 seq=4 t=4139000
+# ITS_C13 STORE edge=2066 t=4139000 depth=2 bind=0 push=0 store=1 pop=0 seq=4 cell=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2708) @ 4141000: uvm_test_top.env.out_cov [ITS_COVERAGE_WITNESS] group=output_position_depth bin=3 epoch=1 seq=1 index=0 depth=873
+# ITS_C13 STORED edge=2067 t=4141000 seq=4 cell=1 end=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2708) @ 4143000: uvm_test_top.env.out_cov [ITS_COVERAGE_WITNESS] group=output_position_depth bin=4 epoch=1 seq=1 index=1 depth=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 4147000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=5 epoch=1 seq=1 t=4147000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2244) @ 4147000: uvm_test_top.env.mon [ITS_DESC_RETIRED] epoch=1 seq=1 desc=000204
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2708) @ 4147000: uvm_test_top.env.out_cov [ITS_COVERAGE_WITNESS] group=output_position_depth bin=8 epoch=1 seq=1 index=3 depth=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2363) @ 4147000: uvm_test_top.env.sb [ITS_TU_COMPLETE] A_stalled finished beats=4 tus_completed=1
+# ITS_B3_RETIRED scenario=3 seq=1 slot=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2708) @ 4651000: uvm_test_top.env.out_cov [ITS_COVERAGE_WITNESS] group=output_position_depth bin=0 epoch=1 seq=2 index=0 depth=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2244) @ 4665000: uvm_test_top.env.mon [ITS_DESC_RETIRED] epoch=1 seq=2 desc=000404
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2363) @ 4665000: uvm_test_top.env.sb [ITS_TU_COMPLETE] B_ready finished beats=8 tus_completed=2
+# ITS_B3_RETIRED scenario=3 seq=2 slot=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 6199000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=2 epoch=1 seq=3 t=6199000
+# ITS_C13 BIND edge=3096 t=6199000 seq=4 cell=1 slot=1
+# ITS_C13 BOUND edge=3097 t=6201000 seq=4 slot=1 slot_end=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1743) @ 6205000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=5 desc=000204
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1743) @ 6209000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=6 desc=002004
+# ITS_C13 REUSE edge=3101 t=6209000 seq=6 cell=1 old_end=1
+# ITS_C13 CLEARED edge=3102 t=6211000 seq=6 cell=1 end=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2244) @ 7083000: uvm_test_top.env.mon [ITS_DESC_RETIRED] epoch=1 seq=3 desc=000804
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2363) @ 7083000: uvm_test_top.env.sb [ITS_TU_COMPLETE] C_old_head finished beats=16 tus_completed=3
+# ITS_B3_RETIRED scenario=3 seq=3 slot=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2244) @ 9869000: uvm_test_top.env.mon [ITS_DESC_RETIRED] epoch=1 seq=4 desc=001004
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2363) @ 9869000: uvm_test_top.env.sb [ITS_TU_COMPLETE] D_old_second finished beats=32 tus_completed=4
+# ITS_B3_RETIRED scenario=3 seq=4 slot=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 10299000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=end_arrival bin=3 epoch=1 seq=5 t=10299000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 10299000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=sparse_input bin=2 epoch=1 seq=5 t=10299000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 10299000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=sparse_input bin=3 epoch=1 seq=5 t=10299000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1758) @ 10303000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=tu_lifecycle bin=6 epoch=1 seq=6 t=10303000
+# ITS_C13 NEW_BIND edge=5148 t=10303000 seq=6 cell=1 slot=1 new_end=0
+# ITS_C13 NEW_OPEN edge=5149 t=10305000 seq=6 slot=1 slot_end=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2244) @ 10635000: uvm_test_top.env.mon [ITS_DESC_RETIRED] epoch=1 seq=5 desc=000204
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2363) @ 10635000: uvm_test_top.env.sb [ITS_TU_COMPLETE] E_first_new finished beats=4 tus_completed=5
+# ITS_B3_RETIRED scenario=3 seq=5 slot=0
+# ITS_C13 FILL edge=6173 t=12353000 seq=6 slot=1 dc=-512 end=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2244) @ 15385000: uvm_test_top.env.mon [ITS_DESC_RETIRED] epoch=1 seq=6 desc=002004
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2363) @ 15385000: uvm_test_top.env.sb [ITS_TU_COMPLETE] F_reuses_D_cell finished beats=64 tus_completed=6
+# ITS_B3_RETIRED scenario=3 seq=6 slot=1
+# UVM_INFO D:\software\Modelsim\verilog_src\uvm-1.1d\src/base/uvm_objection.svh(1267) @ 15393000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2386) @ 15393000: uvm_test_top.env.sb [ITS_CHECK_PASS] tus=6 beats=128 overlap=5 data_err=0 done_err=0 proto_err=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2548) @ 15393000: uvm_test_top.env.desc_cov [ITS_CG] ITS_CG shape 46.67 bins=5/25 tus=6
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2552) @ 15393000: uvm_test_top.env.desc_cov [ITS_CG] ITS_CG xform 25.93 bins=1/9
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2556) @ 15393000: uvm_test_top.env.desc_cov [ITS_CG] ITS_CG lfnst_idx 0.00 bins=0/2 idx1=0 idx2=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2560) @ 15393000: uvm_test_top.env.desc_cov [ITS_CG] ITS_CG lfnst_tr_set_idx 0.00 bins=0/4 set0=0 set1=0 set2=0 set3=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2730) @ 15393000: uvm_test_top.env.out_cov [ITS_CG] ITS_CG out_rail 33.33 bins=1/3 neg=0 mid=512 pos=0 x_lanes=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2734) @ 15393000: uvm_test_top.env.out_cov [ITS_CG] ITS_CG clip_signed10 0.00 bins=0/2 over=0 under=0 h_results=128 x_lanes=0
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2738) @ 15393000: uvm_test_top.env.out_cov [ITS_CG] ITS_CG backpressure 50.00 bins=2/4 d0=127 d1=0 d2=0 d3plus=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2743) @ 15393000: uvm_test_top.env.out_cov [ITS_CG] ITS_CG stall_overlap 100.00 scrub=1 fill=1
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2747) @ 15393000: uvm_test_top.env.out_cov [ITS_CG] ITS_CG beats=128
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2991) @ 15393000: uvm_test_top [ITS_RESULT] result file written: C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\batch3_c13_review\results\b3_queue_second_store_c13.result
+# 
+# --- UVM Report Summary ---
+# 
+# ** Report counts by severity
+# UVM_INFO :   59
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [ITS_CG]     9
+# [ITS_CHECK_PASS]     1
+# [ITS_COVERAGE_WITNESS]    24
+# [ITS_DB]     1
+# [ITS_DESC_ACCEPT]     6
+# [ITS_DESC_RETIRED]     6
+# [ITS_ENV]     1
+# [ITS_RESULT]     1
+# [ITS_TEST]     1
+# [ITS_TU_COMPLETE]     6
+# [NO_DPI_TSTNAME]     1
+# [RNTST]     1
+# [TEST_DONE]     1
+# ** Note: $finish    : D:/software/Modelsim/verilog_src/uvm-1.1d/src/base/uvm_root.svh(430)
+#    Time: 15393 ns  Iteration: 55  Instance: /its_uvm_tb
+# Saving coverage database on exit...
+# FSM_B2_SAMPLES active=7693 reset=4
+# FSM_B2_HIT index=0 count=4465
+# FSM_B2_HIT index=1 count=3228
+# FSM_B2_HIT index=2 count=0
+# FSM_B2_HIT index=3 count=0
+# FSM_B2_HIT index=4 count=0
+# FSM_B2_HIT index=5 count=6
+# FSM_B2_HIT index=6 count=0
+# FSM_B2_HIT index=7 count=152
+# FSM_B2_HIT index=8 count=152
+# FSM_B2_HIT index=9 count=688
+# FSM_B2_HIT index=10 count=152
+# FSM_B2_HIT index=11 count=152
+# FSM_B2_HIT index=12 count=152
+# FSM_B2_HIT index=13 count=128
+# FSM_B2_HIT index=14 count=152
+# FSM_B2_AXIS axis=0 same_edge=0 later_last=24 feed=24 drain=24
+# FSM_B2_AXIS axis=1 same_edge=128 later_last=0 feed=128 drain=128
+# FSM_B2_TU shape=0 lfnst=0 done=2
+# FSM_B2_TU shape=0 lfnst=1 done=0
+# FSM_B2_TU shape=1 lfnst=0 done=0
+# FSM_B2_TU shape=1 lfnst=1 done=0
+# FSM_B2_TU shape=2 lfnst=0 done=4
+# FSM_B2_TU shape=2 lfnst=1 done=0
+# FSM_B2_RESET from_phase=0 count=0
+# FSM_B2_RESET from_phase=1 count=0
+# FSM_B2_RESET from_phase=2 count=0
+# FSM_B2_RESET from_phase=3 count=0
+# FSM_B2_RESET from_phase=4 count=0
+# FSM_B2_RESET from_phase=5 count=0
+# FSM_B2_RESET from_phase=6 count=0
+# FSM_B2_RESET from_phase=7 count=0
+# FSM_B2_RESET from_phase=8 count=0
+# FSM_B2_ARC from_phase=0 to_phase=1 count=6
+# FSM_B2_ARC from_phase=1 to_phase=2 count=24
+# FSM_B2_ARC from_phase=2 to_phase=3 count=24
+# FSM_B2_ARC from_phase=3 to_phase=1 count=18
+# FSM_B2_ARC from_phase=3 to_phase=4 count=6
+# FSM_B2_ARC from_phase=4 to_phase=5 count=6
+# FSM_B2_ARC from_phase=5 to_phase=6 count=128
+# FSM_B2_ARC from_phase=6 to_phase=7 count=128
+# FSM_B2_ARC from_phase=7 to_phase=5 count=122
+# FSM_B2_ARC from_phase=7 to_phase=8 count=6
+# FSM_B2_ARC from_phase=8 to_phase=0 count=6
+# End time: 16:32:56 on Dec 01,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 0

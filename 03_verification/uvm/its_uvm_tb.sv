@@ -42,9 +42,15 @@ module its_uvm_tb;
     end
 
 
-    // Batch 3 S01/S02. Read DUT state only; the UVM monitor still owns the bins.
-    int b3_scenario;
-    initial void'($value$plusargs("B3_FULL_BIND=%d", b3_scenario));
+    // Queue checkers observe DUT state; the UVM monitor owns the bins.
+    int b3_scenario = 0;
+    initial begin
+        if ($test$plusargs("B3_C13")) b3_scenario = 3;
+        else void'($value$plusargs("B3_FULL_BIND=%d", b3_scenario));
+    end
+    typedef enum {C13_WAIT_STORE, C13_STORE_POST, C13_WAIT_BIND, C13_BIND_POST,
+                  C13_WAIT_FIRST_PUSH, C13_WAIT_MARKED_PUSH, C13_PUSH_POST,
+                  C13_WAIT_NEW_BIND, C13_NEW_BIND_POST, C13_COMPLETE} c13_stage_e;
     always @(posedge clk) begin : full_queue_checker
         static int accepted = 0, retired = 0;
         static int edge_number = 0;
@@ -53,8 +59,10 @@ module its_uvm_tb;
         static logic [21:0] new_tail, old_head, old_second;
         static bit post_pending = 0, popped_index, bound_slot;
         static bit saw_new_tail_input = 0, saw_first_output_stall = 0;
+        static c13_stage_e c13 = C13_WAIT_STORE;
+        static int c13_cell, c13_head, c13_slot;
         int rd, wr, slot;
-        if (b3_scenario inside {1,2} && dif.rst_n === 1'b1) begin
+        if (b3_scenario inside {1,2,3} && dif.rst_n === 1'b1) begin
             edge_number++;
             rd = int'(dut.desc_rd_ptr);
             wr = int'(dut.desc_wr_ptr);
@@ -83,7 +91,102 @@ module its_uvm_tb;
             if (dut.output_active && !dif.it_data_out_req && slot_id[dut.output_slot] == 1)
                 saw_first_output_stall = 1;
 
-            if (dut.desc_push && dut.bind_event) begin
+            if (b3_scenario == 3) begin
+                case (c13)
+                    C13_WAIT_STORE: if (dif.it_data_end && accepted == 4) begin
+                        if (!saw_first_output_stall || retired != 0 || dut.desc_count !== 2 ||
+                            dut.bind_event !== 1'b0 || dut.desc_push !== 1'b0 ||
+                            dif.it_data_in_req !== 1'b0 || dut.input_fire !== 1'b0 ||
+                            dif.it_data_out_req !== 1'b0 ||
+                            q_id[rd] != 3 || q_id[1-rd] != 4 ||
+                            dut.end_seen_desc[rd] !== 1'b1 || dut.end_seen_desc[1-rd] !== 1'b0 ||
+                            dut.end_owner_valid !== 1'b1 || dut.end_owner_is_slot !== 1'b0 ||
+                            dut.end_owner_qidx !== ~dut.desc_rd_ptr ||
+                            dut.end_to_queue_store !== 1'b1 || dut.end_to_queue_pop !== 1'b0)
+                            $fatal(1, "ITS_C13_STORE: no-Bind second-owner conditions failed");
+                        c13_head = rd;
+                        c13_cell = 1-rd;
+                        old_head = dut.desc_mem[rd];
+                        old_second = dut.desc_mem[c13_cell];
+                        c13 = C13_STORE_POST;
+                        $display("ITS_C13 STORE edge=%0d t=%0t depth=2 bind=0 push=0 store=1 pop=0 seq=4 cell=%0d",
+                                 edge_number,$time,c13_cell);
+                    end
+                    C13_STORE_POST: begin
+                        if (dut.desc_count !== 2 || rd != c13_head || wr != c13_head ||
+                            dut.desc_mem[rd] !== old_head || dut.desc_mem[c13_cell] !== old_second ||
+                            dut.end_seen_desc[rd] !== 1'b1 || dut.end_seen_desc[c13_cell] !== 1'b1)
+                            $fatal(1, "ITS_C13_STORED: old second End did not persist in place");
+                        c13 = C13_WAIT_BIND;
+                        $display("ITS_C13 STORED edge=%0d t=%0t seq=4 cell=%0d end=1",
+                                 edge_number,$time,c13_cell);
+                    end
+                    C13_WAIT_BIND: if (dut.bind_event && q_id[rd] == 4) begin
+                        if (rd != c13_cell || dut.desc_count !== 1 || dut.desc_push !== 1'b0 ||
+                            dif.it_data_end !== 1'b0 || dut.end_seen_desc[rd] !== 1'b1 ||
+                            dut.end_to_queue_pop !== 1'b0)
+                            $fatal(1, "ITS_C13_BIND: binding D lost the stored End");
+                        c13_slot = slot;
+                        c13 = C13_BIND_POST;
+                        $display("ITS_C13 BIND edge=%0d t=%0t seq=4 cell=%0d slot=%0d",
+                                 edge_number,$time,c13_cell,c13_slot);
+                    end
+                    C13_BIND_POST: begin
+                        if (slot_id[c13_slot] != 4 || dut.desc_count !== 0 ||
+                            dut.slot_state[c13_slot] !== 3'd4 ||
+                            {dut.slot_lfnst[c13_slot],dut.slot_set[c13_slot],
+                             dut.slot_ver[c13_slot],dut.slot_hor[c13_slot],
+                             dut.slot_height[c13_slot],dut.slot_width[c13_slot]} !== old_second ||
+                            dut.end_seen_slot[c13_slot] !== 1'b1)
+                            $fatal(1, "ITS_C13_BOUND: D did not inherit its End");
+                        dif.b3_c13_second_bound = 1;
+                        c13 = C13_WAIT_FIRST_PUSH;
+                        $display("ITS_C13 BOUND edge=%0d t=%0t seq=4 slot=%0d slot_end=1",
+                                 edge_number,$time,c13_slot);
+                    end
+                    C13_WAIT_FIRST_PUSH: if (dut.desc_push) begin
+                        if (accepted != 4 || wr != c13_head || dut.desc_count !== 0)
+                            $fatal(1, "ITS_C13_FIRST_NEW: unexpected FIFO pointer");
+                        c13 = C13_WAIT_MARKED_PUSH;
+                    end
+                    C13_WAIT_MARKED_PUSH: if (dut.desc_push) begin
+                        if (accepted != 5 || wr != c13_cell || dut.end_seen_desc[wr] !== 1'b1 ||
+                            dif.it_data_end !== 1'b0)
+                            $fatal(1, "ITS_C13_REUSE: new TU missed D's marked cell");
+                        new_tail = dif.it_info;
+                        c13 = C13_PUSH_POST;
+                        $display("ITS_C13 REUSE edge=%0d t=%0t seq=6 cell=%0d old_end=1",
+                                 edge_number,$time,wr);
+                    end
+                    C13_PUSH_POST, C13_WAIT_NEW_BIND: begin
+                        if (q_id[c13_cell] != 6 || dut.desc_mem[c13_cell] !== new_tail ||
+                            dut.end_seen_desc[c13_cell] !== 1'b0)
+                            $fatal(1, "ITS_C13_CLEAR: new descriptor inherited D's End");
+                        if (c13 == C13_PUSH_POST)
+                            $display("ITS_C13 CLEARED edge=%0d t=%0t seq=6 cell=%0d end=0",
+                                     edge_number,$time,c13_cell);
+                        c13 = C13_WAIT_NEW_BIND;
+                        if (dut.bind_event && q_id[rd] == 6) begin
+                            c13_slot = slot;
+                            c13 = C13_NEW_BIND_POST;
+                            $display("ITS_C13 NEW_BIND edge=%0d t=%0t seq=6 cell=%0d slot=%0d new_end=%0b",
+                                     edge_number,$time,rd,slot,dut.end_seen_desc[rd]);
+                        end
+                    end
+                    C13_NEW_BIND_POST: begin
+                        if (slot_id[c13_slot] != 6 || dut.slot_state[c13_slot] !== 3'd4 ||
+                            dut.end_seen_slot[c13_slot] !== 1'b0)
+                            $fatal(1, "ITS_C13_NEW_BOUND: new slot inherited D's End");
+                        dif.b3_c13_new_open = 1;
+                        c13 = C13_COMPLETE;
+                        $display("ITS_C13 NEW_OPEN edge=%0d t=%0t seq=6 slot=%0d slot_end=0",
+                                 edge_number,$time,c13_slot);
+                    end
+                    default: ;
+                endcase
+            end
+
+            if (b3_scenario inside {1,2} && dut.desc_push && dut.bind_event) begin
                 if (!saw_first_output_stall || retired != 1 || accepted != 4 ||
                     dif.b3_checked_replacements != 0 || dut.desc_count !== 2 ||
                     $isunknown({dut.desc_rd_ptr,dut.desc_wr_ptr,dut.bind_slot}) ||
@@ -116,15 +219,25 @@ module its_uvm_tb;
             end
             if (dut.desc_push) begin
                 accepted++;
-                if (accepted > 5 || q_id[wr] != 0)
+                if (accepted > (b3_scenario == 3 ? 6 : 5) || q_id[wr] != 0)
                     $fatal(1, "ITS_B3_ID: unexpected or overwriting push");
                 q_id[wr] = accepted;
             end
             if (dut.input_fire) begin
-                if (slot_id[dut.fill_slot] == 5) begin
+                if (b3_scenario == 3 && slot_id[dut.fill_slot] == 5) begin
+                    if (dif.it_data_addr !== 0 || dif.it_data_in !== 16'sd512 ||
+                        dif.it_data_end !== 1'b1)
+                        $fatal(1, "ITS_C13_FIRST_NEW: incorrect explicit data/End");
+                end else if (slot_id[dut.fill_slot] == (b3_scenario == 3 ? 6 : 5)) begin
                     if (saw_new_tail_input || dif.it_data_addr !== 0 ||
                         dif.it_data_in !== -16'sd512 || dif.it_data_end !== 1'b1)
                         $fatal(1, "ITS_B3_TAIL: explicit new-tail point/End mismatch");
+                    if (b3_scenario == 3) begin
+                        if (c13 != C13_COMPLETE)
+                            $fatal(1, "ITS_C13_FILL: new slot not verified open");
+                        $display("ITS_C13 FILL edge=%0d t=%0t seq=6 slot=%0d dc=%0d end=%0b",
+                                 edge_number,$time,dut.fill_slot,dif.it_data_in,dif.it_data_end);
+                    end
                     saw_new_tail_input = 1;
                 end else if (b3_scenario != 1 || slot_id[dut.fill_slot] != 4 ||
                              dif.it_data_addr !== 0 || dif.it_data_in !== 16'sd512 ||
@@ -134,7 +247,7 @@ module its_uvm_tb;
             if (dif.it_done) begin
                 retired++;
                 if (slot_id[dut.output_slot] != retired ||
-                    (retired == 5 && !saw_new_tail_input))
+                    (retired == (b3_scenario == 3 ? 6 : 5) && !saw_new_tail_input))
                     $fatal(1, "ITS_B3_ID: output order or explicit tail End mismatch");
                 $display("ITS_B3_RETIRED scenario=%0d seq=%0d slot=%0d", b3_scenario,retired,dut.output_slot);
                 slot_id[dut.output_slot] = 0;

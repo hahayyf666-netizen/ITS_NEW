@@ -1,0 +1,123 @@
+{
+  "schema": "its.batch3.queue_group_replay.v1",
+  "validated_against": "S01/S02 archived inputs from 2efccd8",
+  "archive_scope": "Compact projection of both original manifests. Log and result SHA-256 checked against original files.",
+  "runs": [
+    {
+      "label": "batch3_queue_review",
+      "start": {
+        "at": "2026-12-01T15:57:40",
+        "only": [
+          "b3_full_queue_s01",
+          "b3_full_queue_s02",
+          "queued_end",
+          "queued_end_store",
+          "single_tu"
+        ],
+        "cases_path": null
+      },
+      "end": {
+        "at": "2026-12-01T15:57:56"
+      },
+      "pass": 5,
+      "fingerprint": "be8fa34d58364cf7147719bfcd1b338c902b487e90b3a43f9350df757c263579",
+      "original_run_manifest_sha256": "985d8f603de4154c80d37000748dd0c0bb6850c4a967f9f8fe79fa94a2e868f3",
+      "original_regression_sha256": "c7334f3f20d9b56bd0309520712c7053be9f4494de148557aa396410e8b9909e",
+      "cases": [
+        {
+          "case": "single_tu",
+          "status": "PASS",
+          "run_id": "20261201T155740-28828-001-single_tu",
+          "log_sha256": "bbf1354bbb6ebc11c565c254bed178b416daf24f3a6196b337d63b72b4bdef6d",
+          "result_sha256": "d5a3fd3c374fafd913f3c9bf488e4048b6482b0575f41220a35442a322ef6c39"
+        },
+        {
+          "case": "queued_end",
+          "status": "PASS",
+          "run_id": "20261201T155744-28828-002-queued_end",
+          "log_sha256": "5eec037d4d416e1f7eb9dbbdd894d0993b2fa3f1795a003c5ae4023ee16ec98d",
+          "result_sha256": "ec18c1c26a30ba46fbf9dba48d77700c94f98d4ea553cc6c363a04331132a984"
+        },
+        {
+          "case": "queued_end_store",
+          "status": "PASS",
+          "run_id": "20261201T155747-28828-003-queued_end_store",
+          "log_sha256": "618f2ca0cdc0f7744bb1b4d316e250a3e714b9fe3ae15b689b0b49d13a2d6365",
+          "result_sha256": "9aa206f0c20bc56d819e7967e27fe4f388030fa2743296dac50e7b77d46fa615"
+        },
+        {
+          "case": "b3_full_queue_s01",
+          "status": "PASS",
+          "run_id": "20261201T155750-28828-004-b3_full_queue_s01",
+          "log_sha256": "e185eb580ef709bf15b8320719e93b5f83acc2cfe0a544dff2a967c28241c8a3",
+          "result_sha256": "279c1e681d31f4f813402bf7b40c29fa98d0c68d61397f57ed3584e1f2cb9102"
+        },
+        {
+          "case": "b3_full_queue_s02",
+          "status": "PASS",
+          "run_id": "20261201T155753-28828-005-b3_full_queue_s02",
+          "log_sha256": "5422b858726a500d806ffc78ab27c2f3699071fc782cf3ebb7ba3f2c925ed3c0",
+          "result_sha256": "3d66dd16338fa967f2c4d39bcea157f7a015bad04af588aea566dc702cc991ef"
+        }
+      ]
+    },
+    {
+      "label": "batch3_queue_replay",
+      "start": {
+        "at": "2026-12-01T15:59:33",
+        "only": [
+          "b3_full_queue_s01",
+          "b3_full_queue_s02",
+          "queued_end",
+          "queued_end_store",
+          "single_tu"
+        ],
+        "cases_path": null
+      },
+      "end": {
+        "at": "2026-12-01T15:59:49"
+      },
+      "pass": 5,
+      "fingerprint": "be8fa34d58364cf7147719bfcd1b338c902b487e90b3a43f9350df757c263579",
+      "original_run_manifest_sha256": "4a9b54d54ea991c69e3dfd65fcef64a53ce4f7d706969908c9f9df1c91a1d9fc",
+      "original_regression_sha256": "3f4862263dc14d5317544f492f05bda33e942cb56350d04d268e905865cd665c",
+      "cases": [
+        {
+          "case": "single_tu",
+          "status": "PASS",
+          "run_id": "20261201T155933-38428-001-single_tu",
+          "log_sha256": "1426a2c773857f4b0f1896ba0d8063b7d812302f23d29ce0ab1093d310c94356",
+          "result_sha256": "cf1dc370c2a0d5efe6c46619962e45516d2c7275d3dcb698ef28b6f0bab9d0b4"
+        },
+        {
+          "case": "queued_end",
+          "status": "PASS",
+          "run_id": "20261201T155938-38428-002-queued_end",
+          "log_sha256": "1a54659b6efa628bef9bc8c0b08e22cacf339971d3f81ce7b82c792688251bde",
+          "result_sha256": "aa42bfea8dad2d2b6d2d4a7da7550635bc005ab9bf0146c7e650cf6df11cd1d3"
+        },
+        {
+          "case": "queued_end_store",
+          "status": "PASS",
+          "run_id": "20261201T155941-38428-003-queued_end_store",
+          "log_sha256": "873edcba2cdb2d07bc14eeae9afdcbc0db7641da5f52058cfac1f8458c41b7d5",
+          "result_sha256": "e29a9df909856b246cc2d9e2570e4862c5159d784b2196ca1b0db23e957e7751"
+        },
+        {
+          "case": "b3_full_queue_s01",
+          "status": "PASS",
+          "run_id": "20261201T155943-38428-004-b3_full_queue_s01",
+          "log_sha256": "3fa7671bc08741c02199a63c12e3e3dcf921d17b378cb09e62007750b8694048",
+          "result_sha256": "58d8ecea87e5a26025160d2ed8f599eae32fc55321a7c64d28a7084008f5750f"
+        },
+        {
+          "case": "b3_full_queue_s02",
+          "status": "PASS",
+          "run_id": "20261201T155946-38428-005-b3_full_queue_s02",
+          "log_sha256": "8a074aee6566cc053af4f34eff6d9b91ed5215642a3dc7a1c4ae1b4bf9e280d6",
+          "result_sha256": "8a53e32b188a90cf63ddd42d574caa3a5fe2bd9c9ccf58e70c000a3d2339a7bd"
+        }
+      ]
+    }
+  ]
+}

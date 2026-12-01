@@ -551,6 +551,13 @@
       "plusargs": ["B3_FULL_BIND=2"],
       "expect": {"tus": 5, "beats": 124, "pending": 0, "data_errors": 0, "done_errors": 0, "protocol_errors": 0},
       "coverage_targets": {"descriptor_fifo": [3], "end_full_bind": [1], "end_arrival": [7]}
+    },
+    {
+      "name": "b3_queue_second_store_c13",
+      "testname": "its_full_queue_test",
+      "plusargs": ["B3_C13"],
+      "expect": {"tus": 6, "beats": 128, "pending": 0, "data_errors": 0, "done_errors": 0, "protocol_errors": 0},
+      "coverage_targets": {"end_arrival": [7]}
     }
   ]
 }
