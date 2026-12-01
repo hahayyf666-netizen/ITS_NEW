@@ -4,7 +4,7 @@
 The classification script needs one row per uncovered statement and branch, with
 a line number it can attribute to an RTL routine.  That list has to be produced
 from the databases this round actually merged - not from a copy left over from an
-earlier baseline - so this script derives it from `run/uvm_merged.ucdb` and
+earlier baseline - so this script derives it from `run/v2/uvm_merged.ucdb` and
 writes the provenance next to it.
 
 Scope, stated because two different ones exist and they are not comparable:
@@ -19,7 +19,7 @@ Scope, stated because two different ones exist and they are not comparable:
                               there may be one cold instance, not a real gap.
                               Nothing in this file uses that scope.
 
-Provenance is not optional: the run/COVERAGE_CODE.json written by
+Provenance is not optional: the run/v2/COVERAGE_CODE.json written by
 run_regress.py coverage names the 25 input UCDBs with their hashes and the merged
 database with its hash.  If the merged file on disk is not the one that record
 describes, this script refuses to produce a gap list rather than label the gaps
@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-RUN = BASE / "run"
+from run_its_uvm import OUT as RUN
 RTL = BASE.parents[1] / "02_rtl" / "rtl" / "unified_its_wrapper.sv"
 VCOVER = Path(r"D:\software\Modelsim\win64\vcover.exe")
 DUT = "unified_its_wrapper"
@@ -77,7 +77,7 @@ def provenance() -> dict:
         raise SystemExit(f"{merged} is {got[:16]}, the merge record says "
                          f"{(want or 'nothing')[:16]}; regenerate the coverage "
                          f"report instead of labelling gaps with stale inputs")
-    return {"merged_ucdb": {"file": "run/uvm_merged.ucdb", "sha256": got,
+    return {"merged_ucdb": {"file": "run/v2/uvm_merged.ucdb", "sha256": got,
                             "bytes": merged.stat().st_size},
             "input_ucdbs": rec.get("ucdb_sha256") or [],
             "input_count": rec.get("ucdbs"),
@@ -211,7 +211,7 @@ def main() -> int:
                  f"whole design unit)",
         "global_gap": "uncovered under -du scope (-zeros report)",
         "cross_check": "row count per metric equals the misses in "
-                       "run/coverage_uvm_dut.txt",
+                       "run/v2/coverage_uvm_dut.txt",
         "sections_itemised": sorted(gaps_by_type),
         "sections_not_itemised": ["Condition", "Expression"],
         "gaps": len(rows),

@@ -807,6 +807,7 @@ def compile_sources():
     cmd = [str(env_mod.VLOG), "-sv", "+cover=bcestf", "+define+UVM_NO_DPI",
            f"+incdir+{env_mod.UVM}", f"+incdir+{env_mod.HERE}",
            str(env_mod.UVM / "uvm_pkg.sv")] + files
+    cmd[1:1] = [f"+incdir+{rr.OUT}"]
     cmd += ["-l", str(rr.OUT / "logs/b1_compile.log")]
     rc, dt = env_mod.run(cmd, rr.OUT / "logs/b1_compile.stdout.log", rr.OUT, 3600)
     text = (rr.OUT / "logs/b1_compile.log").read_text(encoding="utf-8",

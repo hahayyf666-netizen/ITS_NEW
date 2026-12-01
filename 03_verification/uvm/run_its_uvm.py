@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """D3 UVM runner for the VVC ITS inverse-transform DUT.
 
-Compiles the RTL with the ModelSim-bundled UVM 1.2 library and runs the UVM
+Compiles the RTL with the ModelSim-bundled UVM 1.1d library and runs the UVM
 tests with -batch (the -c console path is blocked by the machine's code
 integrity policy, see 05_audit/current/108_d1_coverage_baseline_20261110).
 
@@ -33,7 +33,7 @@ LIC = r"D:\software\Modelsim\LICENSE.TXT"
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-OUT = HERE / "run"
+OUT = HERE / "run" / "v2"
 PROFILE = "contest_engineering_vtm10_sat10_v2"
 
 RTL = [
@@ -106,6 +106,9 @@ def stage_prep():
         sys.exit(1)
     print(f"      {vec.name}: {vec.stat().st_size} B ({dt:.0f}s)")
 
+    import coverage_v2
+    coverage_v2.prepare(OUT)
+
     print("[2/4] staging coefficient ROM ...", flush=True)
     # The RTL loads 03_verification/sim/*.hex relative to the run directory.
     romdir = OUT / "03_verification" / "sim"
@@ -131,7 +134,7 @@ def stage_prep():
     # UVM_NO_DPI define applies to both; a separate library pass leaves DPI
     # exports behind and vsim then demands a C compiler at load time.
     cmd = [VLOG, "-sv", "+cover=bcestf", "+define+UVM_NO_DPI",
-           f"+incdir+{UVM}", f"+incdir+{HERE}", UVM / "uvm_pkg.sv"]
+           f"+incdir+{UVM}", f"+incdir+{HERE}", f"+incdir+{OUT}", UVM / "uvm_pkg.sv"]
     cmd += files
     cmd += ["-l", OUT / "logs/compile.log"]
     rc, dt = run(cmd, OUT / "logs/compile.stdout.log", OUT, 3600)
@@ -155,7 +158,7 @@ def stage_run(only):
         log = OUT / "logs" / f"sim_{name}.log"
         cmd = [VSIM, "-batch", "-t", "1ps", "+UVM_NO_DPI", "-voptargs=+acc"]
         cmd += plusargs
-        cmd += [f"-gVECTOR_FILE={OUT / 'unified_gate_c_vectors.txt'}"]
+        cmd += [f"+VECTOR_FILE={OUT / 'unified_gate_c_vectors.txt'}"]
         cmd += ["-do", "run -all; quit -f", "work.its_uvm_tb"]
         print(f"  [{name}] ...", end=" ", flush=True)
         rc, dt = run(cmd, log, OUT, 7200)

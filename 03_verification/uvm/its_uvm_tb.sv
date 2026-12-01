@@ -44,6 +44,39 @@ module its_uvm_tb;
     // Coverage taps.  These read internal state of the wrapper instance that is
     // already declared (no RTL edit) so back-pressure can be attributed to the
     // stage that was actually busy.
+    assign dif.dbg_track_tus    = 1'b1;
+    assign dif.dbg_desc_push    = dut.desc_push;
+    assign dif.dbg_bind_event   = dut.bind_event;
+    assign dif.dbg_bind_slot    = dut.bind_slot;
+    assign dif.dbg_output_slot  = dut.output_slot;
+    assign dif.dbg_input_fire = dut.input_fire;
+    assign dif.dbg_fill_slot = dut.fill_slot;
+    assign dif.dbg_end_owner_valid = dut.end_owner_valid;
+    assign dif.dbg_end_owner_is_slot = dut.end_owner_is_slot;
+    assign dif.dbg_end_owner_slot = dut.end_owner_slot;
+    assign dif.dbg_end_owner_qidx = dut.end_owner_qidx;
+    assign dif.dbg_desc_rd_ptr = dut.desc_rd_ptr;
+    assign dif.dbg_kernel_clip_valid = dut.u_unified_p4_kernel.shifted_valid_q;
+    assign dif.dbg_kernel_is_h = dut.kernel_stage_q;
+    assign dif.dbg_lfnst_clip_valid = dut.u_bounded_lfnst_engine.red5_valid_q;
+    assign dif.dbg_lfnst_start = dut.lfnst_start_q;
+    assign dif.dbg_lfnst_busy_actual = dut.lfnst_busy;
+    assign dif.dbg_lfnst_parameters = {dut.lfnst_ntrs48_q, dut.lfnst_nonzero8_q, dut.lfnst_set_q, dut.lfnst_idx_q};
+    assign dif.dbg_compute_slot = dut.compute_slot_q;
+    for (genvar lane = 0; lane < 4; lane++) begin : v2_clip_taps
+        assign dif.dbg_kernel_clip_wide[lane] = dut.u_unified_p4_kernel.shifted_wide_q[lane];
+        assign dif.dbg_lfnst_clip_sum[lane] = dut.u_bounded_lfnst_engine.sum_c[lane];
+    end
+    assign dif.dbg_desc_count = dut.desc_count;
+    assign dif.dbg_scrub_complete = dut.scrub_active &&
+                                    (dut.scrub_index == dut.INPUT_VALID_WORDS - 1);
+    assign dif.dbg_scrub_slot = dut.scrub_slot;
+    assign dif.dbg_kernel_run = dut.kernel_run_q;
+    assign dif.dbg_lfnst_run = dut.lfnst_run_q;
+    assign dif.dbg_last_v_commit = dut.vwrite_cmd_commit && dut.vwrite_cmd_last_q;
+    assign dif.dbg_fill_end_pending = dut.fill_end_pending_q;
+    assign dif.dbg_slot_state[0] = dut.slot_state[0];
+    assign dif.dbg_slot_state[1] = dut.slot_state[1];
     assign dif.dbg_scrub_active  = dut.scrub_active;
     assign dif.dbg_fill_active   = dut.fill_active;
     assign dif.dbg_lfnst_busy    = dut.lfnst_busy;

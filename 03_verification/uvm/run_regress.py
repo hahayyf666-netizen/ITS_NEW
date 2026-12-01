@@ -40,7 +40,9 @@ sys.path.insert(0, str(HERE))
 
 import run_its_uvm as env_mod  # noqa: E402  (shares tools, paths and prep)
 
-OUT = HERE / "run"
+import coverage_v2
+
+OUT = env_mod.OUT
 RESULT_DIR = OUT / "results"
 UCDB_DIR = OUT / "ucdb"
 CASES = HERE / "cases.json"
@@ -49,12 +51,24 @@ CASES = HERE / "cases.json"
 CG_TOTALS = {
     "shape": 25,
     "xform": 9,
-    "lfnst_mode": 3,
-    "lfnst_idx": 4,
+    "lfnst_enable": 2,
+    "lfnst_idx": 2,
+    "lfnst_tr_set_idx": 4,
     "out_rail": 3,
     "clip_signed10": 2,
     "backpressure": 4,
-    "stall_phase": 6,
+    "stall_overlap": 2,
+    **coverage_v2.CONFIG_GROUPS,
+    "sparse_input": 7,
+    "intermediate_clip": 6,
+    "lfnst_path": 4,
+    "descriptor_fifo": 4,
+    "tu_lifecycle": 7,
+    "dual_slot": 4,
+    "reset_stage": 9,
+    "end_arrival": 8,
+    "end_full_bind": 2,
+    "output_position_depth": 12,
 }
 
 def _bin_ids(group):
@@ -65,6 +79,8 @@ def _bin_ids(group):
     the assertion below fails loudly if someone changes a total without changing
     the naming.
     """
+    if group == "lfnst_idx":
+        return {"1", "2"}
     if group == "shape":
         return {f"{i}_{j}" for i in range(5) for j in range(5)}
     if group == "xform":
@@ -113,9 +129,19 @@ FINGERPRINT_FILES = list(env_mod.RTL) + list(env_mod.SRC) + [
       HERE / "cov_extract_gaps.py",
     HERE / "its_check_selftest_tb.sv",
     OUT / "unified_gate_c_vectors.txt",
-    ROOT / "03_verification/sim/rom_coeffs.hex",
-    ROOT / "03_verification/sim/lfnst_coeffs.hex",
-    ROOT / "03_verification/sim/lfnst_packed_coeffs.hex",
+    OUT / "coverage_v2_vectors.txt",
+    OUT / "COVERAGE_CONFIGS.json",
+    OUT / "its_cov_config_ids.svh",
+    coverage_v2.TRANSFORM_MATRIX,
+    coverage_v2.LFNST_MATRIX,
+    coverage_v2.CANONICAL,
+    coverage_v2.ENGINEERING / "validate_gate_c_model.py",
+    coverage_v2.ENGINEERING / "generate_gate_c_hdl_vectors.py",
+    HERE / "coverage_v2.py",
+    *[directory / rom for directory in (ROOT / "02_rtl/rtl", OUT / "03_verification/sim")
+      for rom in ("rom_coeffs.hex", "lfnst_coeffs.hex", "lfnst_packed_coeffs.hex")],
+    coverage_v2.ENGINEERING / "profile_contract.py",
+    coverage_v2.ENGINEERING / "profiles" / f"{env_mod.PROFILE}.json",
 ]
 
 
@@ -160,6 +186,14 @@ def load_cases(path=None):
         expect.update(here)
         merged["expect"] = expect
         _validate_expect(merged["name"], expect)
+        if any(item["name"] == merged["name"] for item in cases):
+            raise ValueError(f"duplicate case name {merged['name']}")
+        for group in merged.get("coverage_required", []) + merged.get("coverage_once", []):
+            if group not in CG_BIN_IDS:
+                raise ValueError(f"unknown coverage group {group}")
+        for group, bins in merged.get("coverage_targets", {}).items():
+            if group not in CG_BIN_IDS or not {str(i) for i in bins} <= CG_BIN_IDS[group]:
+                raise ValueError(f"unknown coverage target {group}:{bins}")
         cases.append(merged)
     return data.get("vector_file", "unified_gate_c_vectors.txt"), cases
 
@@ -918,7 +952,7 @@ def run_one(case, vector_file, want_ucdb=False, fp=None, extra_plusargs=(),
             cmd += [f"+GRANT_AUDIT={audit_csv}"]
     cmd += [f"+RESULT_FILE={res_path}"]
     cmd += [f"+RUN_ID={run_id}", f"+CASE_NAME={case['name']}"]
-    cmd += [f"-gVECTOR_FILE={OUT / vector_file}"]
+    cmd += [f"+VECTOR_FILE={OUT / case.get('vector_file', vector_file)}"]
     if ucdb is not None:
         if ucdb.exists():
             ucdb.unlink()
@@ -961,16 +995,14 @@ def run_one(case, vector_file, want_ucdb=False, fp=None, extra_plusargs=(),
     # Which bytes the decision was made from: the result file alone does not say
     # which waveform and which log were read, and those are what the directed
     # judgement actually examines.
-    evidence = []
+    observable_files = [("log", log_path)]
     if case.get("audit"):
-        for role, path in (("grant_audit_csv", audit_csv),
-                           ("log", log_path)):
-            p = Path(path)
-            if p.exists():
-                data = p.read_bytes()
-                evidence.append({"role": role, "path": str(p),
-                                 "bytes": len(data),
-                                 "sha256": hashlib.sha256(data).hexdigest()})
+        observable_files.append(("grant_audit_csv", audit_csv))
+    evidence = [
+        {"role": role, "path": str(path), "bytes": path.stat().st_size,
+         "sha256": sha256_file(path)}
+        for role, path in observable_files if path.is_file()
+    ]
 
     missing = [str(p) for p in FINGERPRINT_FILES if not p.exists()]
     # The artefact's own bytes: a later reader can tell whether the file it is
@@ -983,6 +1015,27 @@ def run_one(case, vector_file, want_ucdb=False, fp=None, extra_plusargs=(),
     # Bin identity is checked here, next to the parse, so a damaged result file
     # is reported by the run that read it rather than by the merge.
     cov_bins, cov_problems = coverage_bins(fields)
+
+    if status == "PASS":
+        expectations = []
+        for key, count in case.get("result_fields", {}).items():
+            if fields.get(key) != str(count):
+                expectations.append(f"{key}={fields.get(key)}")
+        for group, bins in case.get("coverage_targets", {}).items():
+            for binn in bins:
+                if cov_bins.get(group, {}).get(str(binn), 0) < 1:
+                    expectations.append(f"{group}.{binn}=0")
+        once = set(case.get("coverage_once", ()))
+        for group in case.get("coverage_required", ()):
+            counts = cov_bins.get(group, {})
+            for binn in sorted(CG_BIN_IDS[group]):
+                hits = counts.get(binn, 0)
+                if hits < 1 or (group in once and hits != 1):
+                    expectations.append(f"{group}.{binn}={hits}")
+        if expectations:
+            status = "FAIL"
+            reason = "COVERAGE_TARGET_MISSED:" + ",".join(expectations)
+            reasons = [reason, *reasons]
 
     return {
         "name": case["name"],
@@ -1048,6 +1101,10 @@ def stage_prep():
 
 def stage_run(only, cases_path=None):
     vector_file, cases = load_cases(cases_path)
+    unknown = only - {c["name"] for c in cases}
+    if not cases or unknown:
+        print(f"[regress] no valid selection, unknown cases: {sorted(unknown)}")
+        return 1
     sel = [c for c in cases if not only or c["name"] in only]
     skipped = [c["name"] for c in cases if only and c["name"] not in only]
 
@@ -1157,10 +1214,10 @@ def stage_run(only, cases_path=None):
         for problem in cov_problems:
             print(f"  {problem}")
     ok = counts.get("PASS", 0)
-    print(f"\nsummary: {ok}/{len(rows)} PASS"
+    print(f"\nsummary: {ok}/{len(sel)} selected PASS"
           f"{'   ARTEFACT DRIFT' if drift else '   artefacts verified'}"
           f"{'   COVERAGE EVIDENCE INVALID' if cov_problems else ''}")
-    return 0 if (ok == len(rows) and not drift and not cov_problems) else 1
+    return 0 if (ok == len(sel) and not drift and not cov_problems) else 1
 
 
 def stage_selftest():
@@ -1700,9 +1757,11 @@ def stage_coverage_merge():
 # single block, so every value below is genuinely the DUT's.
     out = {}
     rpt = OUT / "coverage_uvm_dut.txt"
-    env_mod.run([vcover, "report", "-du=unified_its_wrapper",
-                 "-output", rpt, merged],
-                OUT / "logs/vcover_report_dut.log", OUT, 1800)
+    rc, _ = env_mod.run([vcover, "report", "-du=unified_its_wrapper",
+                         "-output", rpt, merged],
+                        OUT / "logs/vcover_report_dut.log", OUT, 1800)
+    if rc != 0 or not rpt.exists():
+        return None
     if rpt.exists():
         text = rpt.read_text(encoding="utf-8", errors="replace")
         for line in text.splitlines():
@@ -1730,8 +1789,8 @@ def stage_coverage_merge():
                     "ucdb_files": [p.name for p in ucbs],
                     "ucdb_sha256": inputs,
                     "ignored_in_ucdb_dir": ignored,
-                    "inputs_from": ["run/REGRESSION.json", "run/RUN_MANIFEST.json"],
-                    "merged": {"file": "run/uvm_merged.ucdb",
+                    "inputs_from": ["run/v2/REGRESSION.json", "run/v2/RUN_MANIFEST.json"],
+                    "merged": {"file": "run/v2/uvm_merged.ucdb",
                                "sha256": hashlib.sha256(merged.read_bytes()).hexdigest(),
                                "bytes": merged.stat().st_size},
                     "metrics": out}, indent=2, ensure_ascii=False),

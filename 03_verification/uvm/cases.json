@@ -1,5 +1,5 @@
 {
-  "_comment": "D5 regression case list. The runner reads this file only; pass/fail is decided from the structured RESULT_FILE each simulation writes, never from log text.",
+  "_comment": "Case list for the V2 runner. Each directed test declares its expected outcome and required coverage groups.",
   "vector_file": "unified_gate_c_vectors.txt",
   "defaults": {
     "timeout_s": 900,
@@ -113,7 +113,16 @@
         "done_errors": 0,
         "protocol_errors": 0,
         "pending": 0
-      }
+      },
+      "coverage_required": [
+        "transform_config",
+        "lfnst_config",
+        "lfnst_path"
+      ],
+      "coverage_once": [
+        "transform_config",
+        "lfnst_config"
+      ]
     },
     {
       "name": "rand",
@@ -190,7 +199,10 @@
         "beats": 0
       },
       "note": "end marker with no TU outstanding, caught at wrapper:2438",
-      "causality": "inject: an end marker while no TU owns the slot. check: the DUT flags it once (ITS_PROTOCOL_ERROR exactly 1) and must not manufacture output. forbidden: any beat, any data or done mismatch, any other id."
+      "causality": "inject: an end marker while no TU owns the slot. check: the DUT flags it once (ITS_PROTOCOL_ERROR exactly 1) and must not manufacture output. forbidden: any beat, any data or done mismatch, any other id.",
+      "result_fields": {
+        "end_no_owner": 1
+      }
     },
     {
       "name": "neg_no_end",
@@ -237,7 +249,12 @@
         "unexpected": 0,
         "pending": 0
       },
-      "note": "reset while beats are streaming; only the post-reset TU must complete"
+      "note": "reset while beats are streaming; only the post-reset TU must complete",
+      "coverage_targets": {
+        "reset_stage": [
+          6
+        ]
+      }
     },
     {
       "name": "vseq_multi_agent",
@@ -393,7 +410,12 @@
         "unexpected": 0,
         "pending": 0
       },
-      "note": "second descriptor waits in the queue and its end arrives before it binds; the DUT parks the end and retires that TU with zero data, so both TUs are checked beat by beat"
+      "note": "second descriptor waits in the queue and its end arrives before it binds; the DUT parks the end and retires that TU with zero data, so both TUs are checked beat by beat",
+      "coverage_targets": {
+        "end_arrival": [
+          5
+        ]
+      }
     },
     {
       "name": "queued_end_store",
@@ -407,7 +429,114 @@
         "unexpected": 0,
         "pending": 0
       },
-      "note": "head TU closes its end inside the scrub window and retires as zero-data while the scrub still blocks bind, so the queued TU's end has to be parked in end_seen_desc[] and inherited at bind time"
+      "note": "head TU closes its end inside the scrub window and retires as zero-data while the scrub still blocks bind, so the queued TU's end has to be parked in end_seen_desc[] and inherited at bind time",
+      "coverage_targets": {
+        "end_arrival": [
+          0,
+          6
+        ]
+      }
+    },
+    {
+      "name": "v2_sparse_and_clip",
+      "testname": "its_sweep_test",
+      "vector_file": "coverage_v2_vectors.txt",
+      "plusargs": [
+        "COEFF_GAP=1",
+        "V2_SCRUB_LAST_END"
+      ],
+      "expect": {
+        "tus": 8,
+        "beats": 148,
+        "data_errors": 0,
+        "done_errors": 0
+      },
+      "coverage_required": [
+        "sparse_input",
+        "intermediate_clip"
+      ],
+      "note": "Exercise empty, explicit zero, DC-only, input gaps, support boundary and both signs of V/H/LFNST signed16 clipping.",
+      "coverage_targets": {
+        "end_arrival": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "v2_position_stalls",
+      "testname": "its_multi_tu_test",
+      "plusargs": [
+        "TU_COUNT=4",
+        "TU_START=0",
+        "V2_POSITION_STALLS"
+      ],
+      "expect": {
+        "tus": 4,
+        "beats": 32,
+        "data_errors": 0,
+        "done_errors": 0
+      },
+      "coverage_required": [
+        "output_position_depth"
+      ]
+    },
+    {
+      "name": "v2_independent_end",
+      "testname": "its_single_tu_test",
+      "plusargs": [
+        "CASE_INDEX=0",
+        "V2_SEPARATE_END"
+      ],
+      "expect": {
+        "tus": 1,
+        "beats": 4,
+        "data_errors": 0,
+        "done_errors": 0
+      },
+      "coverage_targets": {
+        "end_arrival": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "v2_reset_h",
+      "testname": "its_reset_test",
+      "plusargs": [
+        "V2_RESET_PHASE=h"
+      ],
+      "expect": {
+        "tus": 2,
+        "beats": 8,
+        "resets": 1,
+        "data_errors": 0,
+        "done_errors": 0
+      },
+      "coverage_targets": {
+        "reset_stage": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "v2_reset_dual",
+      "testname": "its_reset_test",
+      "plusargs": [
+        "V2_RESET_PHASE=dual"
+      ],
+      "expect": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "data_errors": 0,
+        "done_errors": 0
+      },
+      "coverage_targets": {
+        "reset_stage": [
+          1,
+          8
+        ]
+      }
     }
   ]
 }

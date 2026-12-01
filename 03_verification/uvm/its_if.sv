@@ -33,6 +33,36 @@ interface its_if (input logic clk);
     // Debug taps used by functional coverage.  These are connected in the TB
     // top module from ports/instances the wrapper already exposes; no RTL is
     // modified for coverage.
+    // TU ownership events, sampled before the edge updates queue/slot state.
+    bit          dbg_track_tus;
+    logic        dbg_desc_push;
+    logic        dbg_bind_event;
+    logic        dbg_bind_slot;
+    logic        dbg_output_slot;
+    logic  dbg_input_fire;
+    logic  dbg_fill_slot;
+    logic  dbg_end_owner_valid;
+    logic  dbg_end_owner_is_slot;
+    logic  dbg_end_owner_slot;
+    logic  dbg_end_owner_qidx;
+    logic  dbg_desc_rd_ptr;
+    logic  dbg_kernel_clip_valid;
+    logic  dbg_kernel_is_h;
+    logic  dbg_lfnst_clip_valid;
+    logic  dbg_lfnst_start;
+    logic  dbg_lfnst_busy_actual;
+    logic [5:0] dbg_lfnst_parameters;
+    logic  dbg_compute_slot;
+    logic signed [39:0] dbg_kernel_clip_wide[4];
+    logic signed [39:0] dbg_lfnst_clip_sum[4];
+    logic [1:0] dbg_desc_count;
+    logic  dbg_scrub_complete;
+    logic  dbg_scrub_slot;
+    logic  dbg_kernel_run;
+    logic  dbg_lfnst_run;
+    logic  dbg_last_v_commit;
+    logic  dbg_fill_end_pending;
+    logic [2:0]  dbg_slot_state[2];
     logic        dbg_scrub_active;
     logic        dbg_fill_active;
     logic        dbg_lfnst_busy;

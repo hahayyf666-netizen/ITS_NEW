@@ -1,5 +1,7 @@
 # ITS 功能验证 · UVM 协议层 + 功能覆盖 + 回归 + 代码覆盖
 
+V2 entry point: [coverage model, acceptance and replay](COVERAGE_V2.md). The B3 figures below describe the historical baseline.
+
 ## 当前状态（2026-11-29，技术基线 `7933460`，分支 `dv/d10-checker-hardening`）
 
 | 项 | 值 |

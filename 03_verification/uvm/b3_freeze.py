@@ -631,6 +631,9 @@ def check(freeze, reg=None, man=None, out=None, verify_disk=True):
 
 
 def main(argv):
+    if rr.OUT == HERE / "run" / "v2":
+        print("[b3] reproduce the historical freeze from commit 2325d59")
+        return 1
     if not (OUT / "REGRESSION.json").exists():
         print("[b3] no REGRESSION.json; run the regression first")
         return 1

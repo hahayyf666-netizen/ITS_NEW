@@ -148,9 +148,9 @@ class b2_xz_selftest_test extends uvm_test;
             "h_x_case": begin
                 idle_pins();
                 @(negedge vif.clk);
-                vif.dbg_h_lane0 = 16'bx;
+                vif.dbg_h_lane0 = 16'bx000_0000_0000_0000;
                 vif.dbg_h_lane1 = 16'sd600;
-                vif.dbg_h_lane2 = 16'bz;
+                vif.dbg_h_lane2 = 16'bz000_0000_0000_0001;
                 vif.dbg_h_lane3 = -16'sd600;
                 vif.dbg_h_fire  = 1'b1;
                 @(posedge vif.clk);          // the one H result

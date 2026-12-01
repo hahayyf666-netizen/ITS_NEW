@@ -14,7 +14,7 @@ package its_uvm_pkg;
     import uvm_pkg::*;
     `include "uvm_macros.svh"
 
-    localparam int MAX_INPUTS = 16;
+    localparam int MAX_INPUTS = 4096;
     localparam int MAX_BEATS  = 1024;
 
     // A scoreboard with three analysis exports needs one declared implementation
@@ -42,6 +42,7 @@ package its_uvm_pkg;
         // Stimulus controls for the negative and reset tests.  They live on the
         // item so a sequence can express "drive this, then do something odd"
         // without the driver knowing any test name.
+        int unsigned coefficient_gap = 0;
         int unsigned gap_cycles    = 0;      // idle clocks before the descriptor
         bit          trigger_reset = 1'b0;   // abort mid-flight with a reset
         bit          stray_end     = 1'b0;   // end marker with no TU outstanding
@@ -99,6 +100,7 @@ package its_uvm_pkg;
             tag           = src.tag;
             illegal_desc  = src.illegal_desc;
             gap_cycles    = src.gap_cycles;
+            coefficient_gap = src.coefficient_gap;
             trigger_reset = src.trigger_reset;
             stray_end     = src.stray_end;
             skip_end      = src.skip_end;
@@ -108,7 +110,7 @@ package its_uvm_pkg;
             sparse_mode   = src.sparse_mode;
             end_only_queued = src.end_only_queued;
             zero_golden   = src.zero_golden;
-            for (int i = 0; i < MAX_INPUTS; i++) begin
+            for (int i = 0; i < src.input_count; i++) begin
                 input_addr[i]  = src.input_addr[i];
                 input_value[i] = src.input_value[i];
             end
@@ -159,6 +161,21 @@ package its_uvm_pkg;
     // ------------------------------------------------------------------
     // Output beat as observed by the monitor
     // ------------------------------------------------------------------
+    class its_accepted_desc extends uvm_object;
+        logic [21:0] bits;
+        int unsigned epoch, sequence_no;
+        time cycle_time;
+        int unsigned input_count, nonzero_count, support_nnz;
+        int unsigned last_address;
+        int unsigned expected_index;
+        bit zero_value, dc_value, support_boundary, input_gap, idle_since_input;
+        bit ended, invalid_input;
+
+        function new(string name = "accepted_desc");
+            super.new(name);
+        endfunction
+    endclass
+
     class its_out_item extends uvm_object;
         logic [39:0] data = '0;
         // Four-state on purpose: the interface signal is `logic`, and folding an
@@ -169,7 +186,9 @@ package its_uvm_pkg;
         // the DUT had a beat pending while the grant was low, and which stages
         // were busy during those cycles (see its_phase_e).
         int unsigned stall_depth = 0;
-        bit   [4:0]  stall_phases = 5'b0;
+        bit [1:0] stall_overlap = '0; // bit 0 scrub, bit 1 fill
+        its_accepted_desc owner;
+        logic [11:0] output_index;
 
         `uvm_object_utils(its_out_item)
 
@@ -206,15 +225,6 @@ package its_uvm_pkg;
                              lanes[0], lanes[1], lanes[2], lanes[3]);
         endfunction
     endclass
-
-    // Stage attribution for a stalled output cycle.
-    typedef enum bit [2:0] {
-        PH_SCRUB   = 3'd0,
-        PH_FILL    = 3'd1,
-        PH_LFNST   = 3'd2,
-        PH_COMPUTE = 3'd3,
-        PH_OUTPUT  = 3'd4
-    } its_phase_e;
 
     // ------------------------------------------------------------------
     // Output-side back-pressure request.  its_grant_driver owns the
@@ -423,6 +433,7 @@ package its_uvm_pkg;
     // one simulation.
     class its_full_sweep_sequence extends uvm_sequence #(its_tu_item);
         int unsigned limit = 0;   // 0 means the whole set
+        int unsigned coefficient_gap = 0;
 
         `uvm_object_utils(its_full_sweep_sequence)
 
@@ -436,6 +447,7 @@ package its_uvm_pkg;
             if (n == 0) `uvm_fatal("ITS_SEQ", "case database is empty")
             for (int unsigned i = 0; i < m; i++) begin
                 its_tu_item req = its_case_db::items[i];
+                req.coefficient_gap = coefficient_gap;
                 start_item(req);
                 finish_item(req);
             end
@@ -589,12 +601,18 @@ package its_uvm_pkg;
 
         task body();
             its_tu_item req;
+            string target = "output";
+            void'($value$plusargs("V2_RESET_PHASE=%s", target));
             if (its_case_db::items.size() < 3)
                 `uvm_fatal("ITS_SEQ", "case database too small for reset test")
             for (int unsigned i = 0; i < 2; i++) begin
                 req = its_tu_item::new($sformatf("pre_reset_%0d", i));
                 req.copy(its_case_db::items[i]);
                 req.tag = $sformatf("pre_reset_%0d", i);
+                if (i == 1 && target == "dual") begin
+                    req.input_count = 0;
+                    req.skip_end = 1'b1;
+                end
                 start_item(req);
                 finish_item(req);
             end
@@ -1114,22 +1132,33 @@ package its_uvm_pkg;
         //
         // Waiting for dbg_output_active is what makes the reset land inside a
         // TU rather than between TUs: there is a beat pending when rst_n drops.
+        function bit reset_target(string target);
+            case (target)
+                "h": return vif.dbg_kernel_run === 1'b1 && vif.dbg_kernel_is_h === 1'b1;
+                "dual": return vif.dbg_slot_state[0] inside {1,2,3,4} &&
+                               vif.dbg_slot_state[1] inside {1,2,3,4};
+                default: return vif.dbg_output_active === 1'b1;
+            endcase
+        endfunction
+
         task do_mid_reset();
             int unsigned guard = 0;
-            while (!vif.dbg_output_active && guard < 50_000) begin
+            string target = "output";
+            void'($value$plusargs("V2_RESET_PHASE=%s", target));
+            while (!reset_target(target) && guard < 50_000) begin
                 @(negedge vif.clk);
                 guard++;
             end
-            if (guard >= 50_000)
-                `uvm_error("ITS_DRV", "mid-reset never saw an active output")
-            repeat (2) @(negedge vif.clk);
+            if (!reset_target(target))
+                `uvm_fatal("ITS_DRV", $sformatf("mid-reset never saw %s", target))
+            if (target == "output") repeat (2) @(negedge vif.clk);
             vif.rst_n = 1'b0;
             repeat (4) @(negedge vif.clk);
             vif.drive_idle();
             repeat (2) @(negedge vif.clk);
             vif.rst_n = 1'b1;
             repeat (4) @(negedge vif.clk);
-            `uvm_info("ITS_DRV", "mid-TU reset applied while output was active",
+            `uvm_info("ITS_DRV", $sformatf("mid-TU reset completed target=%s", target),
                       UVM_LOW)
         endtask
 
@@ -1236,6 +1265,9 @@ package its_uvm_pkg;
 
         task stream_items();
             int unsigned n;
+            bit separate_end, scrub_last_end;
+            separate_end = $test$plusargs("V2_SEPARATE_END");
+            scrub_last_end = $test$plusargs("V2_SCRUB_LAST_END");
             forever begin
                 seq_item_port.get_next_item(req);
 
@@ -1274,18 +1306,31 @@ package its_uvm_pkg;
                         send_info(req.case_desc);
                     if (req.input_count == 0) begin
                         if (req.sparse_mode == 2) send_end_in_scrub();
-                        else if (!req.skip_end) send_end_only();
+                        else if (scrub_last_end) begin
+                            int guard = 0;
+                            while (vif.dbg_scrub_complete !== 1'b1 && guard < 4000) begin
+                                @(negedge vif.clk);
+                                guard++;
+                            end
+                            if (guard == 4000)
+                                `uvm_fatal("ITS_DRV", "scrub last edge was never reached")
+                            vif.it_data_end = 1'b1;
+                            @(negedge vif.clk);
+                            vif.it_data_end = 1'b0;
+                        end else if (!req.skip_end) send_end_only();
                     end else begin
                         n = req.short_beats ? (req.input_count / 2)
                                             : req.input_count;
                         if (n == 0) n = 1;
                         for (int unsigned i = 0; i < n; i++) begin
                             int unsigned addr;
+                            if (i > 0) repeat (req.coefficient_gap) @(negedge vif.clk);
                             addr = req.input_addr[i];
                             if (i == n - 1) addr = addr + req.addr_overrun;
                             send_data(addr, req.input_value[i],
-                                      (i == n - 1) && !req.skip_end);
+                                      (i == n - 1) && !req.skip_end && !separate_end);
                         end
+                        if (separate_end && !req.skip_end) send_end_only();
                     end
                     seq_item_port.item_done();
                 end
@@ -1399,6 +1444,10 @@ package its_uvm_pkg;
         // contract forbids.  Resuming 1 ps later reads what the other driver has
         // already written, and is still well before the rising edge.
         task drive_pins();
+            bit position_test;
+            bit output_was_active;
+            int tu_number, previous_index = -1, low_cycles;
+            position_test = $test$plusargs("V2_POSITION_STALLS");
             forever begin
                 @(negedge vif.clk);
                 #1ps;
@@ -1413,6 +1462,21 @@ package its_uvm_pkg;
                     hold          = 0;
                     drove_profile = 1'b0;
                     vif.it_data_out_req <= 1'b1;
+                end else if (position_test) begin
+                    // A four-TU directed schedule applies depth 0, 1, 2 and
+                    // 3 to every position. The DUT still owns beat progress.
+                    if (vif.dbg_output_active === 1'b1) begin
+                        if (!output_was_active || previous_index != int'(vif.dbg_out_index))
+                            low_cycles = 0;
+                        vif.it_data_out_req <= low_cycles >= tu_number;
+                        low_cycles++;
+                        previous_index = int'(vif.dbg_out_index);
+                        output_was_active = 1'b1;
+                    end else begin
+                        if (output_was_active) tu_number++;
+                        output_was_active = 1'b0;
+                        vif.it_data_out_req <= 1'b1;
+                    end
                 end else if (mode == GRANT_RUN) begin
                     drove_profile = 1'b1;
                     drive_pattern();
@@ -1502,6 +1566,28 @@ package its_uvm_pkg;
         uvm_analysis_port #(its_out_item) ap_err;
         // One item per H result, carrying the four pre-clip lanes.
         uvm_analysis_port #(its_h_item)   ap_h;
+        uvm_analysis_port #(its_accepted_desc) ap_accepted_desc;
+        its_accepted_desc desc_fifo[$];
+        its_accepted_desc slot_owner[2];
+        int unsigned reset_epoch, accept_sequence;
+        bit in_reset = 1'b0;
+        int unsigned sparse_hit[7];
+        int unsigned intermediate_clip_hit[6];
+        int unsigned lfnst_path_hit[4];
+        int unsigned fifo_hit[4];
+        int unsigned lifecycle_hit[7];
+        int unsigned dual_slot_hit[4];
+        int unsigned reset_stage_hit[9];
+        int unsigned end_arrival_hit[8];
+        int unsigned end_full_bind_hit[2];
+        int unsigned no_end_owner;
+        logic [2:0] last_slot_state[2] = '{0, 0};
+        int last_fifo_depth = -1;
+        bit barrier_blocked = 1'b0;
+        bit [3:0] prior_overlap = '0;
+        logic stalled_slot;
+        logic [11:0] stalled_index;
+        logic last_edge_v_commit;
         int unsigned h_results = 0;
         int unsigned h_x_lanes = 0;   // H results carrying an unknown lane
         // Stage-overlap invariant, counted on every cycle rather than only on
@@ -1552,28 +1638,375 @@ package its_uvm_pkg;
             ap     = new("ap", this);
             ap_err = new("ap_err", this);
             ap_h   = new("ap_h", this);
+            ap_accepted_desc = new("ap_accepted_desc", this);
             if (!uvm_config_db #(virtual its_if)::get(this, "", "vif", vif))
                 `uvm_fatal("ITS_MON", "monitor has no virtual interface in config db")
+        endfunction
+
+        function bit valid_descriptor(logic [21:0] desc);
+            logic [6:0] w, h;
+            logic [1:0] hor, ver, idx;
+            {idx, hor, ver, h, w} = {desc[21:20], desc[15:14], desc[17:16], desc[13:0]};
+            return !$isunknown(desc) && w inside {4,8,16,32,64} &&
+                   h inside {4,8,16,32,64} && hor <= 2 && ver <= 2 &&
+                   (w != 64 || hor == 0) && (h != 64 || ver == 0) &&
+                   (idx == 0 || (idx inside {1,2} && hor == 0 && ver == 0));
+        endfunction
+
+        function void observe_descriptor();
+            its_accepted_desc accepted;
+            bit expected_push;
+            // Judge acceptance from pins and the shadow FIFO before consuming it.
+            expected_push = (vif.it_info_vld === 1'b1) && valid_descriptor(vif.it_info)
+                            && (desc_fifo.size() < 2 || vif.dbg_bind_event === 1'b1);
+            if (vif.dbg_desc_push !== expected_push)
+                `uvm_error("ITS_DESC_SAMPLE", "descriptor acceptance disagrees with pins and queue capacity")
+            // Bind consumes the old head, including when push reuses its cell.
+            if (vif.dbg_bind_event === 1'b1) begin
+                if ($isunknown(vif.dbg_bind_slot) || desc_fifo.size() == 0)
+                    `uvm_error("ITS_TU_ID", "bind has no identifiable accepted descriptor")
+                else begin
+                    if (slot_owner[vif.dbg_bind_slot] != null)
+                        `uvm_error("ITS_TU_ID", "bind overwrote a live slot owner")
+                    slot_owner[vif.dbg_bind_slot] = desc_fifo.pop_front();
+                end
+            end
+            if (vif.dbg_desc_push === 1'b1 && expected_push) begin
+                accepted = new;
+                accepted.bits = vif.it_info;
+                accepted.epoch = reset_epoch;
+                accept_sequence++;
+                accepted.sequence_no = accept_sequence;
+                accepted.cycle_time = $time;
+                desc_fifo.push_back(accepted);
+                ap_accepted_desc.write(accepted);
+                `uvm_info("ITS_DESC_ACCEPT",
+                          $sformatf("epoch=%0d seq=%0d desc=%06h",
+                                    accepted.epoch, accepted.sequence_no, accepted.bits), UVM_MEDIUM)
+            end
+        endfunction
+
+        function int frequency_support(int n, int transform);
+            if (n == 64) return 32;
+            if (n == 32 && transform != 0) return 16;
+            return n;
+        endfunction
+
+        function void hit_bin(ref int unsigned count, input string label, input int id,
+                              input its_accepted_desc owner);
+            if (count == 0)
+                `uvm_info("ITS_COVERAGE_WITNESS",
+                          $sformatf("group=%s bin=%0d epoch=%0d seq=%0d t=%0t",
+                            label, id, reset_epoch, owner == null ? 0 : owner.sequence_no,
+                            $time), UVM_MEDIUM)
+            count++;
+        endfunction
+
+        function void observe_lifecycle();
+            int transition_id;
+            bit [3:0] overlap_now;
+            if (!$isunknown(vif.dbg_desc_count) && vif.dbg_desc_count <= 2 &&
+                vif.dbg_desc_count != last_fifo_depth) begin
+                hit_bin(fifo_hit[vif.dbg_desc_count], "descriptor_fifo", int'(vif.dbg_desc_count), null);
+                last_fifo_depth = int'(vif.dbg_desc_count);
+            end
+            if (vif.dbg_desc_push === 1'b1 && vif.dbg_bind_event === 1'b1)
+                hit_bin(fifo_hit[3], "descriptor_fifo", 3, null);
+
+            foreach (last_slot_state[i]) begin
+                if (last_slot_state[i] !== vif.dbg_slot_state[i]) begin
+                    case ({last_slot_state[i], vif.dbg_slot_state[i]})
+                        {3'd0,3'd4}: transition_id = 0; // FREE to SCRUB
+                        {3'd4,3'd1}: transition_id = 1; // SCRUB to FILL
+                        {3'd4,3'd2}: transition_id = 2; // SCRUB to READY
+                        {3'd1,3'd2}: transition_id = 3; // FILL to READY
+                        {3'd2,3'd3}: transition_id = 4; // READY to OUT (compute admission)
+                        {3'd3,3'd0}: transition_id = 5; // OUT to FREE
+                        default: transition_id = -1;
+                    endcase
+                    if (transition_id < 0)
+                        `uvm_error("ITS_SLOT_TRANSITION", $sformatf("slot=%0d prior=%0d current=%0d",
+                            i, last_slot_state[i], vif.dbg_slot_state[i]))
+                    else if (transition_id != 5)
+                        hit_bin(lifecycle_hit[transition_id], "tu_lifecycle", transition_id, slot_owner[i]);
+                    last_slot_state[i] = vif.dbg_slot_state[i];
+                end
+            end
+            if (vif.dbg_fill_end_pending && !vif.dbg_scrub_active && !vif.dbg_fill_active &&
+                vif.dbg_desc_count != 0 && (vif.dbg_slot_state[0] == 0 || vif.dbg_slot_state[1] == 0)) begin
+                if (vif.dbg_bind_event !== 1'b0)
+                    `uvm_error("ITS_BIND_BARRIER", "bound a younger TU before final write commit")
+                else
+                    barrier_blocked = 1'b1;
+            end
+            if (barrier_blocked && vif.dbg_bind_event === 1'b1) begin
+                hit_bin(lifecycle_hit[6], "tu_lifecycle", 6, desc_fifo.size() != 0 ? desc_fifo[0] : null);
+                barrier_blocked = 1'b0;
+            end
+
+            overlap_now[0] = slot_owner[0] != null && slot_owner[1] != null;
+            overlap_now[1] = overlap_now[0] && (vif.dbg_kernel_run || vif.dbg_lfnst_run) &&
+                             vif.dbg_fill_active && vif.dbg_compute_slot != vif.dbg_fill_slot;
+            overlap_now[2] = overlap_now[0] && vif.dbg_output_active &&
+                             vif.dbg_fill_active && vif.dbg_output_slot != vif.dbg_fill_slot;
+            overlap_now[3] = overlap_now[0] && vif.dbg_output_active &&
+                             vif.dbg_scrub_active && vif.dbg_output_slot != vif.dbg_scrub_slot;
+            foreach (dual_slot_hit[i])
+                if (overlap_now[i] && !prior_overlap[i])
+                    hit_bin(dual_slot_hit[i], "dual_slot", i, slot_owner[0]);
+            prior_overlap = overlap_now;
+        endfunction
+
+        task observe_reset();
+            bit seen_alive = 1'b0;
+            forever begin
+                @(posedge vif.rst_n or negedge vif.rst_n);
+                if (!vif.dbg_track_tus) continue;
+                if (vif.rst_n === 1'b1) seen_alive = 1'b1;
+                else if (vif.rst_n === 1'b0 && seen_alive) begin
+                    // The DUT clears async-reset registers with NBA. Their old
+                    // values are still visible on the assertion event.
+                    bit [8:0] phases;
+                    its_accepted_desc owner;
+                    phases[0] = (vif.dbg_fill_active === 1'b1);
+                    phases[1] = (vif.dbg_scrub_active === 1'b1);
+                    phases[2] = (vif.dbg_lfnst_run === 1'b1);
+                    phases[3] = (vif.dbg_kernel_run === 1'b1 && vif.dbg_kernel_is_h === 1'b0);
+                    phases[4] = (vif.dbg_kernel_run === 1'b1 && vif.dbg_kernel_is_h === 1'b1);
+                    phases[5] = last_edge_v_commit === 1'b1;
+                    phases[6] = (vif.dbg_output_active === 1'b1);
+                    phases[7] = phases[6] && (vif.it_data_out_req === 1'b0);
+                    phases[8] = slot_owner[0] != null && slot_owner[1] != null;
+                    foreach (reset_stage_hit[i]) begin
+                        if (!phases[i]) continue;
+                        case (i)
+                            0: owner = slot_owner[vif.dbg_fill_slot];
+                            1: owner = slot_owner[vif.dbg_scrub_slot];
+                            2,3,4,5: owner = slot_owner[vif.dbg_compute_slot];
+                            6,7: owner = slot_owner[vif.dbg_output_slot];
+                            8: begin
+                                if (reset_stage_hit[i] == 0)
+                                    `uvm_info("ITS_RESET_PAIR", $sformatf("epoch=%0d slot0_seq=%0d slot1_seq=%0d",
+                                         reset_epoch, slot_owner[0].sequence_no, slot_owner[1].sequence_no), UVM_MEDIUM)
+                                owner = slot_owner[0];
+                            end
+                        endcase
+                        hit_bin(reset_stage_hit[i], "reset_stage", i, owner);
+                    end
+                end
+            end
+        endtask
+
+        function void observe_sparse();
+            its_accepted_desc owner;
+            int unsigned w, h, cw, ch, addr, row, col, support_count, final_addr;
+            bit in_support;
+            int owner_kind, arrival;
+            // Input and end both consume pre-edge owners. Process input first
+            // so a coincident final input is included when the TU is closed.
+            if (vif.dbg_input_fire === 1'b1) begin
+                owner = slot_owner[vif.dbg_fill_slot];
+                if (owner == null)
+                    `uvm_error("ITS_TU_ID", "input beat lacks a bound fill owner")
+                else if ($isunknown({vif.it_data_addr, vif.it_data_in}))
+                    `uvm_error("ITS_INPUT_SAMPLE", "accepted address or data contains X/Z")
+                else begin
+                    w = owner.bits[6:0];
+                    h = owner.bits[13:7];
+                    addr = int'(vif.it_data_addr);
+                    if (addr >= w*h || (owner.input_count != 0 && addr <= owner.last_address))
+                        owner.invalid_input = 1'b1;
+                    else begin
+                        row = addr / w;
+                        col = addr % w;
+                        cw = frequency_support(w, int'(owner.bits[15:14]));
+                        ch = frequency_support(h, int'(owner.bits[17:16]));
+                        in_support = row < ch && col < cw;
+                        final_addr = (ch-1)*w + cw-1;
+                        if (owner.bits[21:20] != 0) begin
+                            // Prefix of the fixed 4x4 gather coordinates.
+                            in_support = row < 4 && col < 4;
+                            final_addr = 3*w + 3;
+                            if ((w == 4 && h == 4) || (w == 8 && h == 8)) begin
+                                in_support &= row+col <= 3 && !(row == 1 && col == 2)
+                                              && !(row == 0 && col == 3);
+                                final_addr = 2*w + 1;
+                            end
+                        end
+                        if (vif.it_data_in == 0) owner.zero_value = 1'b1;
+                        else begin
+                            owner.nonzero_count++;
+                            if (addr == 0) owner.dc_value = 1'b1;
+                            if (in_support) owner.support_nnz++;
+                            if (addr == final_addr) owner.support_boundary = 1'b1;
+                        end
+                        if (owner.idle_since_input) owner.input_gap = 1'b1;
+                    end
+                    owner.last_address = addr;
+                    owner.input_count++;
+                    owner.idle_since_input = 1'b0;
+                end
+            end else if (vif.it_data_in_req === 1'b1 && vif.it_data_in_vld === 1'b0) begin
+                owner = slot_owner[vif.dbg_fill_slot];
+                if (owner != null && owner.input_count != 0)
+                    owner.idle_since_input = 1'b1;
+            end
+
+            if (vif.it_data_end !== 1'b1) return;
+            owner = null;
+            owner_kind = -1;
+            if (vif.dbg_scrub_active === 1'b1)
+                owner = slot_owner[vif.dbg_scrub_slot];
+            else if (vif.dbg_fill_active === 1'b1)
+                owner = slot_owner[vif.dbg_fill_slot];
+            if (owner != null && !owner.ended)
+                owner_kind = 0;
+            else begin
+                owner = null;
+                foreach (desc_fifo[i]) begin
+                    if (!desc_fifo[i].ended) begin
+                        owner = desc_fifo[i];
+                        owner_kind = i + 1;
+                        break;
+                    end
+                end
+            end
+            if (vif.dbg_end_owner_valid !== (owner != null) ||
+                (owner != null && vif.dbg_end_owner_is_slot !== (owner_kind == 0)) ||
+                (owner_kind == 0 &&
+                 vif.dbg_end_owner_slot !== (vif.dbg_scrub_active ? vif.dbg_scrub_slot : vif.dbg_fill_slot)) ||
+                (owner_kind > 0 &&
+                 vif.dbg_end_owner_qidx !== (owner_kind == 1 ? vif.dbg_desc_rd_ptr : ~vif.dbg_desc_rd_ptr))) begin
+                `uvm_error("ITS_END_OWNER", "DUT end owner differs from oldest accepted unfinished TU")
+                return;
+            end
+            if (owner == null) begin
+                no_end_owner++;
+                return;
+            end
+            if (owner_kind == 0 && vif.dbg_scrub_active)
+                arrival = vif.dbg_scrub_complete ? 1 : 0;
+            else if (owner_kind == 0)
+                arrival = vif.dbg_input_fire ? 3 : (owner.input_count == 0 ? 2 : 4);
+            else if (owner_kind == 1)
+                arrival = vif.dbg_bind_event ? 5 : 6;
+            else
+                arrival = 7;
+            hit_bin(end_arrival_hit[arrival], "end_arrival", arrival, owner);
+            if (owner_kind > 0 && vif.dbg_desc_count == 2 && vif.dbg_desc_push && vif.dbg_bind_event)
+                hit_bin(end_full_bind_hit[owner_kind-1], "end_full_bind", owner_kind-1, owner);
+            owner.ended = 1'b1;
+            if (owner.invalid_input) return;
+            w = owner.bits[6:0];
+            h = owner.bits[13:7];
+            support_count = frequency_support(w, int'(owner.bits[15:14])) *
+                            frequency_support(h, int'(owner.bits[17:16]));
+            if (owner.bits[21:20] != 0)
+                support_count = ((w == 4 && h == 4) || (w == 8 && h == 8)) ? 8 : 16;
+            if (owner.input_count == 0) hit_bin(sparse_hit[0], "sparse_input", 0, owner);
+            if (owner.zero_value) hit_bin(sparse_hit[1], "sparse_input", 1, owner);
+            if (owner.dc_value && owner.nonzero_count == 1) hit_bin(sparse_hit[2], "sparse_input", 2, owner);
+            if (owner.support_nnz > 0 && 2*owner.support_nnz < support_count) hit_bin(sparse_hit[3], "sparse_input", 3, owner);
+            if (2*owner.support_nnz >= support_count) hit_bin(sparse_hit[4], "sparse_input", 4, owner);
+            if (owner.support_boundary) hit_bin(sparse_hit[5], "sparse_input", 5, owner);
+            if (owner.input_gap) hit_bin(sparse_hit[6], "sparse_input", 6, owner);
+        endfunction
+
+        function void record_clip(int bin_id, int lane, logic signed [39:0] wide);
+            its_accepted_desc owner = slot_owner[vif.dbg_compute_slot];
+            if (owner == null) begin
+                `uvm_error("ITS_TU_ID", "intermediate clip lacks a compute owner")
+                return;
+            end
+            if (intermediate_clip_hit[bin_id] == 0)
+                `uvm_info("ITS_COVERAGE_WITNESS",
+                          $sformatf("group=intermediate_clip bin=%0d epoch=%0d seq=%0d lane=%0d wide=%0d",
+                                    bin_id, owner.epoch, owner.sequence_no, lane, wide), UVM_MEDIUM)
+            intermediate_clip_hit[bin_id]++;
+        endfunction
+
+        function void observe_clip();
+            logic signed [39:0] wide;
+            its_accepted_desc owner;
+            if (vif.dbg_lfnst_start === 1'b1 && vif.dbg_lfnst_busy_actual === 1'b0) begin
+                logic [5:0] expected_params;
+                owner = slot_owner[vif.dbg_compute_slot];
+                if (owner == null || owner.bits[21:20] == 0)
+                    `uvm_error("ITS_LFNST_SAMPLE", "LFNST start lacks active owner")
+                else begin
+                    expected_params = {
+                        owner.bits[6:0] != 4 && owner.bits[13:7] != 4,
+                        (owner.bits[6:0] == owner.bits[13:7]) && (owner.bits[6:0] inside {4,8}),
+                        owner.bits[19:18], owner.bits[21:20]
+                    };
+                    if (vif.dbg_lfnst_parameters !== expected_params)
+                        `uvm_error("ITS_LFNST_SAMPLE", "LFNST parameters disagree with accepted descriptor")
+                    else
+                        lfnst_path_hit[expected_params[5:4]]++;
+                end
+            end
+            for (int lane = 0; lane < 4; lane++) begin
+                if (vif.dbg_kernel_clip_valid === 1'b1) begin
+                    wide = vif.dbg_kernel_clip_wide[lane];
+                    if ($isunknown({wide, vif.dbg_kernel_is_h}))
+                        `uvm_error("ITS_INTERMEDIATE_X", "unknown V/H clip token")
+                    else if (wide > 32767)
+                        record_clip(vif.dbg_kernel_is_h ? 2 : 0, lane, wide);
+                    else if (wide < -32768)
+                        record_clip(vif.dbg_kernel_is_h ? 3 : 1, lane, wide);
+                end
+                if (vif.dbg_lfnst_clip_valid === 1'b1) begin
+                    wide = ($signed(vif.dbg_lfnst_clip_sum[lane]) + 40'sd64) >>> 7;
+                    if ($isunknown(wide))
+                        `uvm_error("ITS_INTERMEDIATE_X", "unknown LFNST clip token")
+                    else if (wide > 32767)
+                        record_clip(4, lane, wide);
+                    else if (wide < -32768)
+                        record_clip(5, lane, wide);
+                end
+            end
         endfunction
 
         task run_phase(uvm_phase phase);
             its_out_item item;
             int unsigned depth   = 0;
-            bit   [4:0]  phases  = 5'b0;
+            bit   [1:0]  overlap = '0;
             bit          stalled = 1'b0;
             if (vif == null) `uvm_fatal("ITS_MON", "monitor has no virtual interface")
+            fork
+                observe_reset();
+            join_none
             forever begin
                 @(posedge vif.clk);
 
                 // ---- reset state machine -----------------------------
                 if (vif.rst_n === 1'b0) begin
+                    if (!in_reset) begin
+                        in_reset = 1'b1;
+                        reset_epoch++;
+                        desc_fifo.delete();
+                        foreach (slot_owner[i]) slot_owner[i] = null;
+                        last_slot_state = '{0, 0};
+                        last_fifo_depth = -1;
+                        prior_overlap = '0;
+                        barrier_blocked = 1'b0;
+                        last_edge_v_commit = 1'b0;
+                    end
                     rst_seen_low = 1'b1;
                     checks_on    = 1'b0;
                     warmup       = 0;
                     depth        = 0;
-                    phases       = 5'b0;
+                    overlap      = '0;
                     prev_error   = 1'b0;
                 end else if (vif.rst_n === 1'b1) begin
+                    in_reset = 1'b0;
+                    if (vif.dbg_track_tus) begin
+                        observe_lifecycle();
+                        observe_sparse();
+                        observe_clip();
+                        last_edge_v_commit = vif.dbg_last_v_commit;
+                        observe_descriptor();
+                    end
                     if (!checks_on) begin
                         warmup++;
                         if (rst_seen_low && warmup >= WARMUP) checks_on = 1'b1;
@@ -1590,7 +2023,7 @@ package its_uvm_pkg;
                     checks_on  = 1'b0;
                     warmup     = 0;
                     depth      = 0;
-                    phases     = 5'b0;
+                    overlap    = '0;
                     prev_error = 1'b0;
                 end
 
@@ -1663,10 +2096,10 @@ package its_uvm_pkg;
                     // would poison a count; excluding without reporting would
                     // hide the fault, so both halves are required.
                     if (checks_on &&
-                        (not_two_state(vif.dbg_h_lane0) ||
-                         not_two_state(vif.dbg_h_lane1) ||
-                         not_two_state(vif.dbg_h_lane2) ||
-                         not_two_state(vif.dbg_h_lane3))) begin
+                        ($isunknown(vif.dbg_h_lane0) ||
+                         $isunknown(vif.dbg_h_lane1) ||
+                         $isunknown(vif.dbg_h_lane2) ||
+                         $isunknown(vif.dbg_h_lane3))) begin
                         h_x_lanes++;
                         `uvm_error("ITS_H_DATA_X",
                                    $sformatf("H result carries an unknown pre-clip lane: %b %b %b %b t=%0t",
@@ -1708,17 +2141,22 @@ package its_uvm_pkg;
                     end
                 end
 
-                stalled = vif.dbg_output_active && !vif.it_data_out_req;
+                stalled = (vif.rst_n === 1'b1) &&
+                          (vif.dbg_output_active === 1'b1) &&
+                          (vif.it_data_out_req === 1'b0);
                 if (stalled) begin
+                    if (depth == 0 && vif.dbg_track_tus) begin
+                        stalled_slot = vif.dbg_output_slot;
+                        stalled_index = vif.dbg_out_index;
+                    end
                     depth++;
-                    // Attribute the stall to every stage that is busy now; a
-                    // cycle can legitimately have more than one active.
-                    if (vif.dbg_scrub_active)  phases[PH_SCRUB]   = 1'b1;
-                    if (vif.dbg_fill_active)   phases[PH_FILL]    = 1'b1;
-                    if (vif.dbg_lfnst_busy)    phases[PH_LFNST]   = 1'b1;
-                    if (vif.dbg_kernel_busy)   phases[PH_COMPUTE] = 1'b1;
-                    if (vif.dbg_output_active) phases[PH_OUTPUT]  = 1'b1;
+                    if (vif.dbg_scrub_active === 1'b1) overlap[0] = 1'b1;
+                    if (vif.dbg_fill_active === 1'b1)  overlap[1] = 1'b1;
                 end
+                if (vif.dbg_track_tus && depth != 0 && vif.rst_n === 1'b1 &&
+                    (vif.dbg_output_active !== 1'b1 || stalled_slot !== vif.dbg_output_slot ||
+                     stalled_index !== vif.dbg_out_index))
+                    `uvm_error("ITS_STALL_ID", "output ownership or index changed before stalled beat was accepted")
                 if (vif.it_data_out_vld && vif.it_data_out_req) begin
                     if (checks_on && ((^vif.it_data_out) === 1'bx)) begin
                         x_errors++;
@@ -1731,10 +2169,27 @@ package its_uvm_pkg;
                     item.done = vif.it_done;
                     item.cyc  = $time;
                     item.stall_depth  = depth;
-                    item.stall_phases = phases;
+                    item.stall_overlap = overlap;
+                    if (vif.dbg_track_tus && vif.rst_n === 1'b1) begin
+                        item.output_index = vif.dbg_out_index;
+                        if ($isunknown(vif.dbg_output_slot) || slot_owner[vif.dbg_output_slot] == null)
+                            `uvm_error("ITS_TU_ID", "output beat has no accepted TU owner")
+                        else begin
+                            item.owner = slot_owner[vif.dbg_output_slot];
+                            if (item.output_index !== 12'(item.owner.expected_index))
+                                `uvm_error("ITS_TU_INDEX", "output index disagrees with observed beat count")
+                            item.owner.expected_index++;
+                            if (item.done === 1'b1) begin
+                                hit_bin(lifecycle_hit[5], "tu_lifecycle", 5, item.owner);
+                                `uvm_info("ITS_DESC_RETIRED", $sformatf("epoch=%0d seq=%0d desc=%06h",
+                                          item.owner.epoch, item.owner.sequence_no, item.owner.bits), UVM_MEDIUM)
+                                slot_owner[vif.dbg_output_slot] = null;
+                            end
+                        end
+                    end
                     ap.write(item);
-                    depth  = 0;
-                    phases = 5'b0;
+                    depth   = 0;
+                    overlap = '0;
                 end
                 if (vif.protocol_error && !prev_error) begin
                     item      = its_out_item::type_id::create("err");
@@ -1888,15 +2343,19 @@ package its_uvm_pkg;
     // axis_supported in the wrapper), so a bin that never fills is a stimulus
     // gap rather than an illegal value.
     // ------------------------------------------------------------------
-    class its_desc_coverage extends uvm_subscriber #(its_tu_item);
+    class its_desc_coverage extends uvm_subscriber #(its_accepted_desc);
 
         int unsigned n_tu = 0;
+        int unsigned transform_config_hit[169];
+        int unsigned lfnst_config_hit[200];
+        `include "its_cov_config_ids.svh"
         int unsigned shape_hit[5][5];   // [w][h]
         int unsigned xform_hit[3][3];   // [t0][t1]
-        int unsigned lfnst_mode_hit[3]; // 0 off, 1 set1, 2 set2
-        int unsigned lfnst_idx_hit[4];
+        int unsigned lfnst_idx_hit[3]; // indexed by active transform index 1 or 2
+        int unsigned lfnst_set_hit[4];
+        int unsigned lfnst_enable_hit[2];
 
-        int unsigned cur_w, cur_h, cur_t0, cur_t1, cur_mode, cur_idx;
+        int unsigned cur_w, cur_h, cur_t0, cur_t1, cur_idx, cur_set;
 
         covergroup cg_shape;
             option.per_instance = 1;
@@ -1924,23 +2383,31 @@ package its_uvm_pkg;
             cx_tt: cross cp_t0, cp_t1;
         endgroup
 
-        covergroup cg_lfnst_mode;
+        covergroup cg_lfnst_enable;
             option.per_instance = 1;
-            option.name         = "its_lfnst_mode";
-            cp_mode: coverpoint cur_mode {
-                bins off[]  = {0};
-                bins set1[] = {1};
-                bins set2[] = {2};
+            option.name = "its_lfnst_enable";
+            cp_enable: coverpoint (cur_idx != 0) {
+                bins disabled = {0};
+                bins enabled = {1};
+            }
+        endgroup
+
+        covergroup cg_lfnst_idx;
+            option.per_instance = 1;
+            option.name         = "its_lfnst_idx";
+            cp_mode: coverpoint cur_idx {
+                bins idx1[] = {1};
+                bins idx2[] = {2};
             }
         endgroup
 
         // Only sampled when LFNST is enabled, so all four indices are legal
         // samples rather than dead bins.
-        covergroup cg_lfnst_idx;
+        covergroup cg_lfnst_set;
             option.per_instance = 1;
-            option.name         = "its_lfnst_idx";
-            cp_idx: coverpoint cur_idx {
-                bins i0[] = {0}; bins i1[] = {1}; bins i2[] = {2}; bins i3[] = {3};
+            option.name         = "its_lfnst_tr_set_idx";
+            cp_idx: coverpoint cur_set {
+                bins set0[] = {0}; bins set1[] = {1}; bins set2[] = {2}; bins set3[] = {3};
             }
         endgroup
 
@@ -1950,27 +2417,44 @@ package its_uvm_pkg;
             super.new(name, parent);
             cg_shape       = new();
             cg_xform       = new();
-            cg_lfnst_mode  = new();
-            cg_lfnst_idx   = new();
+            cg_lfnst_enable = new();
+            cg_lfnst_idx  = new();
+            cg_lfnst_set   = new();
         endfunction
 
-        function void write(its_tu_item t);
+        function void write(its_accepted_desc t);
+            int id;
+            if (t.bits[21:20] == 0) begin
+                id = transform_config_id(t.bits);
+                if (id < 0) `uvm_error("ITS_CONFIG_SAMPLE", "unsupported LFNST-off key")
+                else transform_config_hit[id]++;
+            end else begin
+                id = lfnst_config_id(t.bits);
+                if (id < 0) `uvm_error("ITS_CONFIG_SAMPLE", "unsupported LFNST-on key")
+                else lfnst_config_hit[id]++;
+            end
             n_tu++;
-            cur_w  = t.width();
-            cur_h  = t.height();
-            cur_t0 = t.case_desc[15:14];
-            cur_t1 = t.case_desc[17:16];
-            cur_mode = t.case_desc[21:20];
-            cur_idx  = t.case_desc[19:18];
+            cur_w  = t.bits[6:0];
+            cur_h  = t.bits[13:7];
+            cur_t0 = t.bits[15:14];
+            cur_t1 = t.bits[17:16];
+            cur_idx = t.bits[21:20];
+            cur_set  = t.bits[19:18];
             cg_shape.sample();
             cg_xform.sample();
-            cg_lfnst_mode.sample();
-            if (cur_mode != 0) cg_lfnst_idx.sample();
+            cg_lfnst_enable.sample();
+            if (cur_idx inside {1,2}) begin
+                cg_lfnst_idx.sample();
+                cg_lfnst_set.sample();
+            end
             if (cur_w inside {4,8,16,32,64} && cur_h inside {4,8,16,32,64})
                 shape_hit[wid(cur_w)][wid(cur_h)]++;
             if (cur_t0 <= 2 && cur_t1 <= 2) xform_hit[cur_t0][cur_t1]++;
-            if (cur_mode <= 2) lfnst_mode_hit[cur_mode]++;
-            if (cur_mode != 0) lfnst_idx_hit[cur_idx]++;
+            lfnst_enable_hit[cur_idx != 0]++;
+            if (cur_idx inside {1,2}) begin
+                lfnst_idx_hit[cur_idx]++;
+                lfnst_set_hit[cur_set]++;
+            end
         endfunction
 
         function int unsigned wid(int unsigned v);
@@ -1999,8 +2483,8 @@ package its_uvm_pkg;
             int unsigned mode_bins = 0;
             int unsigned idx_bins  = 0;
             super.report_phase(phase);
-            foreach (lfnst_mode_hit[i]) if (lfnst_mode_hit[i] > 0) mode_bins++;
-            foreach (lfnst_idx_hit[i])  if (lfnst_idx_hit[i]  > 0) idx_bins++;
+            foreach (lfnst_idx_hit[i]) if (lfnst_idx_hit[i] > 0) mode_bins++;
+            foreach (lfnst_set_hit[i])  if (lfnst_set_hit[i]  > 0) idx_bins++;
             `uvm_info("ITS_CG",
                       $sformatf("ITS_CG shape %.2f bins=%0d/25 tus=%0d",
                                 cg_shape.get_coverage(), shape_hit_total(), n_tu),
@@ -2010,15 +2494,14 @@ package its_uvm_pkg;
                                 cg_xform.get_coverage(), xform_hit_total()),
                       UVM_LOW)
             `uvm_info("ITS_CG",
-                      $sformatf("ITS_CG lfnst_mode %.2f bins=%0d/3 off=%0d set1=%0d set2=%0d",
-                                cg_lfnst_mode.get_coverage(), mode_bins,
-                                lfnst_mode_hit[0], lfnst_mode_hit[1],
-                                lfnst_mode_hit[2]), UVM_LOW)
+                      $sformatf("ITS_CG lfnst_idx %.2f bins=%0d/2 idx1=%0d idx2=%0d",
+                                cg_lfnst_idx.get_coverage(), mode_bins,
+                                lfnst_idx_hit[1], lfnst_idx_hit[2]), UVM_LOW)
             `uvm_info("ITS_CG",
-                      $sformatf("ITS_CG lfnst_idx %.2f bins=%0d/4 i0=%0d i1=%0d i2=%0d i3=%0d",
-                                cg_lfnst_idx.get_coverage(), idx_bins,
-                                lfnst_idx_hit[0], lfnst_idx_hit[1],
-                                lfnst_idx_hit[2], lfnst_idx_hit[3]), UVM_LOW)
+                      $sformatf("ITS_CG lfnst_tr_set_idx %.2f bins=%0d/4 set0=%0d set1=%0d set2=%0d set3=%0d",
+                                cg_lfnst_set.get_coverage(), idx_bins,
+                                lfnst_set_hit[0], lfnst_set_hit[1],
+                                lfnst_set_hit[2], lfnst_set_hit[3]), UVM_LOW)
         endfunction
     endclass
 
@@ -2031,10 +2514,11 @@ package its_uvm_pkg;
         int unsigned n_beats = 0;
         int unsigned rail_hit[3];       // -512 / -511..510 / +511, per lane
         int unsigned clip_hit[2];       // >511 / <-512 on a pre-clip lane
+        int unsigned position_depth_hit[12];
         int unsigned depth_hit[4];      // 0 / 1 / 2 / 3+
-        int unsigned phase_hit[6];      // five stages + no_stall
+        int unsigned overlap_hit[2];    // scrub/fill during a stalled beat
 
-        int unsigned cur_rail, cur_clip, cur_depth, cur_phase;
+        int unsigned cur_rail, cur_clip, cur_depth, cur_overlap;
 
         // Pre-clip lanes arrive on their own port, not on the beat stream: the
         // beat carries the clamped word, where a >511 lane no longer exists.
@@ -2080,16 +2564,12 @@ package its_uvm_pkg;
             }
         endgroup
 
-        covergroup cg_phase;
+        covergroup cg_overlap;
             option.per_instance = 1;
-            option.name         = "its_stall_phase";
-            cp_phase: coverpoint cur_phase {
-                bins scrub[]   = {0};
-                bins fill[]    = {1};
-                bins lfnst[]   = {2};
-                bins compute[] = {3};
-                bins out_stage[] = {4};
-                bins no_stall[] = {5};
+            option.name         = "its_stall_overlap";
+            cp_overlap: coverpoint cur_overlap {
+                bins scrub[] = {0};
+                bins fill[]  = {1};
             }
         endgroup
 
@@ -2101,7 +2581,7 @@ package its_uvm_pkg;
             cg_rail  = new();
             cg_clip  = new();
             cg_depth = new();
-            cg_phase = new();
+            cg_overlap = new();
         endfunction
 
         // One H result, four pre-clip lanes.  Each lane is classified on its own:
@@ -2159,30 +2639,34 @@ package its_uvm_pkg;
             cur_depth = (item.stall_depth >= 3) ? 3 : item.stall_depth;
             cg_depth.sample();
             depth_hit[cur_depth]++;
+            if (item.owner != null && !$isunknown(item.output_index)) begin
+                int last_index, position, bin_id;
+                last_index = (int'(item.owner.bits[6:0]) * int'(item.owner.bits[13:7])) / 4 - 1;
+                position = item.output_index == 0 ? 0 : (item.output_index == last_index ? 2 : 1);
+                bin_id = 4 * position + cur_depth;
+                if (position_depth_hit[bin_id] == 0)
+                    `uvm_info("ITS_COVERAGE_WITNESS",
+                        $sformatf("group=output_position_depth bin=%0d epoch=%0d seq=%0d index=%0d depth=%0d",
+                            bin_id, item.owner.epoch, item.owner.sequence_no, item.output_index,
+                            item.stall_depth), UVM_MEDIUM)
+                position_depth_hit[bin_id]++;
+            end
 
-            if (item.stall_phases == 5'b0) begin
-                cur_phase = 5;
-                cg_phase.sample();
-                phase_hit[5]++;
-            end else begin
-                for (int p = 0; p < 5; p++) begin
-                    if (item.stall_phases[p]) begin
-                        cur_phase = p;
-                        cg_phase.sample();
-                        phase_hit[p]++;
-                    end
+            for (int p = 0; p < 2; p++) begin
+                if (item.stall_overlap[p]) begin
+                    cur_overlap = p;
+                    cg_overlap.sample();
+                    overlap_hit[p]++;
                 end
             end
         endfunction
 
         function void report_phase(uvm_phase phase);
             int unsigned rail_bins = 0, clip_bins = 0, depth_bins = 0;
-            int unsigned phase_bins = 0;
             super.report_phase(phase);
             foreach (rail_hit[i])  if (rail_hit[i]  > 0) rail_bins++;
             foreach (clip_hit[i])  if (clip_hit[i]  > 0) clip_bins++;
             foreach (depth_hit[i]) if (depth_hit[i] > 0) depth_bins++;
-            foreach (phase_hit[i]) if (phase_hit[i] > 0) phase_bins++;
             `uvm_info("ITS_CG",
                       $sformatf("ITS_CG out_rail %.2f bins=%0d/3 neg=%0d mid=%0d pos=%0d x_lanes=%0d",
                                 cg_rail.get_coverage(), rail_bins, rail_hit[0],
@@ -2197,10 +2681,9 @@ package its_uvm_pkg;
                                 depth_hit[0], depth_hit[1], depth_hit[2],
                                 depth_hit[3]), UVM_LOW)
             `uvm_info("ITS_CG",
-                      $sformatf("ITS_CG stall_phase %.2f bins=%0d/6 scrub=%0d fill=%0d lfnst=%0d compute=%0d output=%0d none=%0d",
-                                cg_phase.get_coverage(), phase_bins,
-                                phase_hit[0], phase_hit[1], phase_hit[2],
-                                phase_hit[3], phase_hit[4], phase_hit[5]), UVM_LOW)
+                      $sformatf("ITS_CG stall_overlap %.2f scrub=%0d fill=%0d",
+                                    cg_overlap.get_coverage(), overlap_hit[0], overlap_hit[1]),
+                          UVM_LOW)
             `uvm_info("ITS_CG",
                       $sformatf("ITS_CG beats=%0d", n_beats), UVM_LOW)
         endfunction
@@ -2250,7 +2733,7 @@ package its_uvm_pkg;
             drv.ap_expected.connect(sb.imp_expected);
             mon.ap.connect(sb.imp_actual);
             mon.ap_err.connect(sb.imp_err);
-            drv.ap_expected.connect(desc_cov.analysis_export);
+            mon.ap_accepted_desc.connect(desc_cov.analysis_export);
             mon.ap.connect(out_cov.analysis_export);
             mon.ap_h.connect(out_cov.imp_h);
             // The virtual sequencer only holds handles; it is not connected to
@@ -2397,12 +2880,26 @@ package its_uvm_pkg;
                 for (int j = 0; j < 3; j++)
                     $fdisplay(fd, "cg.xform.%0d_%0d=%0d", i, j,
                               env.desc_cov.xform_hit[i][j]);
-            for (int i = 0; i < 3; i++)
-                $fdisplay(fd, "cg.lfnst_mode.%0d=%0d", i,
-                          env.desc_cov.lfnst_mode_hit[i]);
-            for (int i = 0; i < 4; i++)
+            for (int i = 1; i <= 2; i++)
                 $fdisplay(fd, "cg.lfnst_idx.%0d=%0d", i,
                           env.desc_cov.lfnst_idx_hit[i]);
+            for (int i = 0; i < 4; i++)
+                $fdisplay(fd, "cg.lfnst_tr_set_idx.%0d=%0d", i,
+                          env.desc_cov.lfnst_set_hit[i]);
+            for (int i = 0; i < 2; i++)
+                $fdisplay(fd, "cg.lfnst_enable.%0d=%0d", i,
+                          env.desc_cov.lfnst_enable_hit[i]);
+            $fdisplay(fd, "accepted_tus=%0d", env.mon.accept_sequence);
+            foreach (env.desc_cov.transform_config_hit[i])
+                $fdisplay(fd, "cg.transform_config.%0d=%0d", i, env.desc_cov.transform_config_hit[i]);
+            foreach (env.desc_cov.lfnst_config_hit[i])
+                $fdisplay(fd, "cg.lfnst_config.%0d=%0d", i, env.desc_cov.lfnst_config_hit[i]);
+            foreach (env.mon.sparse_hit[i])
+                $fdisplay(fd, "cg.sparse_input.%0d=%0d", i, env.mon.sparse_hit[i]);
+            foreach (env.mon.intermediate_clip_hit[i])
+                $fdisplay(fd, "cg.intermediate_clip.%0d=%0d", i, env.mon.intermediate_clip_hit[i]);
+            foreach (env.mon.lfnst_path_hit[i])
+                $fdisplay(fd, "cg.lfnst_path.%0d=%0d", i, env.mon.lfnst_path_hit[i]);
             for (int i = 0; i < 3; i++)
                 $fdisplay(fd, "cg.out_rail.%0d=%0d", i,
                           env.out_cov.rail_hit[i]);
@@ -2412,9 +2909,24 @@ package its_uvm_pkg;
             for (int i = 0; i < 4; i++)
                 $fdisplay(fd, "cg.backpressure.%0d=%0d", i,
                           env.out_cov.depth_hit[i]);
-            for (int i = 0; i < 6; i++)
-                $fdisplay(fd, "cg.stall_phase.%0d=%0d", i,
-                          env.out_cov.phase_hit[i]);
+            for (int i = 0; i < 2; i++)
+                $fdisplay(fd, "cg.stall_overlap.%0d=%0d", i,
+                          env.out_cov.overlap_hit[i]);
+            foreach (env.mon.fifo_hit[i])
+                $fdisplay(fd, "cg.descriptor_fifo.%0d=%0d", i, env.mon.fifo_hit[i]);
+            foreach (env.mon.lifecycle_hit[i])
+                $fdisplay(fd, "cg.tu_lifecycle.%0d=%0d", i, env.mon.lifecycle_hit[i]);
+            foreach (env.mon.dual_slot_hit[i])
+                $fdisplay(fd, "cg.dual_slot.%0d=%0d", i, env.mon.dual_slot_hit[i]);
+            foreach (env.mon.reset_stage_hit[i])
+                $fdisplay(fd, "cg.reset_stage.%0d=%0d", i, env.mon.reset_stage_hit[i]);
+            foreach (env.mon.end_arrival_hit[i])
+                $fdisplay(fd, "cg.end_arrival.%0d=%0d", i, env.mon.end_arrival_hit[i]);
+            foreach (env.mon.end_full_bind_hit[i])
+                $fdisplay(fd, "cg.end_full_bind.%0d=%0d", i, env.mon.end_full_bind_hit[i]);
+            foreach (env.out_cov.position_depth_hit[i])
+                $fdisplay(fd, "cg.output_position_depth.%0d=%0d", i, env.out_cov.position_depth_hit[i]);
+            $fdisplay(fd, "end_no_owner=%0d", env.mon.no_end_owner);
             $fclose(fd);
             `uvm_info("ITS_RESULT", $sformatf("result file written: %s", path),
                       UVM_LOW)
@@ -2554,6 +3066,7 @@ package its_uvm_pkg;
             total = its_case_db::items.size();
             if (limit != 0 && limit < total) total = limit;
             seq = its_full_sweep_sequence::type_id::create("seq");
+            void'($value$plusargs("COEFF_GAP=%d", seq.coefficient_gap));
             seq.limit = limit;
             seq.start(env.seqr);
             wait_for_tus(total, 50_000_000);
