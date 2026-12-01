@@ -1,0 +1,205 @@
+{
+  "schema": "its.batch3.reset_replay.v1",
+  "scope": "Two original selected 8/8 runs for the initial reset group, before physical write-enable hardening.",
+  "fingerprint_delta": "Round 2 added the recovery-End guard and checks of V and Result pending command bits.",
+  "runs": [
+    {
+      "round": 1,
+      "start": {
+        "at": "2026-12-01T23:02:08",
+        "only": [
+          "b3_queue_second_store_c13",
+          "b3_reset_fill_r2",
+          "b3_reset_last_v_r5",
+          "b3_reset_lfnst_r3",
+          "b3_reset_stalled_output_r4",
+          "reset_mid_tu",
+          "v2_reset_dual",
+          "v2_reset_h"
+        ],
+        "cases_path": null
+      },
+      "end": {
+        "at": "2026-12-01T23:02:33"
+      },
+      "pass": 8,
+      "fingerprint": "0378399e1be443b080d5ca928e54c854b03e5c01562fa9620f3040b3765d5ec8",
+      "manifest": "original_round_1/RUN_MANIFEST.json",
+      "manifest_sha256": "89be298c1588d8054c1cc9104116ec519e9b67e310fa2efab3859239b76102f6",
+      "regression_sha256": "1a02172b78268581d6e99ba85d2cd9f56e2585d0f450b9cdb67452204034bd3c",
+      "cases": [
+        {
+          "case": "reset_mid_tu",
+          "status": "PASS",
+          "run_id": "20261201T230208-35340-001-reset_mid_tu",
+          "log": "original_round_1/regress_reset_mid_tu.log",
+          "log_sha256": "01e491df6acd653a8b1693ad1dd453f0ea79efade8a0a4e3639de9676e9381bb",
+          "result": "original_round_1/reset_mid_tu.result",
+          "result_sha256": "43e97409725cf71db322bf2ca77d41c9cffd1beb78dc887d4ea9b4437f1ef6c6"
+        },
+        {
+          "case": "v2_reset_h",
+          "status": "PASS",
+          "run_id": "20261201T230213-35340-002-v2_reset_h",
+          "log": "original_round_1/regress_v2_reset_h.log",
+          "log_sha256": "afeafc076cf2fc601143b2cf7bc615c8a931a3a4012820644741e07d46faf3f5",
+          "result": "original_round_1/v2_reset_h.result",
+          "result_sha256": "cf3e49e3b74a7e240299c8d04fddcf977725bccfc171b89e45486cde69799c11"
+        },
+        {
+          "case": "v2_reset_dual",
+          "status": "PASS",
+          "run_id": "20261201T230216-35340-003-v2_reset_dual",
+          "log": "original_round_1/regress_v2_reset_dual.log",
+          "log_sha256": "1944567ccfa214c4310ec1fca57523b7d9775d1eacd019f14c9bab0a38cb5a0b",
+          "result": "original_round_1/v2_reset_dual.result",
+          "result_sha256": "8497fb2ad1d0ce0710f144ace57e989ec5e0df785cdd2841d079ea283c4bc0b5"
+        },
+        {
+          "case": "b3_queue_second_store_c13",
+          "status": "PASS",
+          "run_id": "20261201T230219-35340-004-b3_queue_second_store_c13",
+          "log": "original_round_1/regress_b3_queue_second_store_c13.log",
+          "log_sha256": "e6374f336278d6ac2fb89e50aff9ab2b40bac9f9ebe850f2ea7c5c1dea096328",
+          "result": "original_round_1/b3_queue_second_store_c13.result",
+          "result_sha256": "a4cf5113b623489a2f9a926e1df777889ad52972f9cd80baaa81994b1bd0d80e"
+        },
+        {
+          "case": "b3_reset_fill_r2",
+          "status": "PASS",
+          "run_id": "20261201T230222-35340-005-b3_reset_fill_r2",
+          "log": "original_round_1/regress_b3_reset_fill_r2.log",
+          "log_sha256": "5ce2539e1178b27da11471adaf23f582f687406c4c7a5dd0149e945d3f99ca5d",
+          "result": "original_round_1/b3_reset_fill_r2.result",
+          "result_sha256": "f0c2fe4b45bafd44f85181af800ce2fe7c984eeff92de251166be1332d33d0af"
+        },
+        {
+          "case": "b3_reset_lfnst_r3",
+          "status": "PASS",
+          "run_id": "20261201T230224-35340-006-b3_reset_lfnst_r3",
+          "log": "original_round_1/regress_b3_reset_lfnst_r3.log",
+          "log_sha256": "1ac25d2d23e3742c3417a26c6b2d6057a43a9d24c9ca21bfc2b880f80653130b",
+          "result": "original_round_1/b3_reset_lfnst_r3.result",
+          "result_sha256": "d90e8d90e3f5fef282a7005f1ac86ecdde8c36d7625f128a87bd9d2fc2090ffe"
+        },
+        {
+          "case": "b3_reset_last_v_r5",
+          "status": "PASS",
+          "run_id": "20261201T230227-35340-007-b3_reset_last_v_r5",
+          "log": "original_round_1/regress_b3_reset_last_v_r5.log",
+          "log_sha256": "773f739a5569ac799d16ba9c28ec0ca5f5bd81fc8c32329284308054ea4641f9",
+          "result": "original_round_1/b3_reset_last_v_r5.result",
+          "result_sha256": "71d39804361fb37c4ab97275d17fe2621dfebfe8146e8934ddbc2d29c967f267"
+        },
+        {
+          "case": "b3_reset_stalled_output_r4",
+          "status": "PASS",
+          "run_id": "20261201T230230-35340-008-b3_reset_stalled_output_r4",
+          "log": "original_round_1/regress_b3_reset_stalled_output_r4.log",
+          "log_sha256": "2f1312961776936b2852960f2814b892444b0a11a339c61d1c1e0dede17d6b82",
+          "result": "original_round_1/b3_reset_stalled_output_r4.result",
+          "result_sha256": "00c1e738af464507a72ab9ee946f0c13cc460f2c468b4f77598985e4683531b7"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "start": {
+        "at": "2026-12-01T23:04:27",
+        "only": [
+          "b3_queue_second_store_c13",
+          "b3_reset_fill_r2",
+          "b3_reset_last_v_r5",
+          "b3_reset_lfnst_r3",
+          "b3_reset_stalled_output_r4",
+          "reset_mid_tu",
+          "v2_reset_dual",
+          "v2_reset_h"
+        ],
+        "cases_path": null
+      },
+      "end": {
+        "at": "2026-12-01T23:04:52"
+      },
+      "pass": 8,
+      "fingerprint": "8d6d856001c2e49574b2762af8aca909b02bf059d2ce3d64cc89d5df06e9cb6b",
+      "manifest": "original_round_2/RUN_MANIFEST.json",
+      "manifest_sha256": "688d38646b2761101abb14c98f02b79298ee62058d81702b2162ba2540935d84",
+      "regression_sha256": "a19ff1eeebbe38c8391cb691644363a7b708bed2619bee5d80da367d7e88b9d2",
+      "cases": [
+        {
+          "case": "reset_mid_tu",
+          "status": "PASS",
+          "run_id": "20261201T230427-39408-001-reset_mid_tu",
+          "log": "original_round_2/regress_reset_mid_tu.log",
+          "log_sha256": "f194c0874e03159a93dfdccfc3b7d15908ff1fd1d2df2678237e4ac61e91ef5c",
+          "result": "original_round_2/reset_mid_tu.result",
+          "result_sha256": "1d5e240fcff958ed943f6760c6ce33b6fc1d1a72d48cf0c10ad7d14bc5506910"
+        },
+        {
+          "case": "v2_reset_h",
+          "status": "PASS",
+          "run_id": "20261201T230432-39408-002-v2_reset_h",
+          "log": "original_round_2/regress_v2_reset_h.log",
+          "log_sha256": "79e36a174690311e056ca362706864a51ee61fb2ae80ec43bd353ea0f2011666",
+          "result": "original_round_2/v2_reset_h.result",
+          "result_sha256": "a01e8222018373696be039d553e80db9cb459543af69aa80c44cb463f92108c7"
+        },
+        {
+          "case": "v2_reset_dual",
+          "status": "PASS",
+          "run_id": "20261201T230435-39408-003-v2_reset_dual",
+          "log": "original_round_2/regress_v2_reset_dual.log",
+          "log_sha256": "12597e3ae9306b7d68e59be87b3d6057af79f29ed0ed16c6971dfed13422de13",
+          "result": "original_round_2/v2_reset_dual.result",
+          "result_sha256": "d7f7b5cc38dbd9d8701f993af823d7045e6bd8a3fc7675f6eb128a73fabe1a7f"
+        },
+        {
+          "case": "b3_queue_second_store_c13",
+          "status": "PASS",
+          "run_id": "20261201T230437-39408-004-b3_queue_second_store_c13",
+          "log": "original_round_2/regress_b3_queue_second_store_c13.log",
+          "log_sha256": "b297fa5941c52a182f2954e8403e87d25f6721788d7f04f220f1925459a26927",
+          "result": "original_round_2/b3_queue_second_store_c13.result",
+          "result_sha256": "7fc0bd9b31aefc36accf0d879deb0e18357eda4e8a288d4c23fa30212db71c5c"
+        },
+        {
+          "case": "b3_reset_fill_r2",
+          "status": "PASS",
+          "run_id": "20261201T230440-39408-005-b3_reset_fill_r2",
+          "log": "regress_b3_reset_fill_r2.log",
+          "log_sha256": "a689a3f2b1a47d446cc861110740bef606c54a774f8e45024dae46cf6eba516c",
+          "result": "b3_reset_fill_r2.result",
+          "result_sha256": "5eaa73976ad5a70db2608557feee8cd5d2713ac138b8396d6332be57a822c112"
+        },
+        {
+          "case": "b3_reset_lfnst_r3",
+          "status": "PASS",
+          "run_id": "20261201T230443-39408-006-b3_reset_lfnst_r3",
+          "log": "regress_b3_reset_lfnst_r3.log",
+          "log_sha256": "63459edc3fd6a39188c54082e0be6694a9fa40b6eeecdd0672ec52b62fc26096",
+          "result": "b3_reset_lfnst_r3.result",
+          "result_sha256": "3ae3ba765809afcc2e7c18b1156265d147379aeafb1c4828e973ecf9c7fce1d4"
+        },
+        {
+          "case": "b3_reset_last_v_r5",
+          "status": "PASS",
+          "run_id": "20261201T230446-39408-007-b3_reset_last_v_r5",
+          "log": "regress_b3_reset_last_v_r5.log",
+          "log_sha256": "69d7f530d13c9619d0f299a4181817bdb11b9c3efc5bde2fc2d235d59924669a",
+          "result": "b3_reset_last_v_r5.result",
+          "result_sha256": "8d6c9ec4ce7f0b37f40263f38c5c5b00c9980474b79d078308125d29075cfe1c"
+        },
+        {
+          "case": "b3_reset_stalled_output_r4",
+          "status": "PASS",
+          "run_id": "20261201T230449-39408-008-b3_reset_stalled_output_r4",
+          "log": "regress_b3_reset_stalled_output_r4.log",
+          "log_sha256": "dda12e9ac7a7804556395f21ba5a0d762e6332272c6c248446f66376977acb6b",
+          "result": "b3_reset_stalled_output_r4.result",
+          "result_sha256": "b789fa175ee2c646b267cba081318437258c208d3912f8385c51d684e4cdc2c1"
+        }
+      ]
+    }
+  ]
+}

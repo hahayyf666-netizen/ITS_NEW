@@ -1,0 +1,350 @@
+{
+  "selected_pass": 8,
+  "input_fingerprint": "c58a6a53f41704a6af5b3bbbc8311279c30cab510192c6d08cb8f4fe7c879caf",
+  "run_manifest_sha256": "8a3d16c98b8a3e19066978aaa09d6703668c3a1f15d78931d603b377deb539f6",
+  "v2_freeze_sha256": "84baf2ebd8f58343ce690381e51224a4a4bd17609f14e9ef99c323a68de10379",
+  "production_rtl_sha256": "1f5a051d42dc2784f9a1f9dcc66b3900e6ef556f2e1b49d32ff800808051eefd",
+  "runner_sha256": "b0f4795ca9642cc670caaefee53f897cfba9622da5381b3dfd51373f72ae5175",
+  "cases": [
+    {
+      "case": "reset_mid_tu",
+      "run_id": "20261201T232141-24100-001-reset_mid_tu",
+      "status": "PASS",
+      "log_sha256": "29463dcbf3b08ee5c1b89de0b7026af6caf3574d076ebfb773211273962e1313",
+      "result_sha256": "9916a7d277976e99e360fe00994be681dffdce25fb15336ac6ea3d08a118e026"
+    },
+    {
+      "case": "v2_reset_h",
+      "run_id": "20261201T232145-24100-002-v2_reset_h",
+      "status": "PASS",
+      "log_sha256": "f81c1a3241a98c9c5913a579bcb467f95fc56844cbdbf71c87090130808de472",
+      "result_sha256": "508cdc8676de5b2b320a5577e03ba3877620ad1a730d39992c4c23ec8e138a52"
+    },
+    {
+      "case": "v2_reset_dual",
+      "run_id": "20261201T232148-24100-003-v2_reset_dual",
+      "status": "PASS",
+      "log_sha256": "4d88372224617673fae9e434b231d4f4ae75df65a1db7d2c281ad280ad225d0e",
+      "result_sha256": "19399341b3f81eaa15578a9b4206e98068337840d6c0d82fd340a96843f83ae8"
+    },
+    {
+      "case": "b3_queue_second_store_c13",
+      "run_id": "20261201T232151-24100-004-b3_queue_second_store_c13",
+      "status": "PASS",
+      "log_sha256": "368ee06641eaeb2e8a6c3239a087a422d3ae797a9877cb7aa5fd71f92f69a5f4",
+      "result_sha256": "5623f7d53697b1fe179bc35a1234e86dda4eec449e6c6e18ee805c5d3d5bdf61"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "run_id": "20261201T232154-24100-005-b3_reset_fill_r2",
+      "status": "PASS",
+      "log_sha256": "4f17e6f4de1428a42e7afce635f12c3d3de53fdb97eb2118d7a6cf64af6cd03d",
+      "result_sha256": "7d74664c8471260c3febf8f5314647c1cdf7ad077a81cd1cfc6b88db129b97c2",
+      "phase_events": {
+        "PRE": {
+          "t": "2074000",
+          "slots": "1,0",
+          "fifo": "1",
+          "end_desc": "00",
+          "fill": "1",
+          "lfnst_busy": "0",
+          "last_v": "0",
+          "out_idx": "0",
+          "old_beats": "0",
+          "old_tag": "1"
+        },
+        "CLEARED": {
+          "t": "2075000",
+          "slots": "0,0",
+          "fifo": "0",
+          "pointers": "0,0",
+          "ends": "0",
+          "stale_tag": "1",
+          "fill_target": "00",
+          "input_data_we": "00",
+          "input_valid_we": "00",
+          "v_we": "0",
+          "result_we": "00"
+        },
+        "ACCEPT": {
+          "t": "2093000",
+          "reset_edges": "4"
+        },
+        "SCRUB": {
+          "t": "4145000",
+          "slot": "0",
+          "addresses": "1024",
+          "banks": "4",
+          "tag": "0",
+          "payload": "512"
+        },
+        "RECOVERED": {
+          "t": "4479000",
+          "scrub_edges": "1024",
+          "tag": "0",
+          "payload": "512",
+          "beats": "4",
+          "done": "1"
+        }
+      },
+      "aborted_epoch": 1,
+      "aborted_sequence": 1,
+      "recovery_epoch": 2,
+      "recovery_sequence": 3,
+      "scoreboard": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0,
+        "pending": 0
+      },
+      "reset_stage_bins": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0
+      }
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "run_id": "20261201T232156-24100-006-b3_reset_lfnst_r3",
+      "status": "PASS",
+      "log_sha256": "1f9fff5a75f7a599e374229f3e9ce7286330d809cc234ac1d8b0b1b3928209ed",
+      "result_sha256": "7f864e06d69cea5a5ccfaff5bbd2b2bec3abbe1bf8e2dc8ed4ea229cb960134f",
+      "phase_events": {
+        "PRE": {
+          "t": "2114000",
+          "slots": "3,0",
+          "fifo": "0",
+          "end_desc": "00",
+          "fill": "0",
+          "lfnst_busy": "1",
+          "last_v": "0",
+          "out_idx": "0",
+          "old_beats": "0",
+          "old_tag": "1"
+        },
+        "CLEARED": {
+          "t": "2115000",
+          "slots": "0,0",
+          "fifo": "0",
+          "pointers": "0,0",
+          "ends": "0",
+          "stale_tag": "1",
+          "fill_target": "00",
+          "input_data_we": "00",
+          "input_valid_we": "00",
+          "v_we": "0",
+          "result_we": "00"
+        },
+        "ACCEPT": {
+          "t": "2133000",
+          "reset_edges": "4"
+        },
+        "SCRUB": {
+          "t": "4185000",
+          "slot": "0",
+          "addresses": "1024",
+          "banks": "4",
+          "tag": "0",
+          "payload": "512"
+        },
+        "RECOVERED": {
+          "t": "4519000",
+          "scrub_edges": "1024",
+          "tag": "0",
+          "payload": "512",
+          "beats": "4",
+          "done": "1"
+        }
+      },
+      "aborted_epoch": 1,
+      "aborted_sequence": 1,
+      "recovery_epoch": 2,
+      "recovery_sequence": 2,
+      "scoreboard": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0,
+        "pending": 0
+      },
+      "reset_stage_bins": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0
+      }
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "run_id": "20261201T232159-24100-007-b3_reset_last_v_r5",
+      "status": "PASS",
+      "log_sha256": "2302a8c8f4ba67375fe2a5f40602474ba6897b0836be5248f7c657d23632752e",
+      "result_sha256": "97842b85a238af17e0bb3c4860652eb2296b141006e8fa56346138b1f93854c3",
+      "phase_events": {
+        "PRE": {
+          "t": "2232000",
+          "slots": "3,0",
+          "fifo": "0",
+          "end_desc": "00",
+          "fill": "0",
+          "lfnst_busy": "0",
+          "last_v": "1",
+          "out_idx": "0",
+          "old_beats": "0",
+          "old_tag": "1"
+        },
+        "CLEARED": {
+          "t": "2233000",
+          "slots": "0,0",
+          "fifo": "0",
+          "pointers": "0,0",
+          "ends": "0",
+          "stale_tag": "1",
+          "fill_target": "00",
+          "input_data_we": "00",
+          "input_valid_we": "00",
+          "v_we": "0",
+          "result_we": "00"
+        },
+        "ACCEPT": {
+          "t": "2251000",
+          "reset_edges": "4"
+        },
+        "SCRUB": {
+          "t": "4303000",
+          "slot": "0",
+          "addresses": "1024",
+          "banks": "4",
+          "tag": "0",
+          "payload": "512"
+        },
+        "RECOVERED": {
+          "t": "4637000",
+          "scrub_edges": "1024",
+          "tag": "0",
+          "payload": "512",
+          "beats": "4",
+          "done": "1"
+        }
+      },
+      "aborted_epoch": 1,
+      "aborted_sequence": 1,
+      "recovery_epoch": 2,
+      "recovery_sequence": 2,
+      "scoreboard": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0,
+        "pending": 0
+      },
+      "reset_stage_bins": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 0,
+        "5": 1,
+        "6": 0,
+        "7": 0,
+        "8": 0
+      }
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "run_id": "20261201T232202-24100-008-b3_reset_stalled_output_r4",
+      "status": "PASS",
+      "log_sha256": "940da233b18246b5e05129e088380a8952c745e5e62f03e0370fd1f2aa1628b1",
+      "result_sha256": "c2f17c157e5ddb3bcddfc236b9c20a0619039fa29e8323392dbb3e3bb02716e6",
+      "phase_events": {
+        "PRE": {
+          "t": "4134000",
+          "slots": "3,2",
+          "fifo": "1",
+          "end_desc": "01",
+          "fill": "0",
+          "lfnst_busy": "0",
+          "last_v": "0",
+          "out_idx": "3",
+          "old_beats": "3",
+          "old_tag": "1"
+        },
+        "CLEARED": {
+          "t": "4135000",
+          "slots": "0,0",
+          "fifo": "0",
+          "pointers": "0,0",
+          "ends": "0",
+          "stale_tag": "1",
+          "fill_target": "00",
+          "input_data_we": "00",
+          "input_valid_we": "00",
+          "v_we": "0",
+          "result_we": "00"
+        },
+        "ACCEPT": {
+          "t": "4153000",
+          "reset_edges": "4"
+        },
+        "SCRUB": {
+          "t": "6205000",
+          "slot": "0",
+          "addresses": "1024",
+          "banks": "4",
+          "tag": "0",
+          "payload": "512"
+        },
+        "RECOVERED": {
+          "t": "6539000",
+          "scrub_edges": "1024",
+          "tag": "0",
+          "payload": "512",
+          "beats": "4",
+          "done": "1"
+        }
+      },
+      "aborted_epoch": 1,
+      "aborted_sequence": 1,
+      "recovery_epoch": 2,
+      "recovery_sequence": 4,
+      "scoreboard": {
+        "tus": 1,
+        "beats": 7,
+        "resets": 1,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0,
+        "pending": 0
+      },
+      "reset_stage_bins": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 1,
+        "7": 1,
+        "8": 1
+      }
+    }
+  ]
+}

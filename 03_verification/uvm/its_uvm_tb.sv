@@ -301,6 +301,8 @@ module its_uvm_tb;
     always @(posedge clk) begin : reset_recovery_checker
         static int reset_edges = 0, scrub_edges = 0, recovery_beats = 0, recovery_descs = 0;
         static bit recovery_ended = 0;
+        logic [7:0] fill_targets, data_writes, valid_writes, result_writes;
+        logic [3:0] v_writes;
         if (b3_reset_stage >= 0) begin
             if (!b3_reset_seen) begin
                 b3_last_v_sample = dut.vwrite_cmd_commit && dut.vwrite_cmd_last_q;
@@ -320,13 +322,25 @@ module its_uvm_tb;
                      dif.it_data_out_vld,dif.it_done,
                      dif.protocol_error} !== '0)
                     $fatal(1, "ITS_B3_RESET_CLEAR stale control state or output");
+                for (int bank = 0; bank < 4; bank++) begin
+                    v_writes[bank] = dut.tmp_wr_en[bank];
+                    for (int slot = 0; slot < 2; slot++) begin
+                        fill_targets[4*slot+bank] = dut.fill_wr_bank_target_q[slot][bank];
+                        data_writes[4*slot+bank] = dut.input_data_wr_en[slot][bank];
+                        valid_writes[4*slot+bank] = dut.input_valid_wr_en[slot][bank];
+                        result_writes[4*slot+bank] = dut.result_wr_en[slot][bank];
+                    end
+                end
+                if ({fill_targets,data_writes,valid_writes,v_writes,result_writes} !== '0)
+                    $fatal(1, "ITS_B3_RESET_WRITE still enabled fill=%h data=%h valid=%h v=%h result=%h",
+                           fill_targets,data_writes,valid_writes,v_writes,result_writes);
                 if (b3_old_tag !== 1'b1 || b3_old_payload !== 16'd512)
                     $fatal(1, "ITS_B3_RESET_CLEAR stale RAM witness missing before scrub");
                 if (dif.rst_n === 0) begin
                     reset_edges++;
                     if (reset_edges == 1)
-                        $display("ITS_B3_RESET CLEARED stage=%0d t=%0t slots=0,0 fifo=0 pointers=0,0 ends=0 stale_tag=1",
-                                 b3_reset_stage,$time);
+                        $display("ITS_B3_RESET CLEARED stage=%0d t=%0t slots=0,0 fifo=0 pointers=0,0 ends=0 stale_tag=1 fill_target=%02h input_data_we=%02h input_valid_we=%02h v_we=%01h result_we=%02h",
+                                 b3_reset_stage,$time,fill_targets,data_writes,valid_writes,v_writes,result_writes);
                 end else if (dut.desc_push === 1'b1) begin
                     if (reset_edges != 4 || dif.it_info !== 22'h000204)
                         $fatal(1, "ITS_B3_RESET_RECOVERY unexpected reset width or descriptor");
@@ -360,6 +374,8 @@ module its_uvm_tb;
                         scrub_edges != dut.INPUT_VALID_WORDS || b3_old_tag !== 0)
                         $fatal(1, "ITS_B3_RESET_RECOVERY wrong recovery End");
                     recovery_ended = 1;
+                    $display("ITS_B3_RESET SCRUB stage=%0d t=%0t slot=%0d addresses=%0d banks=4 tag=%0b payload=%0d",
+                             b3_reset_stage,$time,dut.fill_slot,scrub_edges,b3_old_tag,b3_old_payload);
                 end
                 if ((dif.it_data_out_vld || dif.it_done) && !recovery_ended)
                     $fatal(1, "ITS_B3_RESET_RECOVERY output before new TU End");

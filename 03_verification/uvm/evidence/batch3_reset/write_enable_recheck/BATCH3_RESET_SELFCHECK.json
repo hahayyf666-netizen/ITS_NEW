@@ -1,0 +1,331 @@
+{
+  "scope": "Evidence parser only. Fixtures are in-memory changes to real logs.",
+  "controls_passed": 4,
+  "mutations_rejected": 44,
+  "checks": [
+    {
+      "case": "b3_reset_fill_r2",
+      "control": "PASS"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "PRE",
+      "modified": "old_tag=1",
+      "replacement": "old_tag=0",
+      "rejected_by": "stale-input witness or pre-reset accounting missing"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "CLEARED",
+      "modified": "fill_target=00",
+      "replacement": "fill_target=01",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "CLEARED",
+      "modified": "input_data_we=00",
+      "replacement": "input_data_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "CLEARED",
+      "modified": "input_valid_we=00",
+      "replacement": "input_valid_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "CLEARED",
+      "modified": "v_we=0",
+      "replacement": "v_we=1",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "CLEARED",
+      "modified": "result_we=00",
+      "replacement": "result_we=80",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "SCRUB",
+      "modified": "addresses=1024",
+      "replacement": "addresses=1023",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "SCRUB",
+      "modified": "slot=0",
+      "replacement": "slot=1",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "RECOVERED",
+      "modified": "done=1",
+      "replacement": "done=0",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "RECOVERED",
+      "modified": "beats=4",
+      "replacement": "beats=3",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_fill_r2",
+      "phase": "SCRUB",
+      "modified": null,
+      "replacement": null,
+      "rejected_by": "missing/duplicate reset phase records"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "control": "PASS"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "PRE",
+      "modified": "old_tag=1",
+      "replacement": "old_tag=0",
+      "rejected_by": "stale-input witness or pre-reset accounting missing"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "CLEARED",
+      "modified": "fill_target=00",
+      "replacement": "fill_target=01",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "CLEARED",
+      "modified": "input_data_we=00",
+      "replacement": "input_data_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "CLEARED",
+      "modified": "input_valid_we=00",
+      "replacement": "input_valid_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "CLEARED",
+      "modified": "v_we=0",
+      "replacement": "v_we=1",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "CLEARED",
+      "modified": "result_we=00",
+      "replacement": "result_we=80",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "SCRUB",
+      "modified": "addresses=1024",
+      "replacement": "addresses=1023",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "SCRUB",
+      "modified": "slot=0",
+      "replacement": "slot=1",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "RECOVERED",
+      "modified": "done=1",
+      "replacement": "done=0",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "RECOVERED",
+      "modified": "beats=4",
+      "replacement": "beats=3",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_lfnst_r3",
+      "phase": "SCRUB",
+      "modified": null,
+      "replacement": null,
+      "rejected_by": "missing/duplicate reset phase records"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "control": "PASS"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "PRE",
+      "modified": "old_tag=1",
+      "replacement": "old_tag=0",
+      "rejected_by": "stale-input witness or pre-reset accounting missing"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "CLEARED",
+      "modified": "fill_target=00",
+      "replacement": "fill_target=01",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "CLEARED",
+      "modified": "input_data_we=00",
+      "replacement": "input_data_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "CLEARED",
+      "modified": "input_valid_we=00",
+      "replacement": "input_valid_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "CLEARED",
+      "modified": "v_we=0",
+      "replacement": "v_we=1",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "CLEARED",
+      "modified": "result_we=00",
+      "replacement": "result_we=80",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "SCRUB",
+      "modified": "addresses=1024",
+      "replacement": "addresses=1023",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "SCRUB",
+      "modified": "slot=0",
+      "replacement": "slot=1",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "RECOVERED",
+      "modified": "done=1",
+      "replacement": "done=0",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "RECOVERED",
+      "modified": "beats=4",
+      "replacement": "beats=3",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_last_v_r5",
+      "phase": "SCRUB",
+      "modified": null,
+      "replacement": null,
+      "rejected_by": "missing/duplicate reset phase records"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "control": "PASS"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "PRE",
+      "modified": "old_tag=1",
+      "replacement": "old_tag=0",
+      "rejected_by": "stale-input witness or pre-reset accounting missing"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "CLEARED",
+      "modified": "fill_target=00",
+      "replacement": "fill_target=01",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "CLEARED",
+      "modified": "input_data_we=00",
+      "replacement": "input_data_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "CLEARED",
+      "modified": "input_valid_we=00",
+      "replacement": "input_valid_we=10",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "CLEARED",
+      "modified": "v_we=0",
+      "replacement": "v_we=1",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "CLEARED",
+      "modified": "result_we=00",
+      "replacement": "result_we=80",
+      "rejected_by": "control or physical write enables were not cleared"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "SCRUB",
+      "modified": "addresses=1024",
+      "replacement": "addresses=1023",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "SCRUB",
+      "modified": "slot=0",
+      "replacement": "slot=1",
+      "rejected_by": "Slot 0 scrub witness is incomplete"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "RECOVERED",
+      "modified": "done=1",
+      "replacement": "done=0",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "RECOVERED",
+      "modified": "beats=4",
+      "replacement": "beats=3",
+      "rejected_by": "reset width or recovery mismatch"
+    },
+    {
+      "case": "b3_reset_stalled_output_r4",
+      "phase": "SCRUB",
+      "modified": null,
+      "replacement": null,
+      "rejected_by": "missing/duplicate reset phase records"
+    }
+  ]
+}
