@@ -838,28 +838,6 @@ module unified_its_wrapper #(
         end
     end
 
-    function automatic integer coeff_base(input logic [1:0] t,
-                                          input logic [6:0] n);
-        begin
-            case ({t,n})
-                {2'd0,7'd4}:  coeff_base = 0;
-                {2'd0,7'd8}:  coeff_base = 16;
-                {2'd0,7'd16}: coeff_base = 80;
-                {2'd0,7'd32}: coeff_base = 336;
-                {2'd0,7'd64}: coeff_base = 1360;
-                {2'd1,7'd4}:  coeff_base = 5456;
-                {2'd1,7'd8}:  coeff_base = 5472;
-                {2'd1,7'd16}: coeff_base = 5536;
-                {2'd1,7'd32}: coeff_base = 5792;
-                {2'd2,7'd4}:  coeff_base = 6816;
-                {2'd2,7'd8}:  coeff_base = 6832;
-                {2'd2,7'd16}: coeff_base = 6896;
-                {2'd2,7'd32}: coeff_base = 7152;
-                default:      coeff_base = 0;
-            endcase
-        end
-    endfunction
-
     function automatic integer scan_row(input integer index_i,
                                         input integer side_i);
         integer diagonal, row_lo, row_hi, diagonal_count;
@@ -919,7 +897,7 @@ module unified_its_wrapper #(
 
     // LFNST input contract: the transform always gathers the fixed low
     // frequency 4x4 support in the VTM-defined order.  This is deliberately
-    // separate from the output-layout and scan tables below: the first 16
+    // separate from the output placement below: the first 16
     // entries of an 8x8 diagonal scan are not the LFNST input order.
     function automatic integer lfnst_input_coord_lut(input integer index_i);
         begin
@@ -970,119 +948,6 @@ module unified_its_wrapper #(
         end
     endfunction
 
-    // Static LFNST scan lookup used by synthesis.  Keeping the reference
-    // arithmetic helpers above preserves an independent readable model, while
-    // this bounded coordinate table removes runtime diagonal iteration from
-    // the physical datapath.
-    function automatic integer scan_coord_lut(input integer index_i,
-                                               input integer side_i);
-        begin
-            scan_coord_lut = 0;
-            if (side_i == 4) begin
-                case (index_i)
-                    0: scan_coord_lut = 0;
-                    1: scan_coord_lut = 8;
-                    2: scan_coord_lut = 1;
-                    3: scan_coord_lut = 2;
-                    4: scan_coord_lut = 9;
-                    5: scan_coord_lut = 16;
-                    6: scan_coord_lut = 24;
-                    7: scan_coord_lut = 17;
-                    8: scan_coord_lut = 10;
-                    9: scan_coord_lut = 3;
-                    10: scan_coord_lut = 11;
-                    11: scan_coord_lut = 18;
-                    12: scan_coord_lut = 25;
-                    13: scan_coord_lut = 26;
-                    14: scan_coord_lut = 19;
-                    15: scan_coord_lut = 27;
-                    default: scan_coord_lut = 0;
-                endcase
-            end else begin
-                case (index_i)
-                    0: scan_coord_lut = 0;
-                    1: scan_coord_lut = 8;
-                    2: scan_coord_lut = 1;
-                    3: scan_coord_lut = 2;
-                    4: scan_coord_lut = 9;
-                    5: scan_coord_lut = 16;
-                    6: scan_coord_lut = 24;
-                    7: scan_coord_lut = 17;
-                    8: scan_coord_lut = 10;
-                    9: scan_coord_lut = 3;
-                    10: scan_coord_lut = 4;
-                    11: scan_coord_lut = 11;
-                    12: scan_coord_lut = 18;
-                    13: scan_coord_lut = 25;
-                    14: scan_coord_lut = 32;
-                    15: scan_coord_lut = 40;
-                    16: scan_coord_lut = 33;
-                    17: scan_coord_lut = 26;
-                    18: scan_coord_lut = 19;
-                    19: scan_coord_lut = 12;
-                    20: scan_coord_lut = 5;
-                    21: scan_coord_lut = 6;
-                    22: scan_coord_lut = 13;
-                    23: scan_coord_lut = 20;
-                    24: scan_coord_lut = 27;
-                    25: scan_coord_lut = 34;
-                    26: scan_coord_lut = 41;
-                    27: scan_coord_lut = 48;
-                    28: scan_coord_lut = 56;
-                    29: scan_coord_lut = 49;
-                    30: scan_coord_lut = 42;
-                    31: scan_coord_lut = 35;
-                    32: scan_coord_lut = 28;
-                    33: scan_coord_lut = 21;
-                    34: scan_coord_lut = 14;
-                    35: scan_coord_lut = 7;
-                    36: scan_coord_lut = 15;
-                    37: scan_coord_lut = 22;
-                    38: scan_coord_lut = 29;
-                    39: scan_coord_lut = 36;
-                    40: scan_coord_lut = 43;
-                    41: scan_coord_lut = 50;
-                    42: scan_coord_lut = 57;
-                    43: scan_coord_lut = 58;
-                    44: scan_coord_lut = 51;
-                    45: scan_coord_lut = 44;
-                    46: scan_coord_lut = 37;
-                    47: scan_coord_lut = 30;
-                    48: scan_coord_lut = 23;
-                    49: scan_coord_lut = 31;
-                    50: scan_coord_lut = 38;
-                    51: scan_coord_lut = 45;
-                    52: scan_coord_lut = 52;
-                    53: scan_coord_lut = 59;
-                    54: scan_coord_lut = 60;
-                    55: scan_coord_lut = 53;
-                    56: scan_coord_lut = 46;
-                    57: scan_coord_lut = 39;
-                    58: scan_coord_lut = 47;
-                    59: scan_coord_lut = 54;
-                    60: scan_coord_lut = 61;
-                    61: scan_coord_lut = 62;
-                    62: scan_coord_lut = 55;
-                    63: scan_coord_lut = 63;
-                    default: scan_coord_lut = 0;
-                endcase
-            end
-        end
-    endfunction
-
-    function automatic integer scan_row_lut(input integer index_i,
-                                             input integer side_i);
-        begin
-            scan_row_lut = scan_coord_lut(index_i, side_i) >> 3;
-        end
-    endfunction
-
-    function automatic integer scan_col_lut(input integer index_i,
-                                             input integer side_i);
-        begin
-            scan_col_lut = scan_coord_lut(index_i, side_i) & 7;
-        end
-    endfunction
     function automatic signed [9:0] final_adapter(input signed [15:0] wide_i);
         integer signed value_i;
         begin
