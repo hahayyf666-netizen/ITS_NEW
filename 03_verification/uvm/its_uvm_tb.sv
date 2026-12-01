@@ -41,6 +41,107 @@ module its_uvm_tb;
         run_test();
     end
 
+
+    // Batch 3 S01/S02. Read DUT state only; the UVM monitor still owns the bins.
+    int b3_scenario;
+    initial void'($value$plusargs("B3_FULL_BIND=%d", b3_scenario));
+    always @(posedge clk) begin : full_queue_checker
+        static int accepted = 0, retired = 0;
+        static int edge_number = 0;
+        static int q_id[2] = '{0,0};
+        static int slot_id[2] = '{0,0};
+        static logic [21:0] new_tail, old_head, old_second;
+        static bit post_pending = 0, popped_index, bound_slot;
+        static bit saw_new_tail_input = 0, saw_first_output_stall = 0;
+        int rd, wr, slot;
+        if (b3_scenario inside {1,2} && dif.rst_n === 1'b1) begin
+            edge_number++;
+            rd = int'(dut.desc_rd_ptr);
+            wr = int'(dut.desc_wr_ptr);
+            slot = int'(dut.bind_slot);
+            if (post_pending) begin
+                if (dut.desc_count !== 2 ||
+                    dut.desc_rd_ptr !== ~popped_index || dut.desc_wr_ptr !== ~popped_index ||
+                    dut.desc_mem[1-int'(popped_index)] !== old_second ||
+                    dut.desc_mem[popped_index] !== new_tail ||
+                    dut.end_seen_desc[1-int'(popped_index)] !== (b3_scenario == 2) ||
+                    dut.end_seen_desc[popped_index] !== 1'b0 ||
+                    dut.end_seen_slot[bound_slot] !== 1'b1 ||
+                    dut.slot_state[bound_slot] !== 3'd4 ||
+                    {dut.slot_lfnst[bound_slot], dut.slot_set[bound_slot],
+                     dut.slot_ver[bound_slot], dut.slot_hor[bound_slot],
+                     dut.slot_height[bound_slot], dut.slot_width[bound_slot]} !== old_head ||
+                    q_id[1-int'(popped_index)] != 4 || q_id[popped_index] != 5 || slot_id[bound_slot] != 3)
+                    $fatal(1, "ITS_B3_POST: FIFO pointers, descriptor identity or End transfer mismatch");
+                dif.b3_checked_replacements++;
+                post_pending = 0;
+                $display("ITS_B3_REPLACEMENT scenario=%0d POST edge=%0d depth=%0d rd=%0d wr=%0d slot=%0d slot_tu=3 head=4 tail=5 head_end=%0b tail_end=%0b slot_end=%0b",
+                         b3_scenario, edge_number, dut.desc_count, dut.desc_rd_ptr, dut.desc_wr_ptr,
+                         bound_slot, dut.end_seen_desc[1-int'(popped_index)],
+                         dut.end_seen_desc[popped_index], dut.end_seen_slot[bound_slot]);
+            end
+            if (dut.output_active && !dif.it_data_out_req && slot_id[dut.output_slot] == 1)
+                saw_first_output_stall = 1;
+
+            if (dut.desc_push && dut.bind_event) begin
+                if (!saw_first_output_stall || retired != 1 || accepted != 4 ||
+                    dif.b3_checked_replacements != 0 || dut.desc_count !== 2 ||
+                    $isunknown({dut.desc_rd_ptr,dut.desc_wr_ptr,dut.bind_slot}) ||
+                    rd != wr || q_id[rd] != 3 || q_id[1-rd] != 4 || slot_id[slot] != 0 ||
+                    dut.slot_state[slot] !== 3'd0 || slot_id[1-slot] != 2 ||
+                    dut.slot_state[1-slot] !== 3'd2 ||
+                    dif.it_data_end !== 1'b1 || dut.input_fire !== 1'b0 ||
+                    dut.end_seen_desc[rd] !== (b3_scenario == 2) ||
+                    dut.end_seen_desc[1-rd] !== 1'b0 ||
+                    dut.end_owner_valid !== 1'b1 || dut.end_owner_is_slot !== 1'b0 ||
+                    dut.end_owner_qidx !== (b3_scenario == 1 ? dut.desc_rd_ptr : ~dut.desc_rd_ptr))
+                    $fatal(1, "ITS_B3_PRE: full queue, exact owners or same-edge End not observed");
+                popped_index = dut.desc_rd_ptr;
+                bound_slot = dut.bind_slot;
+                old_head = dut.desc_mem[rd];
+                old_second = dut.desc_mem[1-rd];
+                new_tail = dif.it_info;
+                if (old_head == old_second || old_head == new_tail || old_second == new_tail)
+                    $fatal(1, "ITS_B3_PRE: descriptors do not distinguish transaction identities");
+                post_pending = 1;
+                $display("ITS_B3_REPLACEMENT scenario=%0d PRE edge=%0d depth=%0d rd=%0d wr=%0d slot=%0d old_head=3 old_second=4 new_tail=5 end_tu=%0d",
+                         b3_scenario,edge_number,dut.desc_count,rd,wr,slot,b3_scenario == 1 ? 3 : 4);
+            end
+
+            if (dut.bind_event) begin
+                if (q_id[rd] == 0 || slot_id[slot] != 0)
+                    $fatal(1, "ITS_B3_ID: bind lacks a queued owner or targets a live slot");
+                slot_id[slot] = q_id[rd];
+                q_id[rd] = 0;
+            end
+            if (dut.desc_push) begin
+                accepted++;
+                if (accepted > 5 || q_id[wr] != 0)
+                    $fatal(1, "ITS_B3_ID: unexpected or overwriting push");
+                q_id[wr] = accepted;
+            end
+            if (dut.input_fire) begin
+                if (slot_id[dut.fill_slot] == 5) begin
+                    if (saw_new_tail_input || dif.it_data_addr !== 0 ||
+                        dif.it_data_in !== -16'sd512 || dif.it_data_end !== 1'b1)
+                        $fatal(1, "ITS_B3_TAIL: explicit new-tail point/End mismatch");
+                    saw_new_tail_input = 1;
+                end else if (b3_scenario != 1 || slot_id[dut.fill_slot] != 4 ||
+                             dif.it_data_addr !== 0 || dif.it_data_in !== 16'sd512 ||
+                             dif.it_data_end !== 1'b1)
+                    $fatal(1, "ITS_B3_ID: coefficient accepted by wrong TU");
+            end
+            if (dif.it_done) begin
+                retired++;
+                if (slot_id[dut.output_slot] != retired ||
+                    (retired == 5 && !saw_new_tail_input))
+                    $fatal(1, "ITS_B3_ID: output order or explicit tail End mismatch");
+                $display("ITS_B3_RETIRED scenario=%0d seq=%0d slot=%0d", b3_scenario,retired,dut.output_slot);
+                slot_id[dut.output_slot] = 0;
+            end
+        end
+    end
+
     // Coverage taps.  These read internal state of the wrapper instance that is
     // already declared (no RTL edit) so back-pressure can be attributed to the
     // stage that was actually busy.

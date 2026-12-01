@@ -1,0 +1,165 @@
+{
+  "input_fingerprint": "be8fa34d58364cf7147719bfcd1b338c902b487e90b3a43f9350df757c263579",
+  "scoreboard_reference": {
+    "model": "project Python model, SAT10",
+    "canonical_sha256": "d4c497cfbae64096c69d640bad154e4e3bae1f5834f82149623a83028b81e9f6",
+    "checks": [
+      {
+        "width": 4,
+        "height": 4,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 8,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 16,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 32,
+        "dc": 0,
+        "expected_sample": 0
+      },
+      {
+        "width": 4,
+        "height": 32,
+        "dc": 512,
+        "expected_sample": 16
+      },
+      {
+        "width": 4,
+        "height": 64,
+        "dc": -512,
+        "expected_sample": -16
+      }
+    ]
+  },
+  "runner_sha256": "73df50d1d07dc2d3ef84d86fb73cb35bd293201bed4d55e3eb322822d8dc8b12",
+  "selected_cases": [
+    "single_tu",
+    "queued_end",
+    "queued_end_store",
+    "b3_full_queue_s01",
+    "b3_full_queue_s02"
+  ],
+  "results": [
+    {
+      "case": "b3_full_queue_s01",
+      "run_id": "20261201T155750-28828-004-b3_full_queue_s01",
+      "pre": {
+        "edge": 2068,
+        "depth": 2,
+        "rd": 0,
+        "wr": 0,
+        "slot": 0,
+        "old_head": 3,
+        "old_second": 4,
+        "new_tail": 5,
+        "end_tu": 3
+      },
+      "post": {
+        "edge": 2069,
+        "depth": 2,
+        "rd": 1,
+        "wr": 1,
+        "slot": 0,
+        "slot_tu": 3,
+        "head": 4,
+        "tail": 5,
+        "head_end": 0,
+        "tail_end": 0,
+        "slot_end": 1
+      },
+      "retired_sequence": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "tus": 5,
+      "beats": 124,
+      "coverage_counts": {
+        "cg.descriptor_fifo.3": 1,
+        "cg.end_full_bind.0": 1,
+        "cg.end_full_bind.1": 0,
+        "cg.end_arrival.7": 0
+      },
+      "accepted_descriptors": [
+        "000204",
+        "000404",
+        "000804",
+        "001004",
+        "002004"
+      ],
+      "epoch": 1,
+      "replacement_time_ps": 4143000,
+      "log_sha256": "e185eb580ef709bf15b8320719e93b5f83acc2cfe0a544dff2a967c28241c8a3",
+      "result_sha256": "279c1e681d31f4f813402bf7b40c29fa98d0c68d61397f57ed3584e1f2cb9102"
+    },
+    {
+      "case": "b3_full_queue_s02",
+      "run_id": "20261201T155753-28828-005-b3_full_queue_s02",
+      "pre": {
+        "edge": 2070,
+        "depth": 2,
+        "rd": 0,
+        "wr": 0,
+        "slot": 0,
+        "old_head": 3,
+        "old_second": 4,
+        "new_tail": 5,
+        "end_tu": 4
+      },
+      "post": {
+        "edge": 2071,
+        "depth": 2,
+        "rd": 1,
+        "wr": 1,
+        "slot": 0,
+        "slot_tu": 3,
+        "head": 4,
+        "tail": 5,
+        "head_end": 1,
+        "tail_end": 0,
+        "slot_end": 1
+      },
+      "retired_sequence": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "tus": 5,
+      "beats": 124,
+      "coverage_counts": {
+        "cg.descriptor_fifo.3": 1,
+        "cg.end_full_bind.0": 0,
+        "cg.end_full_bind.1": 1,
+        "cg.end_arrival.7": 1
+      },
+      "accepted_descriptors": [
+        "000204",
+        "000404",
+        "000804",
+        "001004",
+        "002004"
+      ],
+      "epoch": 1,
+      "replacement_time_ps": 4147000,
+      "log_sha256": "5422b858726a500d806ffc78ab27c2f3699071fc782cf3ebb7ba3f2c925ed3c0",
+      "result_sha256": "3d66dd16338fa967f2c4d39bcea157f7a015bad04af588aea566dc702cc991ef"
+    }
+  ],
+  "production_rtl_sha256": "1f5a051d42dc2784f9a1f9dcc66b3900e6ef556f2e1b49d32ff800808051eefd",
+  "v2_freeze_sha256": "84baf2ebd8f58343ce690381e51224a4a4bd17609f14e9ef99c323a68de10379"
+}

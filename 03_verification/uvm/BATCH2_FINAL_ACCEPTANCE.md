@@ -47,4 +47,4 @@ vcover 2020.4 的 Pass Count/Failure Count 按原报告保存。实际使用的�
 - [13 项逐项 RTL 推导](BATCH2_FSM_REACHABILITY.md)是正常非复位采样沿上的可达性证明。复位事件单独记账，例如 v2_reset_h 复位前上一拍为 V_WAIT_COMMIT，v2_reset_dual 为 V_START。13 项留在原始覆盖分母，全部待审核，未应用 exclusion。
 - 500 MHz 时序继续单独跟踪。第三批只读审查见 [实施计划](BATCH3_IMPLEMENTATION_PLAN.md)。
 
-所有新增证据的路径与哈希见 [SHA256SUMS](evidence/batch2_checker_selftest/SHA256SUMS.txt)。
+[第二次独立自检](evidence/batch2_checker_selftest/CHECKER_SELFTEST_REPLAY.json)保留 5/5 汇总及逐例日志哈希。完整的五例原始日志来自首次运行。首次发布的 [SHA256SUMS](evidence/batch2_checker_selftest/SHA256SUMS.txt) 对应提交 568a31a 的审阅快照，本轮修订材料另见 [补充 SHA-256 清单](evidence/batch2_checker_selftest/BATCH2_RECHECK_SHA256SUMS.txt)。

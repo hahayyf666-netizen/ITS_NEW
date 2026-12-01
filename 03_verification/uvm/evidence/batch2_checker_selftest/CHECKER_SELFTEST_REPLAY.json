@@ -1,0 +1,155 @@
+{
+  "schema": "its.kernel_phase_checker_selftest.v1",
+  "tools": [
+    "CMD: D:\\software\\Modelsim\\win64\\vsim.exe -version",
+    "Model Technology ModelSim SE-64 vsim 2020.4 Simulator 2020.10 Oct 13 2020"
+  ],
+  "sources_sha256": {
+    "its_kernel_phase_checks.sv": "bd8d430015f8b91a178efc0a5a49d7b92a89b2abbfb4d914f6af779ab17d91d4",
+    "its_kernel_phase_checks_selftest_tb.sv": "50fde66f520d1d30a5101f72ca61479d6fd8bd3448aaa9cc7feafa69f44d086c",
+    "run_kernel_phase_checks_selftest.py": "1c98f5d602743ea961c9b59fb31a3d5edff49e8c0ab3fb958ef42410b394d13d",
+    "run_its_uvm.py": "31b9b5b40b4848be8b63446a60e978d5dee639b1354d2df00bbe5ec05196a9ac"
+  },
+  "coverage_database_generated": false,
+  "stages": [
+    {
+      "stage": "version",
+      "returncode": 0,
+      "pass": true,
+      "log": "checker_version.log",
+      "sha256": "093072b6ca8bae089361073b5df48593fbb70c460829c54cc64938cc2ce4b72b"
+    },
+    {
+      "stage": "vlib",
+      "returncode": 0,
+      "pass": true,
+      "log": "checker_vlib.log",
+      "sha256": "a503eef6f9898317dddbaf93d7deb6c1cb9865eef7854b3d92f85273045c73ca"
+    },
+    {
+      "stage": "compile",
+      "returncode": 0,
+      "pass": true,
+      "log": "checker_compile.log",
+      "sha256": "1531ccc8dc73d6449655624e4f92df25d4c3cbf0114977e776c653d15d148434"
+    }
+  ],
+  "passed": 5,
+  "planned": 5,
+  "cases": [
+    {
+      "case": "legal",
+      "pass": true,
+      "returncode": 0,
+      "expected_fatal": null,
+      "expected_assertion_scope": null,
+      "observed_diagnostics": [],
+      "criteria": {
+        "simulator_returncode_zero": true,
+        "case_started_once": true,
+        "isolated_top_loaded": true,
+        "no_unrelated_diagnostic": true,
+        "summary_matches_expected_diagnostics": true,
+        "only_legal_completed": true,
+        "injection_precedes_diagnostic": true,
+        "legal_completed_a_tu": true,
+        "assertion_scope_matches": true
+      },
+      "log": "checker_legal.log",
+      "sha256": "05bc9b7aea30b7b8caecba38849c0ae934eaa77b50f5985ee3cbc6773c8a8332"
+    },
+    {
+      "case": "idle_run",
+      "pass": true,
+      "returncode": 0,
+      "expected_fatal": "FSM_B2 idle_without_run",
+      "expected_assertion_scope": "a_idle_without_run",
+      "observed_diagnostics": [
+        "** Fatal: FSM_B2 idle_without_run"
+      ],
+      "criteria": {
+        "simulator_returncode_zero": true,
+        "case_started_once": true,
+        "isolated_top_loaded": true,
+        "no_unrelated_diagnostic": true,
+        "summary_matches_expected_diagnostics": true,
+        "only_legal_completed": true,
+        "injection_precedes_diagnostic": true,
+        "legal_completed_a_tu": true,
+        "assertion_scope_matches": true
+      },
+      "log": "checker_idle_run.log",
+      "sha256": "f390996cc3cc2b3f4a59e646616f67f196da2f64a96be445b0fa13c3a3ac994a"
+    },
+    {
+      "case": "lfnst_overlap",
+      "pass": true,
+      "returncode": 0,
+      "expected_fatal": "FSM_B2 lfnst_exclusive",
+      "expected_assertion_scope": "a_lfnst_exclusive",
+      "observed_diagnostics": [
+        "** Fatal: FSM_B2 lfnst_exclusive"
+      ],
+      "criteria": {
+        "simulator_returncode_zero": true,
+        "case_started_once": true,
+        "isolated_top_loaded": true,
+        "no_unrelated_diagnostic": true,
+        "summary_matches_expected_diagnostics": true,
+        "only_legal_completed": true,
+        "injection_precedes_diagnostic": true,
+        "legal_completed_a_tu": true,
+        "assertion_scope_matches": true
+      },
+      "log": "checker_lfnst_overlap.log",
+      "sha256": "02462a54f53ddf7315420a08959814b219587170e07b89ab16f042fb970a3ba0"
+    },
+    {
+      "case": "skip_feed",
+      "pass": true,
+      "returncode": 0,
+      "expected_fatal": "FSM_B2 illegal phase change 1 -> 3",
+      "expected_assertion_scope": null,
+      "observed_diagnostics": [
+        "** Fatal: FSM_B2 illegal phase change 1 -> 3"
+      ],
+      "criteria": {
+        "simulator_returncode_zero": true,
+        "case_started_once": true,
+        "isolated_top_loaded": true,
+        "no_unrelated_diagnostic": true,
+        "summary_matches_expected_diagnostics": true,
+        "only_legal_completed": true,
+        "injection_precedes_diagnostic": true,
+        "legal_completed_a_tu": true,
+        "assertion_scope_matches": true
+      },
+      "log": "checker_skip_feed.log",
+      "sha256": "9a26315043731db382a42b0cbd3b3e25a0eca4ac9d94fbb3399d613a43fa57bf"
+    },
+    {
+      "case": "early_token",
+      "pass": true,
+      "returncode": 0,
+      "expected_fatal": "FSM_B2 duplicate or premature completion token",
+      "expected_assertion_scope": null,
+      "observed_diagnostics": [
+        "** Fatal: FSM_B2 duplicate or premature completion token"
+      ],
+      "criteria": {
+        "simulator_returncode_zero": true,
+        "case_started_once": true,
+        "isolated_top_loaded": true,
+        "no_unrelated_diagnostic": true,
+        "summary_matches_expected_diagnostics": true,
+        "only_legal_completed": true,
+        "injection_precedes_diagnostic": true,
+        "legal_completed_a_tu": true,
+        "assertion_scope_matches": true
+      },
+      "log": "checker_early_token.log",
+      "sha256": "3d01c5d237df6bce6bac4d5f0e811a1dc8a040deac7598e1a014ac309eaf0be1"
+    }
+  ],
+  "archive_scope": "Second independent run summary and verified log hashes. Full original logs in repository are from the first run."
+}

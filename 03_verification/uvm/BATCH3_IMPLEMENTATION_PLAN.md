@@ -1,6 +1,6 @@
 # ITS Code Coverage Closure 第三批实施前审查
 
-本页基于 dv/d10-checker-hardening 的 7847f9c。八项是原始 V2 Freeze 中零命中的 UVM 功能覆盖目标。独立 TB 的执行证据用来设计激励，保留其独立来源。计划只涉及验证目录，第三批尚未实施。
+本页基于 dv/d10-checker-hardening 的 7847f9c。八项是原始 V2 Freeze 中零命中的 UVM 功能覆盖目标。独立 TB 的执行证据用来设计激励，保留其独立来源。计划只涉及验证目录，分组实施并逐组暂停审核。
 
 ## 1. 描述符队列与 End 归属
 
@@ -25,7 +25,7 @@ Scoreboard 预期队列必须覆盖真正接受的每个 TU。区分相邻 TU �
 
 | V2 Bin | 已有独立证据 | 推荐 UVM 测试与触发 |
 | --- | --- | --- |
-| reset_stage.0 Fill | 106/snapshot/fixtures/reset_first_read_tb.sv R2，:173–186 | 先接受并提交一个非零点，保持 skip_end。看到 fill_active=1、目标 Slot 为 FILL，再复位；记录同 Slot 有过真实有效写 |
+| reset_stage.0 Fill | 05_audit/current/106_verification_hardening_20261104/snapshot/fixtures/reset_first_read_tb.sv R2，:173–186 | 先接受并提交一个非零点，保持 skip_end。看到 fill_active=1、目标 Slot 为 FILL，再复位；记录同 Slot 有过真实有效写 |
 | reset_stage.2 LFNST | 同上 R3，:188–198 | 明确取合法 LFNST-on 向量，接受非零点和 End 后等待 lfnst_run，优先在 lfnst_busy 实际为高时断言复位。所有权/物理 busy 一起记 |
 | reset_stage.5 最后 V 提交后 | its_unified_submission_top_full_spatial_contract_tb.sv :120–127 | 在上升沿 E 确认 last V commit，与已有 last_edge_v_commit 对齐，在 E 后首个下降沿复位。复位前记录 last V commit 的时间戳及 H 尚未消费；只盯组合 commit 为高会提前一拍 |
 | reset_stage.7 停顿输出 | 106 R4 :200–211；Full Spatial Contract :128–140 | 先收 4×4 的三拍或 64×64 的 1023 拍，在末拍可发前关闭 req。记录至少一拍 output_active=1、req=0、vld=done=0、输出索引仍为末拍，然后复位 |

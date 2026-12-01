@@ -35,6 +35,8 @@ interface its_if (input logic clk);
     // modified for coverage.
     // TU ownership events, sampled before the edge updates queue/slot state.
     bit          dbg_track_tus;
+    bit          b3_release_output = 0;
+    int unsigned b3_checked_replacements = 0;
     logic        dbg_desc_push;
     logic        dbg_bind_event;
     logic        dbg_bind_slot;

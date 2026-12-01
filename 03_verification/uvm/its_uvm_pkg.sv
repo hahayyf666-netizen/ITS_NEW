@@ -29,7 +29,10 @@ package its_uvm_pkg;
     // ------------------------------------------------------------------
     // Transaction: one transform unit (TU) with its independent golden beats
     // ------------------------------------------------------------------
+    typedef enum {B3_NORMAL, B3_QUEUE, B3_QUEUE_ENDED, B3_REPLACE, B3_FILL} b3_queue_op_e;
+
     class its_tu_item extends uvm_sequence_item;
+        b3_queue_op_e b3_op = B3_NORMAL;
         logic [21:0] case_desc   = '0;
         int unsigned input_count = 0;
         int          input_addr  [MAX_INPUTS];
@@ -110,6 +113,7 @@ package its_uvm_pkg;
             sparse_mode   = src.sparse_mode;
             end_only_queued = src.end_only_queued;
             zero_golden   = src.zero_golden;
+            b3_op         = src.b3_op;
             for (int i = 0; i < src.input_count; i++) begin
                 input_addr[i]  = src.input_addr[i];
                 input_value[i] = src.input_value[i];
@@ -1263,6 +1267,40 @@ package its_uvm_pkg;
             vif.it_data_end = 1'b0;
         endtask
 
+        // The input driver owns both pins during the atomic replacement.
+        task drive_full_queue_item(its_tu_item tu);
+            if (tu.b3_op == B3_FILL) begin
+                send_data(0, tu.input_value[0], 1'b1);
+                return;
+            end
+            ap_expected.write(tu);
+            if (tu.b3_op == B3_REPLACE) begin
+                int edges;
+                @(negedge vif.clk);
+                if (vif.dbg_desc_count !== 2 ||
+                    vif.dbg_slot_state[0] !== 3'd3 || vif.dbg_slot_state[1] !== 3'd2)
+                    `uvm_fatal("ITS_B3_STIM", "expected stalled A, READY B and full queue")
+                vif.b3_release_output = 1'b1;
+                edges = 0;
+                do begin
+                    @(negedge vif.clk);
+                    edges++;
+                    if (edges == 10000)
+                        `uvm_fatal("ITS_B3_STIM", "replacement bind window not reached")
+                end while (vif.dbg_bind_event !== 1'b1);
+                // send_info would add another falling edge and miss the bind.
+                vif.it_info = tu.case_desc;
+                vif.it_info_vld = 1'b1;
+                vif.it_data_end = 1'b1;
+                @(negedge vif.clk);
+                vif.it_info_vld = 1'b0;
+                vif.it_data_end = 1'b0;
+            end else begin
+                send_info(tu.case_desc);
+                if (tu.b3_op == B3_QUEUE_ENDED) send_end_only(1'b1);
+            end
+        endtask
+
         task stream_items();
             int unsigned n;
             bit separate_end, scrub_last_end;
@@ -1271,7 +1309,10 @@ package its_uvm_pkg;
             forever begin
                 seq_item_port.get_next_item(req);
 
-                if (req.trigger_reset) begin
+                if (req.b3_op != B3_NORMAL) begin
+                    drive_full_queue_item(req);
+                    seq_item_port.item_done();
+                end else if (req.trigger_reset) begin
                     // The marker is not a TU.  Reset while the DUT is mid-beat,
                     // then tell the scoreboard to drop whatever it was still
                     // expecting: those beats are never going to arrive.
@@ -1445,9 +1486,11 @@ package its_uvm_pkg;
         // already written, and is still well before the rising edge.
         task drive_pins();
             bit position_test;
+            bit full_bind_test;
             bit output_was_active;
             int tu_number, previous_index = -1, low_cycles;
             position_test = $test$plusargs("V2_POSITION_STALLS");
+            full_bind_test = $test$plusargs("B3_FULL_BIND=");
             forever begin
                 @(negedge vif.clk);
                 #1ps;
@@ -1462,6 +1505,8 @@ package its_uvm_pkg;
                     hold          = 0;
                     drove_profile = 1'b0;
                     vif.it_data_out_req <= 1'b1;
+                end else if (full_bind_test) begin
+                    vif.it_data_out_req <= vif.b3_release_output;
                 end else if (position_test) begin
                     // A four-TU directed schedule applies depth 0, 1, 2 and
                     // 3 to every position. The DUT still owns beat progress.
@@ -3521,6 +3566,65 @@ package its_uvm_pkg;
             seq = its_queued_end_store_sequence::type_id::create("seq");
             seq.start(env.seqr);
             wait_cycles(8_000);
+            phase.drop_objection(this);
+        endtask
+    endclass
+
+    class its_full_queue_sequence extends uvm_sequence #(its_tu_item);
+        `uvm_object_utils(its_full_queue_sequence)
+        bit end_to_second;
+
+        function new(string name = "its_full_queue_sequence");
+            super.new(name);
+        endfunction
+
+        task issue(input string tag, input int height, input int dc,
+                   input logic signed [9:0] sample, input b3_queue_op_e operation);
+            its_tu_item item = new(tag);
+            item.tag = tag;
+            item.case_desc = {8'b0, 7'(height), 7'd4};
+            item.beat_count = height;
+            item.input_count = dc == 0 ? 0 : 1;
+            item.input_addr[0] = 0;
+            item.input_value[0] = dc;
+            item.b3_op = operation;
+            for (int i = 0; i < height; i++) item.expected[i] = {4{sample}};
+            start_item(item);
+            finish_item(item);
+        endtask
+
+        task body();
+            // Distinct lengths distinguish every zero TU in the ordered output.
+            issue("A_stalled",     4, 0, 0, B3_NORMAL);
+            issue("B_ready",       8, 0, 0, B3_NORMAL);
+            issue("C_old_head",   16, 0, 0, end_to_second ? B3_QUEUE_ENDED : B3_QUEUE);
+            issue("D_old_second", 32, 0, end_to_second ? 10'sd0 : 10'sd16, B3_QUEUE);
+            issue("E_new_tail",   64, 0, -10'sd16, B3_REPLACE);
+            if (!end_to_second) issue("D_end", 32, 512, 10'sd16, B3_FILL);
+            issue("E_end", 64, -512, -10'sd16, B3_FILL);
+        endtask
+    endclass
+
+    class its_full_queue_test extends its_base_test;
+        `uvm_component_utils(its_full_queue_test)
+
+        function new(string name, uvm_component parent);
+            super.new(name, parent);
+        endfunction
+
+        task run_phase(uvm_phase phase);
+            its_full_queue_sequence seq;
+            int scenario;
+            phase.raise_objection(this);
+            if (!$value$plusargs("B3_FULL_BIND=%d", scenario) || !(scenario inside {1,2}))
+                `uvm_fatal("ITS_B3_STIM", "select B3_FULL_BIND=1 (S01) or 2 (S02)")
+            seq = its_full_queue_sequence::type_id::create("seq");
+            seq.end_to_second = scenario == 2;
+            seq.start(env.seqr);
+            wait_for_tus(5, 50000);
+            wait_cycles(4);
+            if (vif.b3_checked_replacements != 1)
+                `uvm_fatal("ITS_B3_WITNESS", "full-queue replacement was not verified exactly once")
             phase.drop_objection(this);
         endtask
     endclass
