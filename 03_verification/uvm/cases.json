@@ -558,6 +558,90 @@
       "plusargs": ["B3_C13"],
       "expect": {"tus": 6, "beats": 128, "pending": 0, "data_errors": 0, "done_errors": 0, "protocol_errors": 0},
       "coverage_targets": {"end_arrival": [7]}
+    },
+    {
+      "name": "b3_reset_fill_r2",
+      "testname": "its_b3_reset_test",
+      "plusargs": [
+        "B3_RESET_STAGE=0"
+      ],
+      "expect": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "pending": 0,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0
+      },
+      "coverage_targets": {
+        "reset_stage": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "b3_reset_lfnst_r3",
+      "testname": "its_b3_reset_test",
+      "plusargs": [
+        "B3_RESET_STAGE=2"
+      ],
+      "expect": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "pending": 0,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0
+      },
+      "coverage_targets": {
+        "reset_stage": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "b3_reset_last_v_r5",
+      "testname": "its_b3_reset_test",
+      "plusargs": [
+        "B3_RESET_STAGE=5"
+      ],
+      "expect": {
+        "tus": 1,
+        "beats": 4,
+        "resets": 1,
+        "pending": 0,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0
+      },
+      "coverage_targets": {
+        "reset_stage": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "b3_reset_stalled_output_r4",
+      "testname": "its_b3_reset_test",
+      "plusargs": [
+        "B3_RESET_STAGE=7"
+      ],
+      "expect": {
+        "tus": 1,
+        "beats": 7,
+        "resets": 1,
+        "pending": 0,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0
+      },
+      "coverage_targets": {
+        "reset_stage": [
+          7
+        ]
+      }
     }
   ]
 }

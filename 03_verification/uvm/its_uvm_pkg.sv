@@ -1146,6 +1146,34 @@ package its_uvm_pkg;
             endcase
         endfunction
 
+        function bit b3_reset_target(int stage_id);
+            case (stage_id)
+                0: return vif.dbg_fill_active === 1'b1;
+                2: return vif.dbg_lfnst_run === 1'b1 && vif.dbg_lfnst_busy_actual === 1'b1;
+                5: return vif.dbg_last_v_commit === 1'b1;
+                7: return vif.dbg_output_active === 1'b1 &&
+                          vif.dbg_out_index == 3 && vif.it_data_out_req === 1'b0;
+                default: return 0;
+            endcase
+        endfunction
+
+        task do_b3_reset(int stage_id);
+            int edges = 0;
+            do begin
+                @(posedge vif.clk);
+                edges++;
+                if (edges == 50000)
+                    `uvm_fatal("ITS_B3_RESET", "reset target never sampled")
+            end while (!b3_reset_target(stage_id));
+            // The last V commit, when selected, happens on the sampled edge.
+            @(negedge vif.clk);
+            vif.rst_n = 0;
+            repeat (4) @(negedge vif.clk);
+            vif.b3_reset_applied = 1;
+            vif.rst_n = 1;
+            repeat (4) @(negedge vif.clk);
+        endtask
+
         task do_mid_reset();
             int unsigned guard = 0;
             string target = "output";
@@ -1319,6 +1347,8 @@ package its_uvm_pkg;
         task stream_items();
             int unsigned n;
             bit separate_end, scrub_last_end;
+            int b3_reset_stage = -1;
+            void'($value$plusargs("B3_RESET_STAGE=%d", b3_reset_stage));
             separate_end = $test$plusargs("V2_SEPARATE_END");
             scrub_last_end = $test$plusargs("V2_SCRUB_LAST_END");
             forever begin
@@ -1331,7 +1361,8 @@ package its_uvm_pkg;
                     // The marker is not a TU.  Reset while the DUT is mid-beat,
                     // then tell the scoreboard to drop whatever it was still
                     // expecting: those beats are never going to arrive.
-                    do_mid_reset();
+                    if (b3_reset_stage >= 0) do_b3_reset(b3_reset_stage);
+                    else do_mid_reset();
                     ap_expected.write(req);
                     seq_item_port.item_done();
                 end else if (req.end_only_queued) begin
@@ -1504,6 +1535,8 @@ package its_uvm_pkg;
             bit full_bind_test;
             bit output_was_active;
             int tu_number, previous_index = -1, low_cycles;
+            int b3_reset_stage = -1;
+            void'($value$plusargs("B3_RESET_STAGE=%d", b3_reset_stage));
             position_test = $test$plusargs("V2_POSITION_STALLS");
             full_bind_test = $test$plusargs("B3_FULL_BIND=") || $test$plusargs("B3_C13");
             forever begin
@@ -1520,6 +1553,9 @@ package its_uvm_pkg;
                     hold          = 0;
                     drove_profile = 1'b0;
                     vif.it_data_out_req <= 1'b1;
+                end else if (b3_reset_stage >= 0) begin
+                    vif.it_data_out_req <= b3_reset_stage != 7 || vif.b3_reset_applied ||
+                                           !vif.dbg_output_active || vif.dbg_out_index != 3;
                 end else if (full_bind_test) begin
                     vif.it_data_out_req <= vif.b3_release_output;
                 end else if (position_test) begin
@@ -3244,6 +3280,83 @@ package its_uvm_pkg;
     endclass
 
     // Reset in the middle of streaming beats, then a clean TU.
+    class its_b3_reset_sequence extends uvm_sequence #(its_tu_item);
+        `uvm_object_utils(its_b3_reset_sequence)
+        int stage_id;
+
+        function new(string name = "its_b3_reset_sequence");
+            super.new(name);
+        endfunction
+
+        task submit(its_tu_item item);
+            start_item(item);
+            finish_item(item);
+        endtask
+
+        task body();
+            its_tu_item old_tu, queued_tu, ready_tu, marker, recovery;
+            old_tu = new("aborted_old_tu");
+            old_tu.case_desc = stage_id == 2 ? 22'h100204 : 22'h000204;
+            old_tu.tag = "aborted_old_tu";
+            old_tu.beat_count = 4;
+            old_tu.input_count = 1;
+            old_tu.input_addr[0] = 0;
+            old_tu.input_value[0] = 512;
+            old_tu.skip_end = stage_id == 0;
+            for (int i=0; i<4; i++) old_tu.expected[i] = {4{10'sd16}};
+            submit(old_tu);
+            if (stage_id == 7) begin
+                ready_tu = new("aborted_ready_tu");
+                ready_tu.case_desc = 22'h000404;
+                ready_tu.tag = "aborted_ready_tu";
+                ready_tu.beat_count = 8;
+                ready_tu.zero_golden = 1;
+                submit(ready_tu);
+            end
+            if (stage_id inside {0,7}) begin
+                queued_tu = new("aborted_queued_tu");
+                queued_tu.case_desc = 22'h000804;
+                queued_tu.tag = "aborted_queued_tu";
+                queued_tu.beat_count = 16;
+                queued_tu.b3_op = stage_id == 7 ? B3_QUEUE_ENDED : B3_QUEUE;
+                submit(queued_tu);
+            end
+            marker = new("b3_reset_marker");
+            marker.trigger_reset = 1;
+            submit(marker);
+            recovery = new("post_reset_zero_tu");
+            recovery.case_desc = 22'h000204;
+            recovery.tag = "post_reset_zero_tu";
+            recovery.beat_count = 4;
+            recovery.zero_golden = 1;
+            submit(recovery);
+        endtask
+    endclass
+
+    class its_b3_reset_test extends its_base_test;
+        `uvm_component_utils(its_b3_reset_test)
+
+        function new(string name, uvm_component parent);
+            super.new(name, parent);
+        endfunction
+
+        task run_phase(uvm_phase phase);
+            its_b3_reset_sequence seq;
+            int target;
+            phase.raise_objection(this);
+            if (!$value$plusargs("B3_RESET_STAGE=%d",target) || !(target inside {0,2,5,7}))
+                `uvm_fatal("ITS_B3_RESET", "invalid reset target")
+            seq = its_b3_reset_sequence::type_id::create("seq");
+            seq.stage_id = target;
+            seq.start(env.seqr);
+            wait_for_tus(1, 50000);
+            wait_cycles(8);
+            if (!vif.b3_reset_verified)
+                `uvm_fatal("ITS_B3_RESET", "independent reset checks did not finish")
+            phase.drop_objection(this);
+        endtask
+    endclass
+
     class its_reset_test extends its_base_test;
         `uvm_component_utils(its_reset_test)
 

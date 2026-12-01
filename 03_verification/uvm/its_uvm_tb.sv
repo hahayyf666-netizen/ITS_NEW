@@ -255,6 +255,133 @@ module its_uvm_tb;
         end
     end
 
+
+    // Reset-specific checker. Snapshot pre-reset state on the same event that
+    // schedules the wrapper's async-reset NBA, then verify settled state.
+    int b3_reset_stage = -1;
+    bit b3_reset_seen = 0;
+    bit b3_last_v_sample = 0;
+    int b3_old_beats = 0;
+    wire b3_old_tag = dut.gen_input_slots[0].gen_input_banks[0].u_input_cache_bank.valid_mem[0];
+    wire [15:0] b3_old_payload =
+        dut.gen_input_slots[0].gen_input_banks[0].u_input_cache_bank.data_mem[0];
+    initial void'($value$plusargs("B3_RESET_STAGE=%d", b3_reset_stage));
+
+    always @(negedge dif.rst_n) begin
+        if (b3_reset_stage >= 0 && dut.slot_state[0] !== 3'd0) begin
+            if (b3_reset_seen || b3_old_tag !== 1'b1 || b3_old_payload !== 16'd512)
+                $fatal(1, "ITS_B3_RESET_PRE missing unique stale RAM witness");
+            case (b3_reset_stage)
+                0: if (dut.fill_active !== 1'b1 || dut.fill_slot !== 0 ||
+                       dut.slot_state[0] !== 3'd1 || dut.desc_count !== 1 || b3_old_beats != 0)
+                    $fatal(1, "ITS_B3_RESET_PRE fill/queued TU missing");
+                2: if (dut.lfnst_run_q !== 1'b1 || dut.lfnst_busy !== 1'b1 ||
+                       dut.compute_slot_q !== 0 || b3_old_beats != 0)
+                    $fatal(1, "ITS_B3_RESET_PRE LFNST engine not busy");
+                5: if (!b3_last_v_sample || dut.vwrite_last_commit_seen_q !== 1'b1 ||
+                       dut.kernel_phase_q !== 4'd4 || dut.kernel_stage_q !== 0 ||
+                       dut.compute_slot_q !== 0 || b3_old_beats != 0)
+                    $fatal(1, "ITS_B3_RESET_PRE last V commit boundary not observed");
+                7: if (dut.output_active !== 1'b1 || dut.output_slot !== 0 ||
+                       dut.output_index !== 3 || b3_old_beats != 3 ||
+                       dif.it_data_out_req !== 0 || dif.it_data_out_vld !== 0 || dif.it_done !== 0 ||
+                       dut.slot_state[1] !== 3'd2 || dut.desc_count !== 1 ||
+                       dut.end_seen_desc[dut.desc_rd_ptr] !== 1'b1)
+                    $fatal(1, "ITS_B3_RESET_PRE stalled final beat or ended queued TU missing");
+                default: $fatal(1, "ITS_B3_RESET_PRE unexpected stage");
+            endcase
+            b3_reset_seen = 1;
+            $display("ITS_B3_RESET PRE stage=%0d t=%0t slots=%0d,%0d fifo=%0d end_desc=%0b%0b fill=%0b lfnst_busy=%0b last_v=%0b out_idx=%0d old_beats=%0d old_tag=%0b",
+                     b3_reset_stage,$time,dut.slot_state[0],dut.slot_state[1],dut.desc_count,
+                     dut.end_seen_desc[1],dut.end_seen_desc[0],dut.fill_active,dut.lfnst_busy,
+                     b3_last_v_sample,dut.output_index,b3_old_beats,b3_old_tag);
+        end
+    end
+
+    always @(posedge clk) begin : reset_recovery_checker
+        static int reset_edges = 0, scrub_edges = 0, recovery_beats = 0, recovery_descs = 0;
+        static bit recovery_ended = 0;
+        if (b3_reset_stage >= 0) begin
+            if (!b3_reset_seen) begin
+                b3_last_v_sample = dut.vwrite_cmd_commit && dut.vwrite_cmd_last_q;
+                if (dif.rst_n && dif.it_data_out_vld && dif.it_data_out_req) begin
+                    if (b3_reset_stage != 7 || b3_old_beats >= 3 || dif.it_done !== 0 ||
+                        dif.it_data_out !== {4{10'sd16}})
+                        $fatal(1, "ITS_B3_RESET_PRE incorrect pre-reset beat");
+                    b3_old_beats++;
+                end
+            end else if (dif.rst_n === 0 || (reset_edges != 0 && recovery_descs == 0)) begin
+                // Check until the recovery descriptor is actually accepted.
+                if ({dut.slot_state[0],dut.slot_state[1],dut.desc_count,
+                     dut.desc_rd_ptr,dut.desc_wr_ptr,dut.end_seen_desc[0],dut.end_seen_desc[1],
+                     dut.end_seen_slot[0],dut.end_seen_slot[1],dut.fill_end_pending_q,
+                     dut.fill_wr_cmd_valid_q,dut.scrub_active,dut.fill_active,dut.output_active,
+                     dut.kernel_run_q,dut.lfnst_run_q,dut.vwrite_cmd_valid_q,dut.result_cmd_valid_q,
+                     dif.it_data_out_vld,dif.it_done,
+                     dif.protocol_error} !== '0)
+                    $fatal(1, "ITS_B3_RESET_CLEAR stale control state or output");
+                if (b3_old_tag !== 1'b1 || b3_old_payload !== 16'd512)
+                    $fatal(1, "ITS_B3_RESET_CLEAR stale RAM witness missing before scrub");
+                if (dif.rst_n === 0) begin
+                    reset_edges++;
+                    if (reset_edges == 1)
+                        $display("ITS_B3_RESET CLEARED stage=%0d t=%0t slots=0,0 fifo=0 pointers=0,0 ends=0 stale_tag=1",
+                                 b3_reset_stage,$time);
+                end else if (dut.desc_push === 1'b1) begin
+                    if (reset_edges != 4 || dif.it_info !== 22'h000204)
+                        $fatal(1, "ITS_B3_RESET_RECOVERY unexpected reset width or descriptor");
+                    recovery_descs++;
+                    $display("ITS_B3_RESET ACCEPT stage=%0d t=%0t reset_edges=%0d",
+                             b3_reset_stage,$time,reset_edges);
+                end
+            end else begin
+                if (dut.desc_push || dut.input_fire)
+                    $fatal(1, "ITS_B3_RESET_RECOVERY unexpected input after fresh descriptor");
+                if (dut.scrub_active === 1'b1) begin
+                    if (dut.scrub_slot !== 0 || int'(dut.scrub_index) != scrub_edges)
+                        $fatal(1, "ITS_B3_RESET_SCRUB slot or address sequence mismatch");
+                    for (int bank = 0; bank < 4; bank++)
+                        if (dut.input_valid_wr_en[0][bank] !== 1'b1 ||
+                            int'(dut.input_valid_wr_addr[0][bank]) != scrub_edges ||
+                            dut.input_valid_wr_data[0][bank] !== 0 ||
+                            dut.input_data_wr_en[0][bank] !== 0)
+                            $fatal(1, "ITS_B3_RESET_SCRUB invalid physical valid/data write");
+                    scrub_edges++;
+                end
+                if (scrub_edges > 0 && b3_old_tag !== 0)
+                    // First scrub edge writes the old tag in NBA; check from next sample.
+                    if (!(dut.scrub_active && scrub_edges == 1))
+                        $fatal(1, "ITS_B3_RESET_SCRUB stale tag survived clearing");
+                if (dut.fill_active && (scrub_edges != dut.INPUT_VALID_WORDS ||
+                                       b3_old_tag !== 0 || b3_old_payload !== 16'd512))
+                    $fatal(1, "ITS_B3_RESET_RECOVERY fill exposed before all tags cleared");
+                if (dut.input_end_fire) begin
+                    if (recovery_ended || dut.fill_slot !== 0 ||
+                        scrub_edges != dut.INPUT_VALID_WORDS || b3_old_tag !== 0)
+                        $fatal(1, "ITS_B3_RESET_RECOVERY wrong recovery End");
+                    recovery_ended = 1;
+                end
+                if ((dif.it_data_out_vld || dif.it_done) && !recovery_ended)
+                    $fatal(1, "ITS_B3_RESET_RECOVERY output before new TU End");
+                if (dif.it_done && !(dif.it_data_out_vld && dif.it_data_out_req))
+                    $fatal(1, "ITS_B3_RESET_RECOVERY done without handshake");
+                if (dif.it_data_out_vld && dif.it_data_out_req) begin
+                    if (scrub_edges != dut.INPUT_VALID_WORDS || b3_old_tag !== 0 ||
+                        b3_old_payload !== 16'd512 || dut.output_slot !== 0 ||
+                        dif.it_data_out !== 40'd0 || recovery_beats >= 4 ||
+                        dif.it_done !== (recovery_beats == 3))
+                        $fatal(1, "ITS_B3_RESET_RECOVERY old data/output leaked");
+                    recovery_beats++;
+                    if (dif.it_done) begin
+                        dif.b3_reset_verified = 1;
+                        $display("ITS_B3_RESET RECOVERED stage=%0d t=%0t scrub_edges=%0d tag=0 payload=512 beats=%0d done=1",
+                                 b3_reset_stage,$time,scrub_edges,recovery_beats);
+                    end
+                end
+            end
+        end
+    end
+
     // Coverage taps.  These read internal state of the wrapper instance that is
     // already declared (no RTL edit) so back-pressure can be attributed to the
     // stage that was actually busy.
