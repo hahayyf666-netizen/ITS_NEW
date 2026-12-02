@@ -1,0 +1,59 @@
+# vsim -c work.end_attribution_simultaneous_tb -l simulation.log -do "run.do" 
+# Start time: 09:21:42 on Dec 02,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.end_attribution_simultaneous_tb(fast)
+# do run.do
+# ---- S01_end_to_popped_head_new_entry_stays_open ----
+#    ok   first OUT
+#    ok   second slot READY behind stalled output
+#    ok   both slots occupied
+#    ok   free slot0
+#    ok   bind is active before sampling edge
+#    ok   queue full before pop/push
+#    ok   pop + push + end on exactly the same sampling edge
+#    ok   queue stays full after replacement
+#    ok   second occupying TU
+#    ok   end transfers to bound head
+#    ok   next TU still requires explicit end
+#    ok   nonzero TU data and completion
+#    ok   next TU still requires explicit end
+#    ok   nonzero TU data and completion
+#    ok   five ordered TUs and exactly five done pulses
+#    ok   legal events have no protocol error
+# CASE S01_end_to_popped_head_new_entry_stays_open RESULT=PASS
+# ---- S02_end_to_second_while_ended_head_pops_and_new_entry_pushes ----
+#    ok   first OUT
+#    ok   second slot READY behind stalled output
+#    ok   both slots occupied
+#    ok   free slot0
+#    ok   bind is active before sampling edge
+#    ok   queue full before pop/push
+#    ok   pop + push + end on exactly the same sampling edge
+#    ok   queue stays full after replacement
+#    ok   second occupying TU
+#    ok   previously ended head completes
+#    ok   second queue entry saved this end
+#    ok   next TU still requires explicit end
+#    ok   nonzero TU data and completion
+#    ok   five ordered TUs and exactly five done pulses
+#    ok   legal events have no protocol error
+# CASE S02_end_to_second_while_ended_head_pops_and_new_entry_pushes RESULT=PASS
+# SIMULTANEOUS_TB pass=2 fail=0
+# ** Note: $finish    : C:/Users/Fine/Documents/Codex/its_accept_20261202011208/src/03_verification/tb/end_attribution_simultaneous_tb.sv(258)
+#    Time: 21294 ns  Iteration: 1  Instance: /end_attribution_simultaneous_tb
+# End time: 09:21:42 on Dec 02,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\Fine\Documents\Codex\its_accept_20261202011208\src\03_verification\step12d_engineering\verify_full_spatial_reference.py", line 109, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "C:\Users\Fine\Documents\Codex\its_accept_20261202011208\src\03_verification\step12d_engineering\verify_full_spatial_reference.py", line 74, in main
+    proc=subprocess.run([str(args.native_exe.resolve())],input=payload,text=True,capture_output=True,check=True)
+  File "C:\Users\Fine\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional\\qualification\\06_full_spatial\\vtm_full_spatial_oracle.exe']' returned non-zero exit status 3221225477.

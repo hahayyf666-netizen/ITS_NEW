@@ -1,0 +1,88 @@
+{
+  "status": "PASS_CORE_500_MHZ",
+  "setup": {
+    "worst_slack_ns": 0.01,
+    "total_negative_slack_ns": 0.0,
+    "failing_endpoints": 0,
+    "total_endpoints": 150210
+  },
+  "hold": {
+    "worst_slack_ns": 0.007,
+    "total_negative_slack_ns": 0.0,
+    "failing_endpoints": 0,
+    "total_endpoints": 150210
+  },
+  "frequency_mhz": 500.0,
+  "period_ns": 2.0,
+  "routing": {
+    "routable": 43652,
+    "fully_routed": 43652,
+    "routing_errors": 0
+  },
+  "implementation_flow": "Explore/Explore/NoTimingRelaxation",
+  "default_setup": {
+    "worst_slack_ns": -0.003,
+    "total_negative_slack_ns": -0.013,
+    "failing_endpoints": 6,
+    "total_endpoints": 146842
+  },
+  "default_hold": {
+    "worst_slack_ns": 0.008,
+    "total_negative_slack_ns": 0.0,
+    "failing_endpoints": 0,
+    "total_endpoints": 146842
+  },
+  "explore_reset": {
+    "recovery": {
+      "paths_in_published_report": 100,
+      "worst_reported": {
+        "source": "reset_sync_q_reg[1]/C",
+        "destination": "u_dut/u_bounded_lfnst_engine/coeff_bundle_q_reg[289]/CLR",
+        "slack_ns": 0.01
+      },
+      "evidence": "physical/explore/report_timing_summary_postroute.rpt"
+    },
+    "removal": {
+      "paths_in_published_report": 100,
+      "worst_reported": {
+        "source": "reset_sync_q_reg[1]/C",
+        "destination": "u_dut/u_unified_p4_kernel/issue_desc_bundle_addr_q_reg[4]_rep__8_replica_2/CLR",
+        "slack_ns": 0.111
+      },
+      "evidence": "physical/explore/report_timing_hold_summary_postroute.rpt"
+    },
+    "external": {
+      "input_delay_defined": false,
+      "port": "rst_n",
+      "outside_signoff_scope": true
+    }
+  },
+  "default_run_power": {
+    "estimate_w": 1.599,
+    "confidence": "Medium",
+    "method": "vectorless"
+  },
+  "default_run_utilization": {
+    "lut": 26160,
+    "registers": 19886,
+    "dsp": 320,
+    "bram_tiles": 0
+  },
+  "explore_topology_diagnostic_utilization": {
+    "lut": 26149,
+    "registers": 21521,
+    "dsp": 320,
+    "bram_tiles": 0
+  },
+  "explore_power": null,
+  "tool_recovery_attempt_exit_codes": {
+    "reset_explore": -1073741819,
+    "reset_explore_reload": -1073741819,
+    "reset_explore_recomputed": -1073741819,
+    "physical_full_explore": -1073741819,
+    "physical_live_explore": -1073741819,
+    "physical_explore_ppa": -1073741819,
+    "physical_explore_ppa_single": -1073741819
+  },
+  "package_signoff": false
+}

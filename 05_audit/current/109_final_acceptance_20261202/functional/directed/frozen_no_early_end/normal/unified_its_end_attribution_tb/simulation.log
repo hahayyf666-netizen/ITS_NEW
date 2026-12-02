@@ -1,0 +1,170 @@
+# vsim -c work.unified_its_end_attribution_tb -l simulation.log -do "run.do" 
+# Start time: 09:22:00 on Dec 02,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.unified_its_end_attribution_tb(fast)
+# do run.do
+# END_ATTRIBUTION_TB begin
+# ---- C01_independent_end_after_req ----
+#    ok   input req opened
+#    ok   no output before end
+#    ok   4 output beats observed
+#    ok   all beats zero
+#    ok   exactly one done
+#    ok   no protocol error
+# CASE C01_independent_end_after_req RESULT=PASS
+# ---- C02_end_at_pending_write ----
+#    ok   input req opened
+#    ok   4 output beats observed
+#    ok   all beats saturate to 511
+#    ok   exactly one done
+# CASE C02_end_at_pending_write RESULT=PASS
+# ---- C03_end_with_last_data ----
+#    ok   input req opened
+#    ok   4 output beats observed
+#    ok   all beats saturate to 511
+#    ok   exactly one done
+# CASE C03_end_with_last_data RESULT=PASS
+# ---- C04_first_tu_after_reset ----
+#    ok   input req opened
+#    ok   4 output beats observed
+#    ok   all beats saturate to 511
+#    ok   exactly one done
+# CASE C04_first_tu_after_reset RESULT=PASS
+# ---- C05_end_during_scrub ----
+#    ok   PRE: entered scrub window
+#    ok   PRE: req low at end time
+#    FAIL 4 output beats observed within limit
+#    ok   all beats zero
+#    FAIL exactly one done
+# CASE C05_end_during_scrub RESULT=FAIL
+# ---- C06_end_for_queued_unbound ----
+#    ok   PRE: first TU reached SLOT_OUT
+#    ok   PRE: second TU reached SLOT_OUT
+#    ok   PRE: descriptor queued and unbound
+#    ok   PRE: no un-ended active TU
+#    ok   first occupying TU drained
+#    ok   second occupying TU drained
+#    FAIL queued TU produced 4 beats after binding
+#    ok   queued TU output is zero
+#    FAIL three done pulses
+# CASE C06_end_for_queued_unbound RESULT=FAIL
+# ---- C07a_queue_full_push_with_bind ----
+#    ok   PRE: queue full
+#    ok   first TU drained
+#    ok   PRE: push landed on the same cycle as bind_event
+#    ok   queue full again after pop+push
+#    ok   second occupying TU drained
+#    FAIL bound TU3 produced 4 beats
+#    FAIL three done pulses
+#    ok   no protocol error on legal push
+# CASE C07a_queue_full_push_with_bind RESULT=FAIL
+# ---- C07b_queue_full_no_bind ----
+#    ok   PRE: queue full
+#    ok   queue still full
+#    ok   first occupying TU drained
+#    ok   second occupying TU drained
+#    FAIL head queued TU produced 4 beats
+#    FAIL three done pulses
+# CASE C07b_queue_full_no_bind RESULT=FAIL
+# ---- C08a_repeat_end_no_tu ----
+#    ok   input req opened
+#    ok   TU completed
+#    FAIL unowned end flagged
+# CASE C08a_repeat_end_no_tu RESULT=FAIL
+# ---- C08b_repeat_end_next_in_fill ----
+#    ok   TU1 req opened
+#    ok   TU1 reached SLOT_OUT
+#    ok   TU2 req opened (fill)
+#    ok   TU1 drained
+#    ok   TU2 drained
+#    ok   two done pulses
+# CASE C08b_repeat_end_next_in_fill RESULT=PASS
+# ---- C08c_repeat_end_next_in_scrub ----
+#    ok   TU1 req opened
+#    ok   TU1 reached SLOT_OUT
+#    ok   PRE: TU2 entered scrub
+#    ok   PRE: req low
+#    ok   TU1 drained
+#    FAIL TU2 drained
+#    FAIL two done pulses
+# CASE C08c_repeat_end_next_in_scrub RESULT=FAIL
+# ---- C09a_prev_computing_next_ends ----
+#    ok   TU1 req opened
+#    ok   PRE: TU1 in compute/output
+#    ok   TU2 req opened
+#    ok   TU1 drained
+#    ok   TU2 drained
+#    ok   two done pulses
+#    ok   no protocol error
+# CASE C09a_prev_computing_next_ends RESULT=PASS
+# ---- C09b_end_with_no_tu ----
+#    ok   PRE: no descriptor
+#    FAIL unowned end flagged
+# CASE C09b_end_with_no_tu RESULT=FAIL
+# ---- C10_end_on_last_scrub_cycle ----
+#    ok   PRE: reached last scrub cycle
+#    FAIL 4 output beats observed
+#    ok   all beats zero
+#    FAIL exactly one done
+# CASE C10_end_on_last_scrub_cycle RESULT=FAIL
+# ---- C11a_reset_with_pending ----
+#    ok   PRE: in scrub
+#    ok   reset cleared error state
+#    ok   post-reset TU admitted
+#    ok   post-reset TU produced 4 beats
+#    ok   post-reset data correct (no stale end)
+#    ok   exactly one done
+# CASE C11a_reset_with_pending RESULT=PASS
+# ---- C11b_two_zero_tus_after_req ----
+#    ok   TU1 req opened
+#    ok   TU1 drained
+#    ok   TU2 req opened
+#    ok   TU2 drained
+#    ok   two done pulses
+# CASE C11b_two_zero_tus_after_req RESULT=PASS
+# ---- C11c_two_zero_tus_first_early ----
+#    ok   PRE: TU1 in scrub
+#    FAIL TU1 drained
+#    ok   TU2 req opened
+#    ok   TU2 drained
+#    FAIL two done pulses
+# CASE C11c_two_zero_tus_first_early RESULT=FAIL
+# ---- C12_skip_ended_scrub_owner ----
+#    ok   PRE: slot0 occupied
+#    ok   PRE: A (slot1) in scrub
+#    ok   PRE: B queued and unbound
+#    ok   TU1 drained
+#    FAIL A produced 4 beats
+#    FAIL B produced 4 beats
+#    FAIL three done pulses
+# CASE C12_skip_ended_scrub_owner RESULT=FAIL
+# ---- C13_skip_ended_queue_head ----
+#    ok   PRE: both slots occupied
+#    ok   PRE: B1 queued
+#    ok   PRE: two entries queued
+#    ok   first occupying TU drained
+#    ok   second occupying TU drained
+#    FAIL B1 produced 4 beats
+#    FAIL B2 produced 4 beats
+#    FAIL four done pulses
+# CASE C13_skip_ended_queue_head RESULT=FAIL
+# END_ATTRIBUTION_TB pass=8 fail=11
+# END_ATTRIBUTION_RESULT=FAIL cases=11
+# ** Note: $finish    : C:/Users/Fine/Documents/Codex/its_accept_20261202011208/src/03_verification/tb/unified_its_end_attribution_tb.sv(614)
+#    Time: 229514 ns  Iteration: 1  Instance: /unified_its_end_attribution_tb
+# End time: 09:22:01 on Dec 02,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

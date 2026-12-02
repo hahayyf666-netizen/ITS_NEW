@@ -1,0 +1,25 @@
+{
+  "recovery": {
+    "paths_in_published_report": 100,
+    "worst_reported": {
+      "source": "reset_sync_q_reg[1]/C",
+      "destination": "u_dut/u_bounded_lfnst_engine/coeff_bundle_q_reg[289]/CLR",
+      "slack_ns": 0.01
+    },
+    "evidence": "physical/explore/report_timing_summary_postroute.rpt"
+  },
+  "removal": {
+    "paths_in_published_report": 100,
+    "worst_reported": {
+      "source": "reset_sync_q_reg[1]/C",
+      "destination": "u_dut/u_unified_p4_kernel/issue_desc_bundle_addr_q_reg[4]_rep__8_replica_2/CLR",
+      "slack_ns": 0.111
+    },
+    "evidence": "physical/explore/report_timing_hold_summary_postroute.rpt"
+  },
+  "external": {
+    "input_delay_defined": false,
+    "port": "rst_n",
+    "outside_signoff_scope": true
+  }
+}

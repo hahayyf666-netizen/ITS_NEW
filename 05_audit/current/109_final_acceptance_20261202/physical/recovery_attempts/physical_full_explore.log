@@ -1,0 +1,125 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Wed Dec  2 11:00:58 2026
+# Process ID         : 3016
+# Current directory  : C:/Users/Fine/Documents/Codex/its_accept_20261202011208
+# Command line       : vivado.exe -mode batch -source C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical_explore_inmemory.tcl -log C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical_full_explore\vivado.log -journal C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical_full_explore\vivado.jou
+# Log file           : C:/Users/Fine/Documents/Codex/its_accept_20261202011208/physical_full_explore/vivado.log
+# Journal file       : C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical_full_explore\vivado.jou
+# Running On         : Finesse
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26200
+# Processor Detail   : Intel(R) Core(TM) Ultra 5 225H
+# CPU Frequency      : 3686 MHz
+# CPU Physical cores : 14
+# CPU Logical cores  : 14
+# Host memory        : 16364 MB
+# Swap memory        : 21796 MB
+# Total Virtual      : 38161 MB
+# Available Virtual  : 13341 MB
+#-----------------------------------------------------------
+INFO: [Common 17-1239] XILINX_LOCAL_USER_DATA is set to 'C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical_full_explore_user'.
+source {C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical_explore_inmemory.tcl}
+# set report_hook_out $::env(STEP12F_R5E_DIAG_DIR)
+# set base_flow $::env(ITS_DIAG_BASE_TCL)
+# rename close_project close_project_its_report_original
+# proc close_project {args} {
+#     set out $::report_hook_out
+# set port [get_ports rst_n]
+# set q [get_pins -hier -quiet -regexp {.*reset_sync_q_reg\[1\]/Q$}]
+# set async [get_pins -hier -quiet -filter {REF_PIN_NAME == CLR || REF_PIN_NAME == PRE}]
+# set core [filter $async {NAME =~ "u_dut/*"}]
+# if {[llength $port] != 1 || [llength $q] != 1 || [llength $core] == 0} {
+#     error "Reset topology query failed: port=[llength $port] q=[llength $q] core=[llength $core]"
+# }
+# set result [open [file join $out RESET_TIMING_QUERY.txt] w]
+# puts $result "synchronizer_release_pin=$q"
+# puts $result "async_destination_pins=[llength $async]"
+# puts $result "dut_async_destination_pins=[llength $core]"
+# foreach {label from to} [list internal $q $core external $port $async] {
+#     foreach {kind delay} {recovery max removal min} {
+#         set name ${label}_${kind}
+#         report_timing -from $from -to $to -delay_type $delay -max_paths 10 -file [file join $out $name.rpt]
+#         set worst [get_timing_paths -quiet -from $from -to $to -delay_type $delay -max_paths 1]
+#         puts $result "${name}_path_count_query_max_1=[llength $worst]"
+#         if {[llength $worst]} {
+#             puts $result "${name}_worst_slack_ns=[get_property SLACK $worst]"
+#         }
+#     }
+# }
+# close $result
+# puts "ITS_RESET_QUERY_DONE"
+# 
+# if {1} {
+#     set reports $out
+#     report_utilization -file [file join $reports report_utilization_postroute.rpt]
+#     report_power -file [file join $reports report_power_postroute.rpt]
+#     report_exceptions -file [file join $reports report_exceptions_postroute.rpt]
+#     report_methodology -file [file join $reports report_methodology_postroute.rpt]
+# }
+# puts "ITS_PHY_AUDIT_RESULTS_COMPLETE"
+# 
+#     uplevel 1 [list close_project_its_report_original {*}$args]
+# }
+# source $base_flow
+## set script_dir [file dirname [info script]]
+## set root_dir   [file join $script_dir .. ..]
+## set default_dcp [file join $root_dir 05_audit current 59 p9_r5e_registered_neighbor_20260917_final step12f_registered_neighbor_postsynth.dcp]
+## set default_out [file join $root_dir 05_audit current 59 p9_r5e_registered_neighbor_20260917_diag_explore]
+## set dcp $default_dcp
+## set out_dir $default_out
+## if {[info exists ::env(STEP12F_R5E_DCP)] && $::env(STEP12F_R5E_DCP) ne ""} {
+##     set dcp $::env(STEP12F_R5E_DCP)
+## }
+## if {[info exists ::env(STEP12F_R5E_DIAG_DIR)] && $::env(STEP12F_R5E_DIAG_DIR) ne ""} {
+##     set out_dir $::env(STEP12F_R5E_DIAG_DIR)
+## }
+## file mkdir $out_dir
+## set_param general.maxThreads 4
+## puts "P9R5E_DIAG_START"
+P9R5E_DIAG_START
+## puts "VIVADO_VERSION=[version -short]"
+VIVADO_VERSION=2025.2
+## puts "MAX_THREADS=4"
+MAX_THREADS=4
+## puts "DCP=$dcp"
+DCP=C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical\step12f_registered_neighbor_postsynth.dcp
+## puts "PLACE_DIRECTIVE=Explore"
+PLACE_DIRECTIVE=Explore
+## puts "RESYNTHESIS=FORBIDDEN"
+RESYNTHESIS=FORBIDDEN
+## open_checkpoint $dcp
+Command: open_checkpoint {C:\Users\Fine\Documents\Codex\its_accept_20261202011208\physical\step12f_registered_neighbor_postsynth.dcp}
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.029 . Memory (MB): peak = 351.129 ; gain = 5.004
+INFO: [Device 21-403] Loading part xcku5p-ffvb676-2-e
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.313 . Memory (MB): peak = 1701.559 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 3941 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 8 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.153 . Memory (MB): peak = 1738.414 ; gain = 9.832
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.036 . Memory (MB): peak = 2289.875 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1196 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 320 instances
+  IBUF => IBUF (IBUFCTRL, INBUF): 2 instances
+  RAM256X1D => RAM256X1D (MUXF7(x4), MUXF8(x2), RAMD64E(x8)): 32 instances
+  RAM64M => RAM64M (RAMD64E(x4)): 320 instances
+  RAM64M8 => RAM64M8 (RAMD64E(x8)): 521 instances
+  RAM64X1D => RAM64X1D (RAMD64E(x2)): 1 instance 
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2025.2 (64-bit) build 6299465
+open_checkpoint: Time (s): cpu = 00:00:58 ; elapsed = 00:01:03 . Memory (MB): peak = 2289.875 ; gain = 1955.836
+## report_timing_summary -delay_type max -max_paths 100 -file [file join $out_dir report_timing_summary_open.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs

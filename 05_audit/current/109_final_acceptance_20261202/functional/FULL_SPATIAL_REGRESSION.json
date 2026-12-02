@@ -1,0 +1,81 @@
+{
+  "status": "PASS_FULL_SPATIAL_REPAIR_REGRESSION",
+  "reference": "PASS_NATIVE_VTM_FULL_SPATIAL_REFERENCE",
+  "reference_standard_cases": 369,
+  "reference_extra_cases": 298,
+  "reference_scalar_values": 352896,
+  "simulations": 6,
+  "records": [
+    {
+      "exit_code": 0,
+      "mode": "normal",
+      "test": "its_unified_submission_top_dc_full_tb",
+      "log_sha256": "224A034B57EB67BF0E200933D7238E7EF3A4D9350D3E03507F1ACA948A50CF60",
+      "pass_marker": "FULL_SPATIAL_DC_PASS cases=5"
+    },
+    {
+      "exit_code": 0,
+      "mode": "normal",
+      "test": "its_unified_submission_top_full_spatial_tb",
+      "log_sha256": "9A5569DE84B3DA67FB083A493DC7905ADF5C204BC16B779F6BB36E0B13E5C058",
+      "pass_marker": "FULL_SPATIAL_NUMERIC_PASS cases=298"
+    },
+    {
+      "exit_code": 0,
+      "mode": "normal",
+      "test": "its_unified_submission_top_full_spatial_contract_tb",
+      "log_sha256": "1466E103559C43A5E2E8E7AA828CD096F38A0ECD0565DDDAC8CC2C54B06D98F5",
+      "pass_marker": "FULL_SPATIAL_CONTRACT_PASS mixed_tus=8 boundary_stalls=8 final_stalls=8 reset_cases=4"
+    },
+    {
+      "exit_code": 0,
+      "mode": "synthesis",
+      "test": "its_unified_submission_top_dc_full_tb",
+      "log_sha256": "103010545A4F13E430CD7EA129AD675BDAD4F36ABABE74EBBC110ACACE937027",
+      "pass_marker": "FULL_SPATIAL_DC_PASS cases=5"
+    },
+    {
+      "exit_code": 0,
+      "mode": "synthesis",
+      "test": "its_unified_submission_top_full_spatial_tb",
+      "log_sha256": "068F4DB9EBB6ADECA4AB2BF1183C59B1692EAA1C8BEA1D0BD4167D0B4DF5E06F",
+      "pass_marker": "FULL_SPATIAL_NUMERIC_PASS cases=298"
+    },
+    {
+      "exit_code": 0,
+      "mode": "synthesis",
+      "test": "its_unified_submission_top_full_spatial_contract_tb",
+      "log_sha256": "CD511183212425412A0F5066CE4144E7A8C0549D162CCD58400EC20BEF465C61",
+      "pass_marker": "FULL_SPATIAL_CONTRACT_PASS mixed_tus=8 boundary_stalls=8 final_stalls=8 reset_cases=4"
+    }
+  ],
+  "baseline_negative_control": "EXPECTED_FAIL_DETECTED",
+  "official_equivalence": "NOT_PROVEN",
+  "source_commit": "ac70ed5d0f699c11de8cd907ed7903843ae7421b",
+  "source_files": [
+    {
+      "path": "02_rtl/rtl/its_simple_ram.sv",
+      "sha256": "DD842C57DEABDF3AD3C75DC038A70CBB871E2D3B725D3108597B58846947845D"
+    },
+    {
+      "path": "02_rtl/rtl/its_input_cache_bank.sv",
+      "sha256": "2476D5FBC1D3663515137F8768EC7F16A689B3150E4527D78B5743DF3E7A05D7"
+    },
+    {
+      "path": "02_rtl/rtl/unified_p4_kernel.sv",
+      "sha256": "AB79E6AF55F42E76B9B56E86C628E57A93F477E40DDF21F7298DDB25D4541064"
+    },
+    {
+      "path": "02_rtl/rtl/bounded_lfnst_engine.sv",
+      "sha256": "560408512493C838A7F40D4D4EF8E5D1594FFD63F4E0A247E56473C225D9BF78"
+    },
+    {
+      "path": "02_rtl/rtl/unified_its_wrapper.sv",
+      "sha256": "1F5A051D42DC2784F9A1F9DCC66B3900E6EF556F2E1B49D32FF800808051EEFD"
+    },
+    {
+      "path": "02_rtl/rtl/its_unified_submission_top.sv",
+      "sha256": "39CAF8E3BBA2992FFAD8C2407F9AD10341E2AA8C03EA0A07F5C0A0E6744436D1"
+    }
+  ]
+}

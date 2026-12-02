@@ -1,0 +1,42 @@
+# vsim -c work.end_attribution_barrier_queue_tb -l simulation.log -do "run.do" 
+# Start time: 09:21:57 on Dec 02,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.end_attribution_barrier_queue_tb(fast)
+# do run.do
+# ---- S04_full_queue_pop_push_end_after_commit_barrier ----
+#    ok   A occupies slot0
+#    ok   B filling slot1
+#    ok   C and D fill descriptor queue
+#    ok   first three A beats
+#    ok   A final output and B final input accepted
+#    FAIL commit barrier delays binding exactly at pending write
+#    FAIL binding resumes after commit with full queue
+# COVER_BIND_RESUME resumed=0
+#    FAIL full queue accepts E while C binds and receives end
+#    ok   D and E remain queued
+#    FAIL older B first
+#    FAIL C zero output
+#    ok   D zero output
+#    ok   new E remains open, did not inherit old end
+#    ok   E nonzero output
+#    ok   five TUs in order
+#    ok   no error for legal full-queue replacement
+# CASE S04_full_queue_pop_push_end_after_commit_barrier RESULT=FAIL
+# ** Note: $finish    : C:/Users/Fine/Documents/Codex/its_accept_20261202011208/src/03_verification/tb/end_attribution_barrier_queue_tb.sv(235)
+#    Time: 10970 ns  Iteration: 1  Instance: /end_attribution_barrier_queue_tb
+# End time: 09:21:58 on Dec 02,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

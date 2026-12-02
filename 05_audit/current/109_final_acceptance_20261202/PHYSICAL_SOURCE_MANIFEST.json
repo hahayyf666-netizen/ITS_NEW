@@ -1,0 +1,44 @@
+{
+  "source_commit": "ac70ed5d0f699c11de8cd907ed7903843ae7421b",
+  "files": {
+    "02_rtl/rtl/unified_its_wrapper.sv": "1f5a051d42dc2784f9a1f9dcc66b3900e6ef556f2e1b49d32ff800808051eefd",
+    "02_rtl/rtl/unified_p4_kernel.sv": "ab79e6af55f42e76b9b56e86c628e57a93f477e40ddf21f7298ddb25d4541064",
+    "02_rtl/rtl/bounded_lfnst_engine.sv": "560408512493c838a7f40d4d4ef8e5d1594ffd63f4e0a247e56473c225d9bf78",
+    "02_rtl/rtl/its_simple_ram.sv": "dd842c57deabdf3ad3c75dc038a70cbb871e2d3b725d3108597b58846947845d",
+    "02_rtl/rtl/its_input_cache_bank.sv": "2476d5fbc1d3663515137f8768ec7f16a689b3150e4527d78b5743df3e7a05d7",
+    "02_rtl/rtl/step12f_registered_neighbor_harness.sv": "bb6bee87957e2e399461184aee0f054b2ef070f51426605719025623d67806a3",
+    "02_rtl/rtl/rom_coeffs.hex": "0063e92d212c6cd6116295928f1902d8c80b3335b36250d5ee18c13c0bde9d53",
+    "02_rtl/rtl/lfnst_coeffs.hex": "4afbaf5237afbcdbc51048e0f43bafe2dd0cc0a95173ba49a1cf8134a5d06f2c",
+    "02_rtl/rtl/lfnst_packed_coeffs.hex": "25ade6effd2e51709c3c9bfe3eb92b341bbce00826390516ab98cf59865e63b5",
+    "03_verification/sim/rom_coeffs.hex": "0063e92d212c6cd6116295928f1902d8c80b3335b36250d5ee18c13c0bde9d53",
+    "03_verification/sim/lfnst_coeffs.hex": "4afbaf5237afbcdbc51048e0f43bafe2dd0cc0a95173ba49a1cf8134a5d06f2c",
+    "03_verification/sim/lfnst_packed_coeffs.hex": "25ade6effd2e51709c3c9bfe3eb92b341bbce00826390516ab98cf59865e63b5",
+    "03_verification/vivado/step12f_registered_neighbor_2ns.xdc": "346e4d1baa867fd7f16e8474fc3e903b3616633450f487ab168383bae38a3786",
+    "03_verification/vivado/run_step12f_registered_neighbor.tcl": "33e7ac2dbd4bbfd5e25470507a8417c2e7426f175270099a696945ef0d0f501c",
+    "03_verification/vivado/run_step12f_registered_neighbor.ps1": "1dfd6b6f3c9f7fc7f636e79b23352f6339d06e7dd4904df8825ddb2697123c60",
+    "03_verification/vivado/run_step12f_registered_neighbor_impl_diag.tcl": "9b42a94880dd27711a8e4a98a20092e9beb669daba28874823d9425737252447"
+  },
+  "actual_checkout_bytes_verified_after_route": true,
+  "top": "step12f_registered_neighbor_harness",
+  "part": "xcku5p-ffvb676-2-e",
+  "run_modes": {
+    "default": "ExtraNetDelay_high/AggressiveFanoutOpt/NoTimingRelaxation",
+    "chosen_core_timing": "Explore/Explore/NoTimingRelaxation"
+  },
+  "period_ns": 2.0,
+  "vivado_version": "2025.2",
+  "checkpoints": {
+    "common_postsynth": {
+      "sha256": "232bea9bf9a59a7ddb733a2ee1679a8338915735cd9b409aba93d43188d68b2e",
+      "bytes": 33002552
+    },
+    "default_postroute": {
+      "sha256": "f614a759ea6fd1dd5cf6ad3caf5a4968e265f0afd24ed632db5beab206b79f43",
+      "bytes": 52423805
+    },
+    "explore_postroute": {
+      "sha256": "43832d746a8d5a9b118487b279a795c4e14f14937f7f00fa646eff6486ecc62f",
+      "bytes": 25224500
+    }
+  }
+}

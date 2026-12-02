@@ -1,0 +1,617 @@
+{
+  "schema": "step12f.coverage.modelsim_run.v1",
+  "status": "PASS",
+  "simulator": "ModelSim SE-64 2020.4",
+  "simulator_path": "D:\\software\\Modelsim\\win64\\vsim.exe",
+  "license_path": "D:/software/Modelsim/LICENSE.TXT",
+  "work_root": "C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim",
+  "source_hashes": {
+    "its_simple_ram": "DD842C57DEABDF3AD3C75DC038A70CBB871E2D3B725D3108597B58846947845D",
+    "its_input_cache_bank": "2476D5FBC1D3663515137F8768EC7F16A689B3150E4527D78B5743DF3E7A05D7",
+    "unified_p4_kernel": "AB79E6AF55F42E76B9B56E86C628E57A93F477E40DDF21F7298DDB25D4541064",
+    "bounded_lfnst_engine": "560408512493C838A7F40D4D4EF8E5D1594FFD63F4E0A247E56473C225D9BF78",
+    "bounded_lfnst_engine_tb": "EC7BF615953BE5752D30404A6316D845952E3913826600E33254051C161B4907",
+    "lfnst_vector_generator": "ADD837D074661444078A1342F0C614BD01CFBDB08B983AC706DA9002B246EB55",
+    "lfnst_wrapper_vector_generator": "05250C34586CB0DD1425F7ED6253BD7273A51CA42604552BBA3BFAF9F3CBC243",
+    "unified_its_wrapper": "1F5A051D42DC2784F9A1F9DCC66B3900E6EF556F2E1B49D32FF800808051EEFD",
+    "its_unified_submission_top": "39CAF8E3BBA2992FFAD8C2407F9AD10341E2AA8C03EA0A07F5C0A0E6744436D1",
+    "gate_b_tb": "85A466EC07F195D5C1788A30A400957C237174BA77A3B9705DE520031CC3E198",
+    "gate_b_throughput_tb": "793C6997C499ED40A91A8B9986BBA12958DDB967D06E550DA5CC204457CEEDD6",
+    "gate_f_throughput_tb": "E9CFBFF26BA6003017C5C69FB2ED563CB0448BB509759DA86E716023B274D180",
+    "gate_c_smoke_tb": "37E4D5D62AA4A9DFB592D763338D58FD33E419FC3337427F5A4BD85F46E0E2C9",
+    "p3_vwrite_tb": "66ABDAD10AB9370CA50574A35A7567905CA89A771CD3D7F631C318A7592EA643",
+    "p4_stage0_tb": "1D7FA2BC9B4C7936D508CB79B30E97A7A6DEF7A267A8C9DA029C6A88B7036722",
+    "p4_fifo_payload_reset_tb": "04268398C3637DB038D5DD6A9EE85876211BF331BE562635BCA81E337EA6157C",
+    "gate_c_numeric_tb": "058A530E8C17ACBA2A453A676A6CBE92BC7B3463C68B38245F2ADF279B636514",
+    "sat10_adapter_tb": "F71E276160F07BC7E610BDEB3D1B175C901FEF32420DE24D443E3AE10114A082",
+    "sat10_wrapper_tb": "FE308E126DC329540F9F64A97E1BF994B9F3C5897C58EA5500D7748C972C2B8C",
+    "hread_raw_capture_tb": "7089BD5DCCF547E37E3730944E8590B92CD13A198CC777F99373B1BDED256382",
+    "primary_v_return_tb": "A619CD625936B8B7D06A5FE494C4E73203226B0B1C4E96A5855CAF8EEC3DBBE3",
+    "sat10_submission_top_tb": "BDFE7C57B05CA37350C5B4698EACBC53E510A0EEE117BE6A98B4FC00A1173A54",
+    "submission_top_numeric_tb": "6BFE870EEE371B7DA4C639C2F2B3A3ABDF60076A57FF127CAC0A44CF2B62BAE9",
+    "submission_top_protocol_tb": "3CC0A5BFA405A81DEEA3373F0EF389AE38CEDFB1BCA244D3BFCF412626161F92"
+  },
+  "vector_sets": {
+    "gate_b": {
+      "cases": 156,
+      "one_d_modes": 13,
+      "stages": 2,
+      "patterns_per_stage": 6,
+      "throughput_modes_legacy": 7,
+      "throughput_modes_full": 13
+    },
+    "gate_c": {
+      "cases": 369,
+      "beats": 45636,
+      "tuple_source": "05_audit/current/27/step12d_engineering/LEGAL_TRANSFORM_MATRIX.json",
+      "includes_lfnst": true,
+      "includes_rectangles": true,
+      "sparse_inputs": true,
+      "output_adapter": "SAT10",
+      "backpressure": true
+    },
+    "lfnst_specialty": {
+      "engine_cases": 1088,
+      "engine_basis_cases": 1024,
+      "wrapper_cases": 388,
+      "wrapper_beats": 6724,
+      "all_gather_terms": true,
+      "all_set_index": true
+    }
+  },
+  "runs": [
+    {
+      "mode": "normal",
+      "compile": "PASS",
+      "gate_b_kernel_numeric": "PASS_156_CASES",
+      "gate_b_vector_ii_legacy": "PASS_7_MODES",
+      "gate_f_vector_ii": "PASS_13_MODES",
+      "gate_c_wrapper_smoke": "PASS",
+      "p3_vwrite_contract": "PASS",
+      "p4_stage0_issue_contract": "PASS_16_N4_VECTORS_SLOT_RELEASE",
+      "p4_fifo_payload_reset": "PASS_INFLIGHT_AND_QUEUED_RESET_NO_STALE_OUTPUT",
+      "gate_c_wrapper_numeric": "PASS_369_CASES",
+      "sat10_adapter_exhaustive": "PASS_65536_VALUES",
+      "sat10_wrapper_boundary": "PASS_5_CASES_24_BEATS_LFNST_GRID_REINIT",
+      "hread_raw_capture": "PASS_ORDERED_PAYLOAD_METADATA_AND_REAL_STALL",
+      "primary_v_return_credit": "PASS_DEPTH_4_REAL_STALL_ORDERED_64_BEATS_REQUEST_II1",
+      "sat10_submission_top": "PASS_2_TUS_8_BEATS_MIN_8_REAL_PENDING_STALL_CYCLES",
+      "submission_top_full_gate_c": "PASS_369_CASES_45636_BEATS",
+      "submission_top_lfnst_specialty": "PASS_388_CASES_6724_BEATS",
+      "submission_top_protocol": "PASS_END_MARKERS_RESET_INPUT_GAPS_ILLEGAL_STICKY",
+      "lfnst_engine_specialty": "PASS_1088_CASES",
+      "lfnst_wrapper_specialty": "PASS_388_CASES",
+      "gate_c_beats": 45636,
+      "logs": [
+        {
+          "name": "compile.log",
+          "sha256": "1B3D07B64E96DF5DAD70658785C2E03E811ABD1CE9D5F4504B5911C4B475C50D"
+        },
+        {
+          "name": "gate_b_kernel_numeric.log",
+          "sha256": "34A85600CDF5BFBD0592A2A2A095ED7D6C20AFD711EE33BF5D77F40A628E1F4D"
+        },
+        {
+          "name": "gate_b_vector_ii.log",
+          "sha256": "D81777F64234E27E37D4A8FF30982BE91B8485B381E20B537F216557B7F21031"
+        },
+        {
+          "name": "gate_f_vector_ii.log",
+          "sha256": "B752481090F6AA07E7257E04FDE1EE36616E66173762B7D9F834E9140246BC0A"
+        },
+        {
+          "name": "gate_c_wrapper_smoke.log",
+          "sha256": "3CF823A5784F77F9377D975FB94F3232258011C5EC1694030AA12FF185670E1B"
+        },
+        {
+          "name": "p3_vwrite_contract.log",
+          "sha256": "11494ACC60014FF8D470D4F03B1F3DEB2C7818DC2D34295377D3DB3B2A493582"
+        },
+        {
+          "name": "p4_stage0_issue_contract.log",
+          "sha256": "BE3385218A8DAC52A4C0487B362CB88F10D23D9182A3B89346A37654A8EB5E03"
+        },
+        {
+          "name": "p4_fifo_payload_reset.log",
+          "sha256": "2AB19662763C87C16E6605FD3B439BE528037B82BF1488B14BDF3DA1B2501549"
+        },
+        {
+          "name": "gate_c_wrapper_numeric.log",
+          "sha256": "06068571C01682865BF4DC19FBF0FE7483127DCF2D2F38A4CE2C631DE02193A6"
+        },
+        {
+          "name": "sat10_adapter_exhaustive.log",
+          "sha256": "7E230AA57F823D1A5C247C435FF322CDD3C038536749946A2E7C091579A40C7B"
+        },
+        {
+          "name": "sat10_wrapper_boundary.log",
+          "sha256": "9AD5FF6A961C5D0730ECFBF2816317489972B8A5793C9D848CB84732E300F5B7"
+        },
+        {
+          "name": "hread_raw_capture.log",
+          "sha256": "0225BF415ED294AD0560F56BE17EC18C227A35872FE4220BBEE5738E8F855902"
+        },
+        {
+          "name": "primary_v_return_credit.log",
+          "sha256": "94189E8C5ED9817B9D4D26A0E834EE32420FB84F646D6BDC361CE22D0DA7B12D"
+        },
+        {
+          "name": "sat10_submission_top.log",
+          "sha256": "3BBAAC9855A4D35D1F4F943104AE7A69C2E34D38F6427A1A841DEA3BE5353F04"
+        },
+        {
+          "name": "submission_top_full_gate_c.log",
+          "sha256": "EA3E5EB5ED05A28E81B70E368493DD8BC566A28062C75C6052A5859F841CB38D"
+        },
+        {
+          "name": "submission_top_lfnst_specialty.log",
+          "sha256": "4384673432298BB9CD135A92A55E0D4AF45D3E07A2D8D8189A1BD0651F6F0093"
+        },
+        {
+          "name": "submission_top_protocol.log",
+          "sha256": "3EFBB7FFA7A7F772175851561363FBA10663CF150E0AEE3724F107E7040E5510"
+        },
+        {
+          "name": "lfnst_engine_specialty.log",
+          "sha256": "073CE785F2B86CBFDE65194ED82961A81EAE929EB6DAEDEEDB07996795DB58C2"
+        },
+        {
+          "name": "lfnst_wrapper_specialty.log",
+          "sha256": "5123C0057F974E4B7A071B0E1FDC21C9F7AF332B18453857D9063C131A909F7D"
+        }
+      ]
+    },
+    {
+      "mode": "synthesis",
+      "compile": "PASS",
+      "gate_b_kernel_numeric": "PASS_156_CASES",
+      "gate_b_vector_ii_legacy": "PASS_7_MODES",
+      "gate_f_vector_ii": "PASS_13_MODES",
+      "gate_c_wrapper_smoke": "PASS",
+      "p3_vwrite_contract": "PASS",
+      "p4_stage0_issue_contract": "PASS_16_N4_VECTORS_SLOT_RELEASE",
+      "p4_fifo_payload_reset": "PASS_INFLIGHT_AND_QUEUED_RESET_NO_STALE_OUTPUT",
+      "gate_c_wrapper_numeric": "PASS_369_CASES",
+      "sat10_adapter_exhaustive": "PASS_65536_VALUES",
+      "sat10_wrapper_boundary": "PASS_5_CASES_24_BEATS_LFNST_GRID_REINIT",
+      "hread_raw_capture": "PASS_ORDERED_PAYLOAD_METADATA_AND_REAL_STALL",
+      "primary_v_return_credit": "PASS_DEPTH_4_REAL_STALL_ORDERED_64_BEATS_REQUEST_II1",
+      "sat10_submission_top": "PASS_2_TUS_8_BEATS_MIN_8_REAL_PENDING_STALL_CYCLES",
+      "submission_top_full_gate_c": "PASS_369_CASES_45636_BEATS",
+      "submission_top_lfnst_specialty": "PASS_388_CASES_6724_BEATS",
+      "submission_top_protocol": "PASS_END_MARKERS_RESET_INPUT_GAPS_ILLEGAL_STICKY",
+      "lfnst_engine_specialty": "PASS_1088_CASES",
+      "lfnst_wrapper_specialty": "PASS_388_CASES",
+      "gate_c_beats": 45636,
+      "logs": [
+        {
+          "name": "compile.log",
+          "sha256": "D539F696E7D1984B95E61852FB0753ACDAF6FE17E7E6381700E00BBC91A29ECB"
+        },
+        {
+          "name": "gate_b_kernel_numeric.log",
+          "sha256": "DB30CD7D015E2477325D0B791177EE2FB9284A843BA4F88C1E08664BF2A8CC38"
+        },
+        {
+          "name": "gate_b_vector_ii.log",
+          "sha256": "A4A0561B3233211BA4CC562D24368B2950B31CF91787EEF4D50CDE8513EEFB59"
+        },
+        {
+          "name": "gate_f_vector_ii.log",
+          "sha256": "F7F618DDDE4B7D5110B484314620C18619F063A3B0C6E8AC4517B9F1F0B551DC"
+        },
+        {
+          "name": "gate_c_wrapper_smoke.log",
+          "sha256": "65BC3D5B94258C3B66A179E418494BFB5E485DF143D15604931BE6134E1564EE"
+        },
+        {
+          "name": "p3_vwrite_contract.log",
+          "sha256": "221C5C7814F6F785CB00F9DCF8BC73A723CEA1F57B9EC557547A1DC67EFF383D"
+        },
+        {
+          "name": "p4_stage0_issue_contract.log",
+          "sha256": "CD14595DAFC659E6A8AD272FF7426E19B423CA0008DB86F72B66E8E9EA1CABD5"
+        },
+        {
+          "name": "p4_fifo_payload_reset.log",
+          "sha256": "0A1832E824669B8846E832548E300D31727BA3B2769EDB41D04A754A705EA787"
+        },
+        {
+          "name": "gate_c_wrapper_numeric.log",
+          "sha256": "A9A72FCDE3A414BF6B536DC4ADF2FCBA311D3BFE8D9376C8057DCBBFE8946B10"
+        },
+        {
+          "name": "sat10_adapter_exhaustive.log",
+          "sha256": "F72AE26E3F1C667CB763FF762AD18B63AFFC18270145332040B3AA52A691F9FB"
+        },
+        {
+          "name": "sat10_wrapper_boundary.log",
+          "sha256": "719519D9D4AED1CD381A1100B1187F37418AADEE0394071517B3BB1FB297DD80"
+        },
+        {
+          "name": "hread_raw_capture.log",
+          "sha256": "D857BC189C0FC581EFC91E5772D9F0868C2F7463AAAFB4EFEC2C0A39232955DD"
+        },
+        {
+          "name": "primary_v_return_credit.log",
+          "sha256": "3877762651C1BAEC8636A2275F3492894063B87A7FB197BDBC33E359997B6B7C"
+        },
+        {
+          "name": "sat10_submission_top.log",
+          "sha256": "78B4CF6EB0BBB99FBB97229320F9EDACACD2BDEEFBF7D01B3080F346DD9AA2BD"
+        },
+        {
+          "name": "submission_top_full_gate_c.log",
+          "sha256": "6EFE913CC05C59E27CCA571270EF39FFAA39A9B5293F65258B1B498BAAAE631B"
+        },
+        {
+          "name": "submission_top_lfnst_specialty.log",
+          "sha256": "1B6471E35C0C98A243DE428F153A032911A3DFA9CB1FDBD3E69C1D38E3F2EEAA"
+        },
+        {
+          "name": "submission_top_protocol.log",
+          "sha256": "CFC8CA4507BC2B0F6D67C90660A4F7418AB8D32AB302D3C492381BCB58A599FC"
+        },
+        {
+          "name": "lfnst_engine_specialty.log",
+          "sha256": "F8473FD974AFCD818FB00C36D93C614A5B4DE92966765D3ECE0B96FB500AB204"
+        },
+        {
+          "name": "lfnst_wrapper_specialty.log",
+          "sha256": "46A87FFAEDDC0B42B83F8B6D89D3089F2621598DBCD2365C81AEA576D9F90F2F"
+        }
+      ]
+    }
+  ],
+  "profile": {
+    "name": "contest_engineering_vtm10_sat10_v2",
+    "adapter": "SAT10",
+    "decision_class": "PROVISIONAL_ENGINEERING_DECISION",
+    "official_equivalence": "NOT_PROVEN",
+    "source": "C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\step12d_engineering\\profiles\\contest_engineering_vtm10_sat10_v2.json",
+    "sha256": "FEA3ACB18C5C35EB0FD8A8DBF533C3A6BE7536BCC8EF5FDB87135DF512643746"
+  },
+  "tested_source_commit": "ac70ed5d0f699c11de8cd907ed7903843ae7421b",
+  "compile_records": [
+    {
+      "mode": "normal",
+      "command": "\"D:\\software\\Modelsim\\win64\\vlog.exe\" -sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\its_simple_ram.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\its_input_cache_bank.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\unified_p4_kernel.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\bounded_lfnst_engine.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\unified_its_wrapper.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\its_unified_submission_top.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_numeric_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_throughput_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_throughput_full_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_wrapper_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_wrapper_p3_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_p4_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_fifo_payload_reset_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_wrapper_numeric_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_final_adapter_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_sat10_wrapper_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_hread_raw_capture_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_primary_v_return_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\its_unified_submission_top_sat10_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\its_unified_submission_top_numeric_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\its_unified_submission_top_protocol_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\bounded_lfnst_engine_tb.sv -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\compile.log",
+      "exit_code": 0,
+      "log": "compile.log",
+      "log_sha256": "1B3D07B64E96DF5DAD70658785C2E03E811ABD1CE9D5F4504B5911C4B475C50D"
+    },
+    {
+      "mode": "synthesis",
+      "command": "\"D:\\software\\Modelsim\\win64\\vlog.exe\" -sv +define+SYNTHESIS C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\its_simple_ram.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\its_input_cache_bank.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\unified_p4_kernel.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\bounded_lfnst_engine.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\unified_its_wrapper.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\02_rtl\\rtl\\its_unified_submission_top.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_numeric_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_throughput_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_throughput_full_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_wrapper_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_wrapper_p3_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_kernel_p4_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_p4_fifo_payload_reset_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_wrapper_numeric_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_final_adapter_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_sat10_wrapper_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_hread_raw_capture_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\unified_its_primary_v_return_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\its_unified_submission_top_sat10_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\its_unified_submission_top_numeric_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\its_unified_submission_top_protocol_tb.sv C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\src\\03_verification\\tb\\bounded_lfnst_engine_tb.sv -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\compile.log",
+      "exit_code": 0,
+      "log": "compile.log",
+      "log_sha256": "D539F696E7D1984B95E61852FB0753ACDAF6FE17E7E6381700E00BBC91A29ECB"
+    }
+  ],
+  "command_records": [
+    {
+      "mode": "normal",
+      "design": "unified_p4_kernel_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_numeric_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\gate_b_kernel_numeric.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_b_kernel_numeric.log",
+      "log_sha256": "34A85600CDF5BFBD0592A2A2A095ED7D6C20AFD711EE33BF5D77F40A628E1F4D",
+      "pass_marker": "GATE_B_NUMERIC_TB_PASS cases=156"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_p4_kernel_throughput_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_throughput_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\gate_b_vector_ii.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_b_vector_ii.log",
+      "log_sha256": "D81777F64234E27E37D4A8FF30982BE91B8485B381E20B537F216557B7F21031",
+      "pass_marker": "GATE_B_VECTOR_II_TB_PASS modes=7"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_p4_kernel_throughput_full_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_throughput_full_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\gate_f_vector_ii.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_f_vector_ii.log",
+      "log_sha256": "B752481090F6AA07E7257E04FDE1EE36616E66173762B7D9F834E9140246BC0A",
+      "pass_marker": "GATE_F_VECTOR_II_TB_PASS modes=13"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_wrapper_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\gate_c_wrapper_smoke.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_c_wrapper_smoke.log",
+      "log_sha256": "3CF823A5784F77F9377D975FB94F3232258011C5EC1694030AA12FF185670E1B",
+      "pass_marker": "GATE_C_WRAPPER_TB_PASS beats=16/16 done=1/1"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_wrapper_p3_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_p3_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\p3_vwrite_contract.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "p3_vwrite_contract.log",
+      "log_sha256": "11494ACC60014FF8D470D4F03B1F3DEB2C7818DC2D34295377D3DB3B2A493582",
+      "pass_marker": "P3_VWRITE_TB_PASS"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_p4_kernel_p4_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_p4_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\p4_stage0_issue_contract.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "p4_stage0_issue_contract.log",
+      "log_sha256": "BE3385218A8DAC52A4C0487B362CB88F10D23D9182A3B89346A37654A8EB5E03",
+      "pass_marker": "GATE_F_P4_STAGE0_TB_PASS vectors=16 descriptors=16 captures=16 releases=16"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_p4_fifo_payload_reset_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_fifo_payload_reset_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\p4_fifo_payload_reset.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "p4_fifo_payload_reset.log",
+      "log_sha256": "2AB19662763C87C16E6605FD3B439BE528037B82BF1488B14BDF3DA1B2501549",
+      "pass_marker": "P4_FIFO_PAYLOAD_RESET_PASS inflight_reset=1 queued_nonzero_reset=1 stale_outputs=0"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_wrapper_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_numeric_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\gate_c_wrapper_numeric.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_c_wrapper_numeric.log",
+      "log_sha256": "06068571C01682865BF4DC19FBF0FE7483127DCF2D2F38A4CE2C631DE02193A6",
+      "pass_marker": "GATE_C_NUMERIC_TB_PASS cases=369"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_final_adapter_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_final_adapter_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\sat10_adapter_exhaustive.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "sat10_adapter_exhaustive.log",
+      "log_sha256": "7E230AA57F823D1A5C247C435FF322CDD3C038536749946A2E7C091579A40C7B",
+      "pass_marker": "SAT10_ADAPTER_EXHAUSTIVE_PASS values=65536"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_sat10_wrapper_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_sat10_wrapper_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\sat10_wrapper_boundary.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "sat10_wrapper_boundary.log",
+      "log_sha256": "9AD5FF6A961C5D0730ECFBF2816317489972B8A5793C9D848CB84732E300F5B7",
+      "pass_marker": "SAT10_WRAPPER_BOUNDARY_PASS cases=5 beats=24 grid_init=2 stale_payload=1"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_hread_raw_capture_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_hread_raw_capture_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\hread_raw_capture.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "hread_raw_capture.log",
+      "log_sha256": "0225BF415ED294AD0560F56BE17EC18C227A35872FE4220BBEE5738E8F855902",
+      "pass_marker": "H_READ_RAW_CAPTURE_PASS"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_primary_v_return_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_primary_v_return_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\primary_v_return_credit.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "primary_v_return_credit.log",
+      "log_sha256": "94189E8C5ED9817B9D4D26A0E834EE32420FB84F646D6BDC361CE22D0DA7B12D",
+      "pass_marker": "PRIMARY_V_RETURN_PASS outstanding_depth=4 real_stall_cycles=8 beats=64 done=1 request_ii_pairs=3"
+    },
+    {
+      "mode": "normal",
+      "design": "its_unified_submission_top_sat10_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_sat10_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\sat10_submission_top.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "sat10_submission_top.log",
+      "log_sha256": "3BBAAC9855A4D35D1F4F943104AE7A69C2E34D38F6427A1A841DEA3BE5353F04",
+      "pass_marker": "SAT10_SUBMISSION_TOP_PASS tus=2 beats=8 done=2"
+    },
+    {
+      "mode": "normal",
+      "design": "its_unified_submission_top_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_numeric_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\submission_top_full_gate_c.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "submission_top_full_gate_c.log",
+      "log_sha256": "EA3E5EB5ED05A28E81B70E368493DD8BC566A28062C75C6052A5859F841CB38D",
+      "pass_marker": "SUBMISSION_TOP_NUMERIC_PASS cases=369 beats=45636"
+    },
+    {
+      "mode": "normal",
+      "design": "its_unified_submission_top_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_numeric_tb -gVECTOR_FILE=lfnst_wrapper_vectors.txt -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\submission_top_lfnst_specialty.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "submission_top_lfnst_specialty.log",
+      "log_sha256": "4384673432298BB9CD135A92A55E0D4AF45D3E07A2D8D8189A1BD0651F6F0093",
+      "pass_marker": "SUBMISSION_TOP_NUMERIC_PASS cases=388 beats=6724"
+    },
+    {
+      "mode": "normal",
+      "design": "its_unified_submission_top_protocol_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_protocol_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\submission_top_protocol.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "submission_top_protocol.log",
+      "log_sha256": "3EFBB7FFA7A7F772175851561363FBA10663CF150E0AEE3724F107E7040E5510",
+      "pass_marker": "SUBMISSION_TOP_PROTOCOL_PASS end_empty=1 end_commit=1 final_same_edge=1 reset_inflight=1 input_gaps=1 illegal_sticky=1"
+    },
+    {
+      "mode": "normal",
+      "design": "bounded_lfnst_engine_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.bounded_lfnst_engine_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\lfnst_engine_specialty.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "lfnst_engine_specialty.log",
+      "log_sha256": "073CE785F2B86CBFDE65194ED82961A81EAE929EB6DAEDEEDB07996795DB58C2",
+      "pass_marker": "LFNST_ENGINE_TB_PASS cases=1088"
+    },
+    {
+      "mode": "normal",
+      "design": "unified_its_wrapper_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_numeric_tb -gVECTOR_FILE=lfnst_wrapper_vectors.txt -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\normal\\lfnst_wrapper_specialty.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "lfnst_wrapper_specialty.log",
+      "log_sha256": "5123C0057F974E4B7A071B0E1FDC21C9F7AF332B18453857D9063C131A909F7D",
+      "pass_marker": "GATE_C_NUMERIC_TB_PASS cases=388"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_p4_kernel_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_numeric_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\gate_b_kernel_numeric.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_b_kernel_numeric.log",
+      "log_sha256": "DB30CD7D015E2477325D0B791177EE2FB9284A843BA4F88C1E08664BF2A8CC38",
+      "pass_marker": "GATE_B_NUMERIC_TB_PASS cases=156"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_p4_kernel_throughput_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_throughput_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\gate_b_vector_ii.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_b_vector_ii.log",
+      "log_sha256": "A4A0561B3233211BA4CC562D24368B2950B31CF91787EEF4D50CDE8513EEFB59",
+      "pass_marker": "GATE_B_VECTOR_II_TB_PASS modes=7"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_p4_kernel_throughput_full_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_throughput_full_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\gate_f_vector_ii.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_f_vector_ii.log",
+      "log_sha256": "F7F618DDDE4B7D5110B484314620C18619F063A3B0C6E8AC4517B9F1F0B551DC",
+      "pass_marker": "GATE_F_VECTOR_II_TB_PASS modes=13"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_wrapper_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\gate_c_wrapper_smoke.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_c_wrapper_smoke.log",
+      "log_sha256": "65BC3D5B94258C3B66A179E418494BFB5E485DF143D15604931BE6134E1564EE",
+      "pass_marker": "GATE_C_WRAPPER_TB_PASS beats=16/16 done=1/1"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_wrapper_p3_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_p3_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\p3_vwrite_contract.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "p3_vwrite_contract.log",
+      "log_sha256": "221C5C7814F6F785CB00F9DCF8BC73A723CEA1F57B9EC557547A1DC67EFF383D",
+      "pass_marker": "P3_VWRITE_TB_PASS"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_p4_kernel_p4_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_kernel_p4_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\p4_stage0_issue_contract.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "p4_stage0_issue_contract.log",
+      "log_sha256": "CD14595DAFC659E6A8AD272FF7426E19B423CA0008DB86F72B66E8E9EA1CABD5",
+      "pass_marker": "GATE_F_P4_STAGE0_TB_PASS vectors=16 descriptors=16 captures=16 releases=16"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_p4_fifo_payload_reset_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_p4_fifo_payload_reset_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\p4_fifo_payload_reset.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "p4_fifo_payload_reset.log",
+      "log_sha256": "0A1832E824669B8846E832548E300D31727BA3B2769EDB41D04A754A705EA787",
+      "pass_marker": "P4_FIFO_PAYLOAD_RESET_PASS inflight_reset=1 queued_nonzero_reset=1 stale_outputs=0"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_wrapper_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_numeric_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\gate_c_wrapper_numeric.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "gate_c_wrapper_numeric.log",
+      "log_sha256": "A9A72FCDE3A414BF6B536DC4ADF2FCBA311D3BFE8D9376C8057DCBBFE8946B10",
+      "pass_marker": "GATE_C_NUMERIC_TB_PASS cases=369"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_final_adapter_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_final_adapter_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\sat10_adapter_exhaustive.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "sat10_adapter_exhaustive.log",
+      "log_sha256": "F72AE26E3F1C667CB763FF762AD18B63AFFC18270145332040B3AA52A691F9FB",
+      "pass_marker": "SAT10_ADAPTER_EXHAUSTIVE_PASS values=65536"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_sat10_wrapper_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_sat10_wrapper_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\sat10_wrapper_boundary.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "sat10_wrapper_boundary.log",
+      "log_sha256": "719519D9D4AED1CD381A1100B1187F37418AADEE0394071517B3BB1FB297DD80",
+      "pass_marker": "SAT10_WRAPPER_BOUNDARY_PASS cases=5 beats=24 grid_init=2 stale_payload=1"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_hread_raw_capture_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_hread_raw_capture_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\hread_raw_capture.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "hread_raw_capture.log",
+      "log_sha256": "D857BC189C0FC581EFC91E5772D9F0868C2F7463AAAFB4EFEC2C0A39232955DD",
+      "pass_marker": "H_READ_RAW_CAPTURE_PASS"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_primary_v_return_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_primary_v_return_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\primary_v_return_credit.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "primary_v_return_credit.log",
+      "log_sha256": "3877762651C1BAEC8636A2275F3492894063B87A7FB197BDBC33E359997B6B7C",
+      "pass_marker": "PRIMARY_V_RETURN_PASS outstanding_depth=4 real_stall_cycles=8 beats=64 done=1 request_ii_pairs=3"
+    },
+    {
+      "mode": "synthesis",
+      "design": "its_unified_submission_top_sat10_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_sat10_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\sat10_submission_top.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "sat10_submission_top.log",
+      "log_sha256": "78B4CF6EB0BBB99FBB97229320F9EDACACD2BDEEFBF7D01B3080F346DD9AA2BD",
+      "pass_marker": "SAT10_SUBMISSION_TOP_PASS tus=2 beats=8 done=2"
+    },
+    {
+      "mode": "synthesis",
+      "design": "its_unified_submission_top_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_numeric_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\submission_top_full_gate_c.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "submission_top_full_gate_c.log",
+      "log_sha256": "6EFE913CC05C59E27CCA571270EF39FFAA39A9B5293F65258B1B498BAAAE631B",
+      "pass_marker": "SUBMISSION_TOP_NUMERIC_PASS cases=369 beats=45636"
+    },
+    {
+      "mode": "synthesis",
+      "design": "its_unified_submission_top_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_numeric_tb -gVECTOR_FILE=lfnst_wrapper_vectors.txt -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\submission_top_lfnst_specialty.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "submission_top_lfnst_specialty.log",
+      "log_sha256": "1B6471E35C0C98A243DE428F153A032911A3DFA9CB1FDBD3E69C1D38E3F2EEAA",
+      "pass_marker": "SUBMISSION_TOP_NUMERIC_PASS cases=388 beats=6724"
+    },
+    {
+      "mode": "synthesis",
+      "design": "its_unified_submission_top_protocol_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.its_unified_submission_top_protocol_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\submission_top_protocol.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "submission_top_protocol.log",
+      "log_sha256": "CFC8CA4507BC2B0F6D67C90660A4F7418AB8D32AB302D3C492381BCB58A599FC",
+      "pass_marker": "SUBMISSION_TOP_PROTOCOL_PASS end_empty=1 end_commit=1 final_same_edge=1 reset_inflight=1 input_gaps=1 illegal_sticky=1"
+    },
+    {
+      "mode": "synthesis",
+      "design": "bounded_lfnst_engine_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.bounded_lfnst_engine_tb -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\lfnst_engine_specialty.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "lfnst_engine_specialty.log",
+      "log_sha256": "F8473FD974AFCD818FB00C36D93C614A5B4DE92966765D3ECE0B96FB500AB204",
+      "pass_marker": "LFNST_ENGINE_TB_PASS cases=1088"
+    },
+    {
+      "mode": "synthesis",
+      "design": "unified_its_wrapper_numeric_tb",
+      "command": "\"D:\\software\\Modelsim\\win64\\vsim.exe\" -c work.unified_its_wrapper_numeric_tb -gVECTOR_FILE=lfnst_wrapper_vectors.txt -l C:\\Users\\Fine\\Documents\\Codex\\its_accept_20261202011208\\functional_final\\qualification\\05_existing\\sim\\synthesis\\lfnst_wrapper_specialty.log -do \"run -all; quit -f\"",
+      "exit_code": 0,
+      "log": "lfnst_wrapper_specialty.log",
+      "log_sha256": "46A87FFAEDDC0B42B83F8B6D89D3089F2621598DBCD2365C81AEA576D9F90F2F",
+      "pass_marker": "GATE_C_NUMERIC_TB_PASS cases=388"
+    }
+  ]
+}
