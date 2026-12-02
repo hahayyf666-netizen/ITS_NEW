@@ -1,0 +1,52 @@
+{
+  "status": "PASS_SAME_ROUTE_POWER_EVIDENCE",
+  "resolves": "HOLD_INCOMPLETE_SAME_ROUTE_POWER_EVIDENCE",
+  "original_evidence_commit": "0b4056142a7fa74fd4078d156f68b79d678c9272",
+  "validation_source_commit": "ac70ed5d0f699c11de8cd907ed7903843ae7421b",
+  "run_id": "power_20261202_124400_708",
+  "locale_time_zone": "Asia/Shanghai",
+  "tool": "Vivado 2025.2 (win64), build 6299465",
+  "device": "xcku5p-ffvb676-2-e",
+  "checkpoint": {
+    "name": "step12f_registered_neighbor_diag_postroute.dcp",
+    "sha256": "43832d746a8d5a9b118487b279a795c4e14f14937f7f00fa646eff6486ecc62f",
+    "bytes": 25224500,
+    "before_after_sha256_matches": true,
+    "route_status_sha256_matches_original": true
+  },
+  "code_integrity": {
+    "first_run_exit_code": -1073741819,
+    "blocked_library": "kintexuplus.dll",
+    "policy_id": "0283ac0f-fff1-49ae-ada1-8a933130cad6",
+    "smart_app_control_before": 1,
+    "smart_app_control_after": 0,
+    "recovery_run_block_events": 0
+  },
+  "power": {
+    "method": "vectorless",
+    "confidence": "Medium",
+    "total_w": 1.595,
+    "dynamic_w": 1.136,
+    "device_static_w": 0.459,
+    "simulation_activity_file": null,
+    "report": "explore_power.rpt"
+  },
+  "timing": {
+    "period_ns": 2.0,
+    "frequency_mhz": 500,
+    "setup_wns_ns": 0.01,
+    "hold_whs_ns": 0.007,
+    "setup_failing_endpoints": 0,
+    "hold_failing_endpoints": 0,
+    "recovery_worst_ns": 0.01,
+    "removal_worst_ns": 0.111,
+    "report": "timing_summary.rpt"
+  },
+  "routing": {
+    "routable": 43652,
+    "fully_routed": 43652,
+    "routing_errors": 0
+  },
+  "official_equivalence": "NOT_PROVEN",
+  "package_signoff": false
+}
