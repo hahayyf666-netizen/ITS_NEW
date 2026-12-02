@@ -1,0 +1,51 @@
+{
+  "compile": {
+    "run_id": "20261202T080653-23208-007-final-standalone-compile",
+    "returncode": 0,
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vlog.exe",
+      "-sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\02_rtl\\rtl\\its_simple_ram.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\02_rtl\\rtl\\its_input_cache_bank.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\02_rtl\\rtl\\unified_p4_kernel.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\02_rtl\\rtl\\bounded_lfnst_engine.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\02_rtl\\rtl\\unified_its_wrapper.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\02_rtl\\rtl\\its_unified_submission_top.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\03_verification\\tb\\end_attribution_ordering_tb.sv",
+      "C:\\Users\\Fine\\Documents\\deepseek-harness\\default-workspace\\its_push\\03_verification\\tb\\end_attribution_barrier_queue_tb.sv"
+    ],
+    "sha256": "db8d6e789e79fe1517e5ba31baf6e4ee5dbb0713e9ef13802e783a4bc81ec2d9"
+  },
+  "end_attribution_ordering_tb": {
+    "run_id": "20261202T080653-23208-007-final-standalone-end_attribution_ordering_tb",
+    "returncode": 0,
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-t",
+      "1ps",
+      "-voptargs=+acc",
+      "+AUDIT_RUN_ID=20261202T080653-23208-007-final-standalone-end_attribution_ordering_tb",
+      "-do",
+      "run -all; quit -f",
+      "work.end_attribution_ordering_tb"
+    ],
+    "sha256": "63ef7ebe084524762e5fb2511422485c2c2579fc1bf8bc64ef3a214833977cd2"
+  },
+  "end_attribution_barrier_queue_tb": {
+    "run_id": "20261202T080653-23208-007-final-standalone-end_attribution_barrier_queue_tb",
+    "returncode": 0,
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-t",
+      "1ps",
+      "-voptargs=+acc",
+      "+AUDIT_RUN_ID=20261202T080653-23208-007-final-standalone-end_attribution_barrier_queue_tb",
+      "-do",
+      "run -all; quit -f",
+      "work.end_attribution_barrier_queue_tb"
+    ],
+    "sha256": "ddba3d7cc9409adfe2164ea888f87d31c57d7addbddd8618298d4af91b3e3602"
+  }
+}

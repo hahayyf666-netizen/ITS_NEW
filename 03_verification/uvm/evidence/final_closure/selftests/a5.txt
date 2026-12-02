@@ -1,0 +1,50 @@
+[A5] compiling the self-test testbench
+  compile ok
+  ok  clean: scenario executed                         
+  ok  clean: counters printed                          {'scen': 'clean', 'sig': 0, 'x': 0, 'in': 0, 'guard': 0}
+  ok  clean: every counter zero                        {'scen': 'clean', 'sig': 0, 'x': 0, 'in': 0, 'guard': 0}
+  ok  clean: no monitor diagnostic                     
+  ok  clean: no UVM error at all                       uvm_error_lines=0
+  ok  clean: native channel empty                      native_error=0 native_fatal=0
+  ok  done_no_fire: scenario executed                  
+  ok  done_no_fire: counters printed                   {'scen': 'done_no_fire', 'sig': 1, 'x': 0, 'in': 0, 'guard': 1}
+  ok  done_no_fire: ITS_DONE_NO_FIRE raised            
+  ok  done_no_fire: counted                            {'scen': 'done_no_fire', 'sig': 1, 'x': 0, 'in': 0, 'guard': 1}
+  ok  done_no_fire: no data-X false alarm              
+  ok  vld_only: scenario executed                      
+  ok  vld_only: counters printed                       {'scen': 'vld_only', 'sig': 0, 'x': 0, 'in': 0, 'guard': 2}
+  ok  vld_only: ITS_VLD_STALL raised                   
+  ok  vld_only: guard counter agrees                   {'scen': 'vld_only', 'sig': 0, 'x': 0, 'in': 0, 'guard': 2}
+  ok  vld_only: reported as an error, not as info      uvm_error_lines=2
+  ok  vld_only: not piggy-backed on done               
+  ok  done_z: scenario executed                        
+  ok  done_z: counters printed                         {'scen': 'done_z', 'sig': 0, 'x': 2, 'in': 0, 'guard': 0}
+  ok  done_z: ITS_SIG_X raised                         
+  ok  done_z: X counter agrees                         {'scen': 'done_z', 'sig': 0, 'x': 2, 'in': 0, 'guard': 0}
+  ok  done_z: not piggy-backed on done                 
+  ok  req_x: scenario executed                         
+  ok  req_x: counters printed                          {'scen': 'req_x', 'sig': 0, 'x': 2, 'in': 0, 'guard': 0}
+  ok  req_x: ITS_SIG_X raised                          
+  ok  req_x: X counter agrees                          {'scen': 'req_x', 'sig': 0, 'x': 2, 'in': 0, 'guard': 0}
+  ok  req_x: stall check stays out of it (req is neither 0 nor 1) 
+  ok  data_x: scenario executed                        
+  ok  data_x: counters printed                         {'scen': 'data_x', 'sig': 0, 'x': 1, 'in': 0, 'guard': 0}
+  ok  data_x: ITS_DATA_X raised                        
+  ok  data_x: no done false alarm                      
+  ok  uvm_fatal: scenario executed                     
+  ok  uvm_fatal: counters printed                      {'scen': 'uvm_fatal', 'sig': 0, 'x': 0, 'in': 0, 'guard': 0}
+  ok  uvm_fatal: classified as early exit              FAIL/UVM_FATAL_EARLY_EXIT
+  ok  uvm_fatal: not reported as plain missing file    
+  ok  native_error: scenario executed                  
+  ok  native_error: counters printed                   {'scen': 'native_error', 'sig': 0, 'x': 0, 'in': 0, 'guard': 0}
+  ok  native_error: found through the '# ' prefix      native_error=1
+  ok  native_error: summary line not counted as a diagnostic summary_errors=1
+  ok  native_error: exit code is still 0 (why the log must be read) rc=0
+  ok  native_error: classified as NATIVE_ERROR         FAIL/NATIVE_ERROR
+  ok  native_fatal: scenario executed                  
+  ok  native_fatal: counters printed                   {'scen': 'native_fatal', 'sig': 0, 'x': 0, 'in': 0, 'guard': 0}
+  ok  native_fatal: found                              native_fatal=1
+  ok  native_fatal: log also carries a $finish line    
+  ok  native_fatal: classified as NATIVE_FATAL, not as completion FAIL/NATIVE_FATAL
+
+[A5] scenarios: 9   assertions: 46   passed: 46   failed: 0

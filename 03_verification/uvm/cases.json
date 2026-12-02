@@ -13,7 +13,8 @@
       "name": "single_tu",
       "testname": "its_single_tu_test",
       "plusargs": [
-        "CASE_INDEX=0"
+        "CASE_INDEX=0",
+        "FINAL_WRITE_CHECK"
       ],
       "expect": {
         "tus": 1,
@@ -641,6 +642,103 @@
         "reset_stage": [
           7
         ]
+      }
+    },
+    {
+      "name": "neg_axis_h_type3",
+      "testname": "its_illegal_desc_test",
+      "plusargs": [
+        "FINAL_AXIS_DESC=00c204"
+      ],
+      "expect": {
+        "uvm_error_ids": {
+          "ITS_PROTOCOL_ERROR": 1
+        },
+        "tus": 0,
+        "beats": 0,
+        "pending": 0,
+        "accepted_tus": 0
+      }
+    },
+    {
+      "name": "neg_axis_v_type3",
+      "testname": "its_illegal_desc_test",
+      "plusargs": [
+        "FINAL_AXIS_DESC=030204"
+      ],
+      "expect": {
+        "uvm_error_ids": {
+          "ITS_PROTOCOL_ERROR": 1
+        },
+        "tus": 0,
+        "beats": 0,
+        "pending": 0,
+        "accepted_tus": 0
+      }
+    },
+    {
+      "name": "neg_axis_h64_non_dct2",
+      "testname": "its_illegal_desc_test",
+      "plusargs": [
+        "FINAL_AXIS_DESC=004240"
+      ],
+      "expect": {
+        "uvm_error_ids": {
+          "ITS_PROTOCOL_ERROR": 1
+        },
+        "tus": 0,
+        "beats": 0,
+        "pending": 0,
+        "accepted_tus": 0
+      }
+    },
+    {
+      "name": "neg_axis_v64_non_dct2",
+      "testname": "its_illegal_desc_test",
+      "plusargs": [
+        "FINAL_AXIS_DESC=012004"
+      ],
+      "expect": {
+        "uvm_error_ids": {
+          "ITS_PROTOCOL_ERROR": 1
+        },
+        "tus": 0,
+        "beats": 0,
+        "pending": 0,
+        "accepted_tus": 0
+      }
+    },
+    {
+      "name": "neg_lfnst_v_axis",
+      "testname": "its_illegal_desc_test",
+      "plusargs": [
+        "FINAL_AXIS_DESC=110204"
+      ],
+      "expect": {
+        "uvm_error_ids": {
+          "ITS_PROTOCOL_ERROR": 1
+        },
+        "tus": 0,
+        "beats": 0,
+        "pending": 0,
+        "accepted_tus": 0
+      }
+    },
+    {
+      "name": "final_reset_slot1_reuse",
+      "testname": "its_b3_reset_test",
+      "plusargs": [
+        "B3_RESET_STAGE=7",
+        "FINAL_SLOT1"
+      ],
+      "expect": {
+        "tus": 2,
+        "beats": 15,
+        "resets": 1,
+        "pending": 0,
+        "data_errors": 0,
+        "done_errors": 0,
+        "protocol_errors": 0
       }
     }
   ]

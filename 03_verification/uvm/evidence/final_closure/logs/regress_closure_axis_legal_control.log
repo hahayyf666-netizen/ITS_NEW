@@ -1,0 +1,102 @@
+CMD: D:\software\Modelsim\win64\vsim.exe -batch -coverage -t 1ps +UVM_NO_DPI -voptargs=+acc +UVM_TESTNAME=its_illegal_desc_test +FINAL_AXIS_DESC=000204 +RESULT_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_final\probes\closure_axis_legal_control.result +RUN_ID=20261202T080650-23208-006-neg_axis_h_type3 +CASE_NAME=neg_axis_h_type3 +VECTOR_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_final\unified_gate_c_vectors.txt -do run -all; quit -f work.its_uvm_tb
+
+# vsim -batch -coverage -t 1ps "+UVM_NO_DPI" -voptargs="+acc" "+UVM_TESTNAME=its_illegal_desc_test" "+FINAL_AXIS_DESC=000204" "+RESULT_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_final\probes\closure_axis_legal_control.result" "+RUN_ID=20261202T080650-23208-006-neg_axis_h_type3" "+CASE_NAME=neg_axis_h_type3" "+VECTOR_FILE=C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_final\unified_gate_c_vectors.txt" -do "run -all; quit -f" work.its_uvm_tb 
+# Start time: 08:06:51 on Dec 02,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt1
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# ** Note: (vsim-8785) UVM-aware debugging capabilities will be disabled since no compiled "questa_uvm_pkg" can be found.
+# This also means that later if you turn on UVM-aware debugging your debug simulations may have
+# different random seeds from your non-debug simulations.
+# Loading sv_std.std
+# Loading work.its_if(fast)
+# Loading work.uvm_pkg(fast)
+# Loading work.its_uvm_pkg(fast)
+# Loading work.its_uvm_tb(fast)
+# Loading work.its_if(fast__2)
+# Loading work.unified_its_wrapper(fast)
+# Loading work.its_input_cache_bank(fast)
+# Loading work.its_simple_ram(fast)
+# Loading work.its_simple_ram(fast__1)
+# Loading work.unified_p4_kernel(fast)
+# Loading work.bounded_lfnst_engine(fast)
+# Loading work.its_kernel_phase_checks(fast)
+# 
+# run -all
+# ----------------------------------------------------------------
+# UVM-1.1d
+# (C) 2007-2013 Mentor Graphics Corporation
+# (C) 2007-2013 Cadence Design Systems, Inc.
+# (C) 2006-2013 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# ----------------------------------------------------------------
+# 
+#   ***********       IMPORTANT RELEASE NOTES         ************
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+# 
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+# 
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+# 
+# UVM_INFO D:\software\Modelsim\verilog_src\uvm-1.1d\src/base/uvm_root.svh(370) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+# UVM_INFO @ 0: reporter [RNTST] Running test its_illegal_desc_test...
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(343) @ 0: reporter [ITS_DB] loaded 369 cases from C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_final\unified_gate_c_vectors.txt
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2880) @ 0: uvm_test_top [ITS_TEST] case database holds 369 cases
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(2842) @ 0: uvm_test_top.env [ITS_ENV] stimulus agent, back-pressure agent, scoreboard, coverage and virtual sequencer attached
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1797) @ 9000: uvm_test_top.env.mon [ITS_COVERAGE_WITNESS] group=descriptor_fifo bin=0 epoch=1 seq=0 t=9000
+# UVM_INFO C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\its_uvm_pkg.sv(1782) @ 15000: uvm_test_top.env.mon [ITS_DESC_ACCEPT] epoch=1 seq=1 desc=000204
+# ** Fatal: FINAL_AXIS_STATE
+#    Time: 15 ns  Scope: its_uvm_tb.final_axis_checker File: C:/Users/Fine/Documents/deepseek-harness/default-workspace/its_push/03_verification/uvm/its_uvm_tb.sv Line: 412
+# ** Note: $finish    : C:/Users/Fine/Documents/deepseek-harness/default-workspace/its_push/03_verification/uvm/its_uvm_tb.sv(412)
+#    Time: 15 ns  Iteration: 1  Instance: /its_uvm_tb
+# FSM_B2_SAMPLES active=4 reset=4
+# FSM_B2_HIT index=0 count=4
+# FSM_B2_HIT index=1 count=0
+# FSM_B2_HIT index=2 count=0
+# FSM_B2_HIT index=3 count=0
+# FSM_B2_HIT index=4 count=0
+# FSM_B2_HIT index=5 count=0
+# FSM_B2_HIT index=6 count=0
+# FSM_B2_HIT index=7 count=0
+# FSM_B2_HIT index=8 count=0
+# FSM_B2_HIT index=9 count=0
+# FSM_B2_HIT index=10 count=0
+# FSM_B2_HIT index=11 count=0
+# FSM_B2_HIT index=12 count=0
+# FSM_B2_HIT index=13 count=0
+# FSM_B2_HIT index=14 count=0
+# FSM_B2_AXIS axis=0 same_edge=0 later_last=0 feed=0 drain=0
+# FSM_B2_AXIS axis=1 same_edge=0 later_last=0 feed=0 drain=0
+# FSM_B2_TU shape=0 lfnst=0 done=0
+# FSM_B2_TU shape=0 lfnst=1 done=0
+# FSM_B2_TU shape=1 lfnst=0 done=0
+# FSM_B2_TU shape=1 lfnst=1 done=0
+# FSM_B2_TU shape=2 lfnst=0 done=0
+# FSM_B2_TU shape=2 lfnst=1 done=0
+# FSM_B2_RESET from_phase=0 count=0
+# FSM_B2_RESET from_phase=1 count=0
+# FSM_B2_RESET from_phase=2 count=0
+# FSM_B2_RESET from_phase=3 count=0
+# FSM_B2_RESET from_phase=4 count=0
+# FSM_B2_RESET from_phase=5 count=0
+# FSM_B2_RESET from_phase=6 count=0
+# FSM_B2_RESET from_phase=7 count=0
+# FSM_B2_RESET from_phase=8 count=0
+# End time: 08:06:53 on Dec 02,2026, Elapsed time: 0:00:02
+# Errors: 1, Warnings: 0

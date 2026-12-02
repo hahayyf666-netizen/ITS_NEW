@@ -1,5 +1,13 @@
 # ITS Code Coverage Closure 第三批实施前审查
 
+## 执行收口｜2026-12-02
+
+第三批现已纳入 [最终验收](BATCH3_FINAL_ACCEPTANCE.md)。S01/S02 的实际 fixture 均检查 124 个输出 beat；下文初案同类设计尺寸仅供追溯。C13 无 Bind 的旧第二项归属已执行。四个阶段复位与新增 Slot 1 复用均通过；后者在实际重新绑定 Slot 1 后逐地址检查四个 bank。复位旧夹具完整路径为 `05_audit/current/106_verification_hardening_20261104/snapshot/fixtures/reset_first_read_tb.sv`。
+
+五个非法 H/V 描述符由独立用例复位后分别发出，每例的 RTL 表达式实测命中一次。末数据同拍 End 的 Checker 挂在原 `single_tu`，S03/S04 独立复跑提供排序及绑定屏障证据。最终 43 项全部符合预期，8 个原开放 Bin 在合并批次实际命中。历史 V2 Freeze 保留。
+
+---
+
 本页基于 dv/d10-checker-hardening 的 7847f9c。八项是原始 V2 Freeze 中零命中的 UVM 功能覆盖目标。独立 TB 的执行证据用来设计激励，保留其独立来源。计划只涉及验证目录，分组实施并逐组暂停审核。
 
 ## 1. 描述符队列与 End 归属

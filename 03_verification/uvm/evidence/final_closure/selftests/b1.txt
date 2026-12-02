@@ -1,0 +1,53 @@
+[b1] txn    dur      first   computed   recorded  exec  rst  req=0  wave  result
+[b1]   0   6000       9000   12007000   12007000  6000    0   2266     0  ok
+[b1]   1   3000   12011000   18009000   18009000  3000    0      0     0  ok
+[b1]   2   6000   18013000   30011000   30011000  6000    0   3747     0  ok
+[b1] recorded run: CHECK PASSED
+[b1] selftest  caught  all req forced to 0  (12 finding(s))
+[b1] selftest  caught  transaction records deleted  (7 finding(s))
+[b1] selftest  caught  underlying verdict FAIL  (1 finding(s))
+[b1] selftest  caught  underlying verdict missing  (1 finding(s))
+[b1] selftest  caught  underlying verdict PASS_BROKEN  (1 finding(s))
+[b1] selftest  caught  one req bit flipped in window 1  (1 finding(s))
+[b1] selftest  caught  one end timestamp dropped  (2 finding(s))
+[b1] selftest  caught  window 2 dropped from both logs  (4 finding(s))
+[b1] selftest  caught  begin-record duration edited (raw log)  (1 finding(s))
+[b1] selftest  caught  driver-side params edited  (1 finding(s))
+[b1] selftest  caught  acknowledgement one cycle late  (3 finding(s))
+[b1] selftest  caught  acknowledgement one cycle early  (3 finding(s))
+[b1] selftest  directed reset contract
+[b1] selftest  accepted  the agreed run (0 finding(s))
+[b1] selftest  caught  no reset at all  (1 finding(s))
+[b1] selftest  caught  three reset edges  (1 finding(s))
+[b1] selftest  caught  five reset edges  (1 finding(s))
+[b1] selftest  caught  release cycle still low  (1 finding(s))
+[b1] selftest  caught  acknowledged one cycle late  (1 finding(s))
+[b1] selftest  caught  acknowledged one cycle early  (1 finding(s))
+[b1] selftest  caught  reset row duplicated instead of a fourth edge  (4 finding(s))
+[b1] selftest  caught  sampling row deleted (gap in the record)  (1 finding(s))
+[b1] selftest  directed deep_len contract
+[b1] selftest  accepted  the six agreed stalls (0 finding(s))
+[b1] selftest  caught  stall one cycle short (deep_len=1: trigger high)  (3 finding(s))
+[b1] selftest  caught  stall one cycle short (deep_len=16: cycle 399 high)  (2 finding(s))
+[b1] selftest  caught  stall one cycle long (deep_len=2, cyc 192)  (2 finding(s))
+[b1] selftest  caught  second stall in window 1 never issued  (4 finding(s))
+[b1] selftest  directed ITS_GRANT_DUR contract
+[b1] selftest  accepted  the agreed reject-then-continue run (0 finding(s), guard edges=21)
+[b1] selftest  caught  the rejection report deleted  (1 finding(s))
+[b1] selftest  caught  two reports instead of one  (1 finding(s))
+[b1] selftest  caught  right report id, stamp moved to the next window's end  (1 finding(s))
+[b1] selftest  caught  right report id, pin still stalls after it  (1 finding(s))
+[b1] selftest  caught  illegal item logged as an applied profile  (1 finding(s))
+[b1] selftest  caught  rejected item moved ahead of the previous window's end  (2 finding(s))
+[b1] selftest  caught  one guard row is a reset with req=0  (1 finding(s))
+[b1] selftest  caught  a legal window declares dur=17 and runs 100  (1 finding(s))
+[b1] selftest  directed tail_stress contract
+[b1] selftest  accepted  600 executing edges then guard to the end (0 finding(s), tail edges=6433)
+[b1] selftest  caught  the first guard edge is low  (1 finding(s))
+[b1] selftest  caught  a guard edge in the middle is low  (1 finding(s))
+[b1] selftest  caught  the last guard edge is low  (1 finding(s))
+[b1] selftest  caught  the recording stops early, TEST_DONE kept  (1 finding(s))
+[b1] selftest  caught  the applied profile is not in the log  (1 finding(s))
+[b1] selftest  directed findings keep the underlying cause
+[b1] selftest  kept  timeout stays the primary cause (INCOMPLETE/TIMEOUT)
+[b1] selftest  kept  a waveform-only failure is attributed to the waveform (FAIL/DIRECTED)

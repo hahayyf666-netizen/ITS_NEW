@@ -1,0 +1,366 @@
+{
+  "write_enable": {
+    "name": "single_tu",
+    "testname": "its_single_tu_test",
+    "run_id": "20261202T080639-23208-001-single_tu",
+    "status": "FAIL",
+    "reason": "NATIVE_FATAL",
+    "reasons": [
+      "NATIVE_FATAL"
+    ],
+    "elapsed_s": 2.3,
+    "returncode": 0,
+    "timed_out": false,
+    "log": {
+      "native_error": 0,
+      "native_fatal": 1,
+      "native_assert": 0,
+      "uvm_error_lines": 0,
+      "uvm_fatal_lines": 0,
+      "saw_uvm_summary": false,
+      "saw_finish": true,
+      "summary_errors": 1,
+      "first": [
+        "Fatal: FINAL_WRITE_WE"
+      ]
+    },
+    "fingerprint": "f306ca2ef3b990ca61fdd5e4e03ae585189fb2127783827445d34f2e30973ac0",
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-coverage",
+      "-t",
+      "1ps",
+      "+UVM_NO_DPI",
+      "-voptargs=+acc",
+      "+UVM_TESTNAME=its_single_tu_test",
+      "+CASE_INDEX=0",
+      "+FINAL_WRITE_CHECK",
+      "+FINAL_WRITE_MUT=1",
+      "+RESULT_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\probes\\closure_write_enable.result",
+      "+RUN_ID=20261202T080639-23208-001-single_tu",
+      "+CASE_NAME=single_tu",
+      "+VECTOR_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\unified_gate_c_vectors.txt",
+      "-do",
+      "run -all; quit -f",
+      "work.its_uvm_tb"
+    ],
+    "artifact": null,
+    "directed": null,
+    "evidence": [
+      {
+        "role": "log",
+        "path": "C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\logs\\regress_closure_write_enable.log",
+        "bytes": 7927,
+        "sha256": "1f0a00b6f8c810d3cd2c40c2be999698fb77b5bb457dcb60d96558e7b8be276d"
+      }
+    ],
+    "missing_inputs": [],
+    "fields": {},
+    "coverage": {},
+    "coverage_problems": []
+  },
+  "write_address": {
+    "name": "single_tu",
+    "testname": "its_single_tu_test",
+    "run_id": "20261202T080641-23208-002-single_tu",
+    "status": "FAIL",
+    "reason": "NATIVE_FATAL",
+    "reasons": [
+      "NATIVE_FATAL"
+    ],
+    "elapsed_s": 2.3,
+    "returncode": 0,
+    "timed_out": false,
+    "log": {
+      "native_error": 0,
+      "native_fatal": 1,
+      "native_assert": 0,
+      "uvm_error_lines": 0,
+      "uvm_fatal_lines": 0,
+      "saw_uvm_summary": false,
+      "saw_finish": true,
+      "summary_errors": 1,
+      "first": [
+        "Fatal: FINAL_WRITE_ADDRESS"
+      ]
+    },
+    "fingerprint": "f306ca2ef3b990ca61fdd5e4e03ae585189fb2127783827445d34f2e30973ac0",
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-coverage",
+      "-t",
+      "1ps",
+      "+UVM_NO_DPI",
+      "-voptargs=+acc",
+      "+UVM_TESTNAME=its_single_tu_test",
+      "+CASE_INDEX=0",
+      "+FINAL_WRITE_CHECK",
+      "+FINAL_WRITE_MUT=2",
+      "+RESULT_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\probes\\closure_write_address.result",
+      "+RUN_ID=20261202T080641-23208-002-single_tu",
+      "+CASE_NAME=single_tu",
+      "+VECTOR_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\unified_gate_c_vectors.txt",
+      "-do",
+      "run -all; quit -f",
+      "work.its_uvm_tb"
+    ],
+    "artifact": null,
+    "directed": null,
+    "evidence": [
+      {
+        "role": "log",
+        "path": "C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\logs\\regress_closure_write_address.log",
+        "bytes": 7934,
+        "sha256": "845374f905eadc9797878da4651e545634e1ca9649d3cac3acf04f15b454aee5"
+      }
+    ],
+    "missing_inputs": [],
+    "fields": {},
+    "coverage": {},
+    "coverage_problems": []
+  },
+  "write_payload_x": {
+    "name": "single_tu",
+    "testname": "its_single_tu_test",
+    "run_id": "20261202T080644-23208-003-single_tu",
+    "status": "FAIL",
+    "reason": "NATIVE_FATAL",
+    "reasons": [
+      "NATIVE_FATAL"
+    ],
+    "elapsed_s": 2.3,
+    "returncode": 0,
+    "timed_out": false,
+    "log": {
+      "native_error": 0,
+      "native_fatal": 1,
+      "native_assert": 0,
+      "uvm_error_lines": 0,
+      "uvm_fatal_lines": 0,
+      "saw_uvm_summary": false,
+      "saw_finish": true,
+      "summary_errors": 1,
+      "first": [
+        "Fatal: FINAL_WRITE_DATA"
+      ]
+    },
+    "fingerprint": "f306ca2ef3b990ca61fdd5e4e03ae585189fb2127783827445d34f2e30973ac0",
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-coverage",
+      "-t",
+      "1ps",
+      "+UVM_NO_DPI",
+      "-voptargs=+acc",
+      "+UVM_TESTNAME=its_single_tu_test",
+      "+CASE_INDEX=0",
+      "+FINAL_WRITE_CHECK",
+      "+FINAL_WRITE_MUT=3",
+      "+RESULT_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\probes\\closure_write_payload_x.result",
+      "+RUN_ID=20261202T080644-23208-003-single_tu",
+      "+CASE_NAME=single_tu",
+      "+VECTOR_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\unified_gate_c_vectors.txt",
+      "-do",
+      "run -all; quit -f",
+      "work.its_uvm_tb"
+    ],
+    "artifact": null,
+    "directed": null,
+    "evidence": [
+      {
+        "role": "log",
+        "path": "C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\logs\\regress_closure_write_payload_x.log",
+        "bytes": 7935,
+        "sha256": "eb683e0041b7d26c6f3e3c3e98a21353df9469215a0b2fadbdbb7e87ed76359b"
+      }
+    ],
+    "missing_inputs": [],
+    "fields": {},
+    "coverage": {},
+    "coverage_problems": []
+  },
+  "write_valid": {
+    "name": "single_tu",
+    "testname": "its_single_tu_test",
+    "run_id": "20261202T080646-23208-004-single_tu",
+    "status": "FAIL",
+    "reason": "NATIVE_FATAL",
+    "reasons": [
+      "NATIVE_FATAL"
+    ],
+    "elapsed_s": 2.3,
+    "returncode": 0,
+    "timed_out": false,
+    "log": {
+      "native_error": 0,
+      "native_fatal": 1,
+      "native_assert": 0,
+      "uvm_error_lines": 0,
+      "uvm_fatal_lines": 0,
+      "saw_uvm_summary": false,
+      "saw_finish": true,
+      "summary_errors": 1,
+      "first": [
+        "Fatal: FINAL_WRITE_VALID"
+      ]
+    },
+    "fingerprint": "f306ca2ef3b990ca61fdd5e4e03ae585189fb2127783827445d34f2e30973ac0",
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-coverage",
+      "-t",
+      "1ps",
+      "+UVM_NO_DPI",
+      "-voptargs=+acc",
+      "+UVM_TESTNAME=its_single_tu_test",
+      "+CASE_INDEX=0",
+      "+FINAL_WRITE_CHECK",
+      "+FINAL_WRITE_MUT=4",
+      "+RESULT_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\probes\\closure_write_valid.result",
+      "+RUN_ID=20261202T080646-23208-004-single_tu",
+      "+CASE_NAME=single_tu",
+      "+VECTOR_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\unified_gate_c_vectors.txt",
+      "-do",
+      "run -all; quit -f",
+      "work.its_uvm_tb"
+    ],
+    "artifact": null,
+    "directed": null,
+    "evidence": [
+      {
+        "role": "log",
+        "path": "C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\logs\\regress_closure_write_valid.log",
+        "bytes": 7928,
+        "sha256": "d14c902d216761b638563e4d7b2dbcd58c1963de550b07fd78c5264d92243fa8"
+      }
+    ],
+    "missing_inputs": [],
+    "fields": {},
+    "coverage": {},
+    "coverage_problems": []
+  },
+  "slot1_tag": {
+    "name": "final_reset_slot1_reuse",
+    "testname": "its_b3_reset_test",
+    "run_id": "20261202T080648-23208-005-final_reset_slot1_reuse",
+    "status": "FAIL",
+    "reason": "NATIVE_FATAL",
+    "reasons": [
+      "NATIVE_FATAL"
+    ],
+    "elapsed_s": 2.3,
+    "returncode": 0,
+    "timed_out": false,
+    "log": {
+      "native_error": 0,
+      "native_fatal": 1,
+      "native_assert": 0,
+      "uvm_error_lines": 0,
+      "uvm_fatal_lines": 0,
+      "saw_uvm_summary": false,
+      "saw_finish": true,
+      "summary_errors": 1,
+      "first": [
+        "Fatal: FINAL_SLOT1_TAG"
+      ]
+    },
+    "fingerprint": "f306ca2ef3b990ca61fdd5e4e03ae585189fb2127783827445d34f2e30973ac0",
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-coverage",
+      "-t",
+      "1ps",
+      "+UVM_NO_DPI",
+      "-voptargs=+acc",
+      "+UVM_TESTNAME=its_b3_reset_test",
+      "+B3_RESET_STAGE=7",
+      "+FINAL_SLOT1",
+      "+FINAL_SLOT1_MUT",
+      "+RESULT_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\probes\\closure_slot1_tag.result",
+      "+RUN_ID=20261202T080648-23208-005-final_reset_slot1_reuse",
+      "+CASE_NAME=final_reset_slot1_reuse",
+      "+VECTOR_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\unified_gate_c_vectors.txt",
+      "-do",
+      "run -all; quit -f",
+      "work.its_uvm_tb"
+    ],
+    "artifact": null,
+    "directed": null,
+    "evidence": [
+      {
+        "role": "log",
+        "path": "C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\logs\\regress_closure_slot1_tag.log",
+        "bytes": 12431,
+        "sha256": "96ac73ae1bd1efbea0b25a0a0a7db40ee2950c84cfb81e84db6cb4f20e8aae80"
+      }
+    ],
+    "missing_inputs": [],
+    "fields": {},
+    "coverage": {},
+    "coverage_problems": []
+  },
+  "axis_legal_control": {
+    "name": "neg_axis_h_type3",
+    "testname": "its_illegal_desc_test",
+    "run_id": "20261202T080650-23208-006-neg_axis_h_type3",
+    "status": "FAIL",
+    "reason": "NATIVE_FATAL",
+    "reasons": [
+      "NATIVE_FATAL"
+    ],
+    "elapsed_s": 2.3,
+    "returncode": 0,
+    "timed_out": false,
+    "log": {
+      "native_error": 0,
+      "native_fatal": 1,
+      "native_assert": 0,
+      "uvm_error_lines": 0,
+      "uvm_fatal_lines": 0,
+      "saw_uvm_summary": false,
+      "saw_finish": true,
+      "summary_errors": 1,
+      "first": [
+        "Fatal: FINAL_AXIS_STATE"
+      ]
+    },
+    "fingerprint": "f306ca2ef3b990ca61fdd5e4e03ae585189fb2127783827445d34f2e30973ac0",
+    "command": [
+      "D:\\software\\Modelsim\\win64\\vsim.exe",
+      "-batch",
+      "-coverage",
+      "-t",
+      "1ps",
+      "+UVM_NO_DPI",
+      "-voptargs=+acc",
+      "+UVM_TESTNAME=its_illegal_desc_test",
+      "+FINAL_AXIS_DESC=000204",
+      "+RESULT_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\probes\\closure_axis_legal_control.result",
+      "+RUN_ID=20261202T080650-23208-006-neg_axis_h_type3",
+      "+CASE_NAME=neg_axis_h_type3",
+      "+VECTOR_FILE=C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\unified_gate_c_vectors.txt",
+      "-do",
+      "run -all; quit -f",
+      "work.its_uvm_tb"
+    ],
+    "artifact": null,
+    "directed": null,
+    "evidence": [
+      {
+        "role": "log",
+        "path": "C:\\Users\\Fine\\Documents\\Codex\\its_cc_b1_1201_102958\\batch2\\closure_final\\logs\\regress_closure_axis_legal_control.log",
+        "bytes": 6292,
+        "sha256": "3034da634d3664211db85d5e741a9467d23f2ff51a6da3aff1505e1c01bdd448"
+      }
+    ],
+    "missing_inputs": [],
+    "fields": {},
+    "coverage": {},
+    "coverage_problems": []
+  }
+}

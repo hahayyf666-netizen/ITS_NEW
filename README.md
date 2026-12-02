@@ -1,5 +1,7 @@
 # Unified VVC ITS — full spatial reconstruction repair
 
+The DV closure branch records 43/43 expected outcomes and 485/485 raw functional bins. See [the final verification acceptance](03_verification/uvm/BATCH3_FINAL_ACCEPTANCE.md) and [the frozen evidence](03_verification/uvm/FINAL_COVERAGE_FREEZE.json).
+
 This branch fixes missing lower spatial rows when V has reduced frequency-input support. A 64x64 DCT2 TU with only DC=512 now reconstructs all4096 samples as16 under the selected scaling.
 
 Production top: 02_rtl/rtl/its_unified_submission_top.sv. Profile: contest_engineering_vtm10_sat10_v2, shifts7/10, signed16 clipping, SAT10[-512,511]. official_equivalence=NOT_PROVEN.

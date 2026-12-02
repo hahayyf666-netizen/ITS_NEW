@@ -37,7 +37,7 @@
 | E01 | compute 固定优先 slot0 | 两 slot 同时 READY | 已命中 | S03（负控证明顺序依赖此裁决） |
 | E02 | `kernel_run_q` 阻断第二次接纳 | 计算进行中 | 已命中 | 42 仿真隐含 |
 | E03 | 输出中途暂停（非末拍） | `it_data_out_req=0` 中途 | 已命中 | P1 S08：1047 个停顿周期，字保持、无丢拍 |
-| E04 | 末拍暂停（done 不得提前） | `req=0` 于最后一拍 | **待补测** | 现有 TB 只在首拍前停顿；P1 S08 停在第 1 拍后，未覆盖"末拍" |
+| E04 | 末拍暂停（done 不得提前） | `req=0` 于最后一拍 | **V2 已命中（2026-12-02 复核）** | V2 历史冻结和最终冻结均有 `output_position_depth.last_depth1/2/3plus`；末拍位置在恢复握手后归属，同拍末尾由 Scoreboard 检查。 |
 | E05 | `it_done` 恰好一次 | 每 TU | 已命中 | 全部用例 done 计数 |
 | E06 | LFNST 与主变换同时活动 | `lfnst_run_q` 与 `kernel_run_q` 交叠 | **不可达** | 单一 compute 仲裁（`unified_its_wrapper.sv:1354`）同一时刻只容纳一个属主；P1 四场景 + 既有 42 仿真共 0 周期 |
 | E07 | LFNST TU 与普通 TU 交替 | 两方向切换 | 已命中 | P1 S06（LFNST→普通）、S07（普通→LFNST） |

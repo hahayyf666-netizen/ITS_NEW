@@ -1,0 +1,36 @@
+[1/4] generating Gate-C vectors ...
+      unified_gate_c_vectors.txt: 518153 B (0s)
+[2/4] staging coefficient ROM ...
+[3/4] vlib work ...
+[4/4] compiling UVM library + RTL + UVM sources (single pass) ...
+      exit=0 errors=0 warnings=0 (1s)
+prep done
+[b1] compile exit=0 errors=0 (1s)
+[B2XZ] compiling the reverse self-test testbench
+  compile ok
+  ok  classic: scenario executed                             
+  ok  classic: neg=1 mid=2 pos=1, no exclusions, no clip     {'scen': 'classic', 'neg': 1, 'mid': 2, 'pos': 1, 'x_out': 0, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  classic: no UVM error                                  uvm_error_lines=0
+  ok  rail_x: scenario executed                              
+  ok  rail_x: neg=1 mid=0 pos=1 (unknowns not counted as mid) {'scen': 'rail_x', 'neg': 1, 'mid': 0, 'pos': 1, 'x_out': 2, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  rail_x: both unknown lanes excluded                    {'scen': 'rail_x', 'neg': 1, 'mid': 0, 'pos': 1, 'x_out': 2, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  rail_x: excluded lanes reported on the real covergroup line 
+  ok  clip_x: scenario executed                              
+  ok  clip_x: over=1 under=1                                 {'scen': 'clip_x', 'neg': 0, 'mid': 0, 'pos': 0, 'x_out': 0, 'over': 1, 'under': 1, 'x_h': 2, 'h_results': 1}
+  ok  clip_x: both unknown lanes excluded                    {'scen': 'clip_x', 'neg': 0, 'mid': 0, 'pos': 0, 'x_out': 0, 'over': 1, 'under': 1, 'x_h': 2, 'h_results': 1}
+  ok  out_x_case: scenario executed                          
+  ok  out_x_case: ITS_DATA_X raised                          
+  ok  out_x_case: reported as a UVM error                    uvm_error_lines=12
+  ok  out_x_case: beat still published, unknown lanes still excluded {'scen': 'out_x_case', 'neg': 0, 'mid': 1, 'pos': 1, 'x_out': 2, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  h_x_case: scenario executed                            
+  ok  h_x_case: ITS_H_DATA_X raised                          
+  ok  h_x_case: reported as a UVM error                      uvm_error_lines=13
+  ok  h_x_case: unknown lanes excluded from the clip bins    {'scen': 'h_x_case', 'neg': 0, 'mid': 0, 'pos': 0, 'x_out': 0, 'over': 1, 'under': 1, 'x_h': 2, 'h_results': 1}
+
+  18/18 checks passed
+[mut] guard removed from the rail path
+[b1] compile exit=0 errors=0 (1s)
+[mut] rail_x with the guard removed: {'scen': 'rail_x', 'neg': 1, 'mid': 2, 'pos': 1, 'x_out': 0, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+[mut] reproduces the two-state defect (1 neg / 2 mid / 1 pos, nothing excluded): True
+[mut] package restored
+[b1] compile exit=0 errors=0 (1s)

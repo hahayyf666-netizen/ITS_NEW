@@ -1,0 +1,22 @@
+[1/4] generating Gate-C vectors ...
+      unified_gate_c_vectors.txt: 518153 B (0s)
+[2/4] staging coefficient ROM ...
+[3/4] vlib work ...
+[4/4] compiling UVM library + RTL + UVM sources (single pass) ...
+      exit=0 errors=0 warnings=0 (1s)
+prep done
+[A5] control run (no injection)
+  ok  control: judged PASS                                 PASS/
+  ok  control: result file parses                          None
+  ok  control: result file complete                        missing=[] cg=True
+  ok  control: file ends with a complete line              
+  ok  control: no fatal in the log                         
+[A5] probe run (+FATAL_IN_FINAL=1)
+  ok  probe: result file still written                     None
+  ok  probe: result file complete, as the real writer emits it missing=[] cg=True
+  ok  probe: artefact alone looks clean                    uvm_error=0 uvm_fatal=0
+  ok  probe: log carries the fatal                         uvm_fatal_lines=1
+  ok  probe: judged FAIL on the fatal, not PASS            FAIL/UVM_FATAL_IN_LOG
+
+[A5] evidence written to C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_confirmed\work_dut\A5_FINAL_FATAL.json
+[A5] final_fatal assertions: 10   passed: 10   failed: 0

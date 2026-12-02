@@ -1,0 +1,10 @@
+  ok  path1 empty OUT: exit 1 and the exact message
+  ok  path1 never reaches the record comparison
+  ok  path2 missing UCDBs: exit 1 and FREEZE BROKEN
+  ok  path2 names the missing UCDB class
+  ok  path2 does NOT claim a different tree
+  ok  path3 changed inputs: exit 1 and FREEZE BROKEN
+  ok  path3 says the record describes a different tree
+  ok  real OUT still FREEZE INTACT
+
+  8/8 checks passed

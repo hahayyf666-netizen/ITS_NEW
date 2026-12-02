@@ -1,0 +1,21 @@
+  ok  undamaged freeze still passes                        ok
+  ok  merged UCDB hash zeroed -> rejected                  merged UCDB sha256 differs from the frozen value
+  ok  merged UCDB entry removed -> rejected                the frozen record has no merged UCDB entry
+  ok  input UCDB hash zeroed (grant_deep_len) -> rejected  grant_deep_len: UCDB sha256 differs from the frozen value
+  ok  row FAIL + foreign fingerprint -> rejected           case(s) not PASS: ['single_tu']; rows carry 2 different fingerprints: ['0256b2d8afbe1537fc8f46f26f0b89685aeef1c6c2744464fe48cc39c28371a5', 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff']
+  ok  row FAIL + foreign fingerprint -> NOT FROZEN         verdict=NOT FROZEN faults=["case(s) not PASS: ['single_tu']"]
+  ok  one foreign fingerprint -> rejected                  rows carry 2 different fingerprints: ['0256b2d8afbe1537fc8f46f26f0b89685aeef1c6c2744464fe48cc39c28371a5', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee']; the run carries 2 fingerprints: ['0256b2d8afbe1537fc8f46f26f0b89685aeef1c6c2744464fe48cc39c28371a5', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee']
+  ok  duplicate single_tu replacing rect_tu -> NOT FROZEN  verdict=NOT FROZEN faults=["the run repeats case(s) ['single_tu']", "planned case(s) with no executed row: ['rect_tu']"]
+  ok  duplicate row also rejected when re-verifying a written record the run repeats case(s) ['single_tu']; planned case(s) with no executed row: ['rect_tu']
+  ok  artefact hash in the run record changed -> rejected  multi_tu_4: artefact C:\Users\Fine\Documents\deepseek-harness\default-workspace\its_push\03_verification\uvm\run\results\multi_tu_4.result sha256 differs from the manifest; multi_tu_4: artefact sha256 differs from the frozen value
+  ok  frozen bin count edited (shape.0_0) -> rejected      shape.0_0: frozen 38 but the run says 37
+  ok  reachable raw hit 54 -> 0 (pct kept) -> rejected     reachable.raw.hit: the record says 0, the bins say 54
+  ok  unreachable id replaced by stall_phase.99 -> rejected reachable.proven_unreachable names bin(s) no group declares: ['stall_phase.99']; reachable.proven_unreachable omits ['stall_phase.2']
+  ok  reachable block deleted -> rejected                  the record has no reachable block; both denominators must be stated
+  ok  reachable denominator 54 -> 56 -> rejected           reachable.over_reachable_targets.total: the record says 56, the bins say 54
+  ok  unreachable set emptied -> rejected                  reachable.proven_unreachable omits ['stall_phase.2', 'stall_phase.3']
+  ok  overall hit_bins edited -> rejected                  overall.hit_bins: the record says 56, the bins say 54
+  ok  run fingerprint is not the tree's -> NOT FROZEN      verdict=NOT FROZEN faults=["the run's fingerprint dddddddddddddddd is not the fingerprint of the inputs on disk (0256b2d8afbe1537)"]
+  ok  record naming a foreign tree -> rejected             the frozen fingerprint dddddddddddddddd is not the fingerprint of the inputs on disk (0256b2d8afbe1537): the record describes a different tree
+
+  19/19 checks passed

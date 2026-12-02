@@ -1097,6 +1097,7 @@ package its_uvm_pkg;
             its_tu_item req;
             req = its_tu_item::type_id::create("illegal");
             req.case_desc    = 22'd2 | (22'd4 << 7);
+            void'($value$plusargs("FINAL_AXIS_DESC=%h", req.case_desc));
             req.illegal_desc = 1'b1;
             req.input_count  = 0;
             req.beat_count   = 0;
@@ -1553,6 +1554,8 @@ package its_uvm_pkg;
                     hold          = 0;
                     drove_profile = 1'b0;
                     vif.it_data_out_req <= 1'b1;
+                end else if ($test$plusargs("FINAL_SLOT1") && vif.b3_reset_applied) begin
+                    vif.it_data_out_req <= vif.final_slot1_bound;
                 end else if (b3_reset_stage >= 0) begin
                     vif.it_data_out_req <= b3_reset_stage != 7 || vif.b3_reset_applied ||
                                            !vif.dbg_output_active || vif.dbg_out_index != 3;
@@ -3295,6 +3298,7 @@ package its_uvm_pkg;
 
         task body();
             its_tu_item old_tu, queued_tu, ready_tu, marker, recovery;
+            bit slot1 = $test$plusargs("FINAL_SLOT1");
             old_tu = new("aborted_old_tu");
             old_tu.case_desc = stage_id == 2 ? 22'h100204 : 22'h000204;
             old_tu.tag = "aborted_old_tu";
@@ -3311,6 +3315,11 @@ package its_uvm_pkg;
                 ready_tu.tag = "aborted_ready_tu";
                 ready_tu.beat_count = 8;
                 ready_tu.zero_golden = 1;
+                if (slot1) begin
+                    ready_tu.input_count = 1;
+                    ready_tu.input_addr[0] = 0;
+                    ready_tu.input_value[0] = 512;
+                end
                 submit(ready_tu);
             end
             if (stage_id inside {0,7}) begin
@@ -3330,6 +3339,14 @@ package its_uvm_pkg;
             recovery.beat_count = 4;
             recovery.zero_golden = 1;
             submit(recovery);
+            if (slot1) begin
+                recovery = new("post_reset_slot1_zero");
+                recovery.case_desc = 22'h000404;
+                recovery.tag = "post_reset_slot1_zero";
+                recovery.beat_count = 8;
+                recovery.zero_golden = 1;
+                submit(recovery);
+            end
         endtask
     endclass
 
@@ -3349,7 +3366,7 @@ package its_uvm_pkg;
             seq = its_b3_reset_sequence::type_id::create("seq");
             seq.stage_id = target;
             seq.start(env.seqr);
-            wait_for_tus(1, 50000);
+            wait_for_tus($test$plusargs("FINAL_SLOT1") ? 2 : 1, 50000);
             wait_cycles(8);
             if (!vif.b3_reset_verified)
                 `uvm_fatal("ITS_B3_RESET", "independent reset checks did not finish")

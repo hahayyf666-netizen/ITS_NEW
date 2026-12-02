@@ -1,0 +1,108 @@
+[1/4] generating Gate-C vectors ...
+      unified_gate_c_vectors.txt: 518153 B (0s)
+[2/4] staging coefficient ROM ...
+[3/4] vlib work ...
+[4/4] compiling UVM library + RTL + UVM sources (single pass) ...
+      exit=0 errors=0 warnings=0 (1s)
+prep done
+=== B2 evidence self-tests ===
+[b1] compile exit=0 errors=0 (1s)
+[B2XZ] compiling the reverse self-test testbench
+  compile ok
+  ok  classic: scenario executed                             
+  ok  classic: neg=1 mid=2 pos=1, no exclusions, no clip     {'scen': 'classic', 'neg': 1, 'mid': 2, 'pos': 1, 'x_out': 0, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  classic: no UVM error                                  uvm_error_lines=0
+  ok  rail_x: scenario executed                              
+  ok  rail_x: neg=1 mid=0 pos=1 (unknowns not counted as mid) {'scen': 'rail_x', 'neg': 1, 'mid': 0, 'pos': 1, 'x_out': 2, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  rail_x: both unknown lanes excluded                    {'scen': 'rail_x', 'neg': 1, 'mid': 0, 'pos': 1, 'x_out': 2, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  rail_x: excluded lanes reported on the real covergroup line 
+  ok  clip_x: scenario executed                              
+  ok  clip_x: over=1 under=1                                 {'scen': 'clip_x', 'neg': 0, 'mid': 0, 'pos': 0, 'x_out': 0, 'over': 1, 'under': 1, 'x_h': 2, 'h_results': 1}
+  ok  clip_x: both unknown lanes excluded                    {'scen': 'clip_x', 'neg': 0, 'mid': 0, 'pos': 0, 'x_out': 0, 'over': 1, 'under': 1, 'x_h': 2, 'h_results': 1}
+  ok  out_x_case: scenario executed                          
+  ok  out_x_case: ITS_DATA_X raised                          
+  ok  out_x_case: reported as a UVM error                    uvm_error_lines=12
+  ok  out_x_case: beat still published, unknown lanes still excluded {'scen': 'out_x_case', 'neg': 0, 'mid': 1, 'pos': 1, 'x_out': 2, 'over': 0, 'under': 0, 'x_h': 0, 'h_results': 0}
+  ok  h_x_case: scenario executed                            
+  ok  h_x_case: ITS_H_DATA_X raised                          
+  ok  h_x_case: reported as a UVM error                      uvm_error_lines=13
+  ok  h_x_case: unknown lanes excluded from the clip bins    {'scen': 'h_x_case', 'neg': 0, 'mid': 0, 'pos': 0, 'x_out': 0, 'over': 1, 'under': 1, 'x_h': 2, 'h_results': 1}
+
+  18/18 checks passed
+  coverage components: PASS
+  sampling judge: b2_h_single_tu.csv absent, mutation test skipped
+[regress] 43 case(s) from cases.json
+[regress] input fingerprint f306ca2ef3b990ca
+  [single_tu] ... PASS tus=1 beats=4 err=0 (4s)
+  [rect_tu] ... PASS tus=1 beats=8 err=0 (3s)
+  [multi_tu_4] ... PASS tus=4 beats=32 err=0 (3s)
+  [multi_tu_16] ... PASS tus=16 beats=524 err=0 (3s)
+  [neg_wrong_golden] ... PASS tus=1 beats=4 err=4 (3s)
+  [neg_illegal_desc] ... PASS tus=0 beats=0 err=1 (3s)
+  [sweep] ... PASS tus=369 beats=45636 err=0 (31s)
+  [rand] ... PASS tus=10 beats=2472 err=0 (4s)
+  [neg_lfnst_xform] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_lfnst_mode3] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_addr_overrun] ... PASS tus=1 beats=4 err=5 (3s)
+  [neg_stray_end] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_no_end] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_short_beats] ... PASS tus=1 beats=4 err=4 (3s)
+  [reset_mid_tu] ... PASS tus=2 beats=10 err=0 (3s)
+  [vseq_multi_agent] ... PASS tus=12 beats=200 err=0 (3s)
+  [neg_zero_data] ... PASS tus=1 beats=4 err=4 (3s)
+  [neg_desc_flood] ... PASS tus=0 beats=0 err=2 (3s)
+  [neg_end_only_fill] ... PASS tus=1 beats=4 err=4 (3s)
+  [grant_reset] ... PASS tus=0 beats=0 err=0 (3s)
+  [grant_deep_len] ... PASS tus=0 beats=0 err=0 (3s)
+  [grant_dur] ... PASS tus=0 beats=0 err=1 (3s)
+  [tail_stress] ... PASS tus=1 beats=1024 err=0 (4s)
+  [queued_end] ... PASS tus=2 beats=8 err=0 (3s)
+  [queued_end_store] ... PASS tus=2 beats=8 err=0 (3s)
+  [v2_sparse_and_clip] ... PASS tus=8 beats=148 err=0 (3s)
+  [v2_position_stalls] ... PASS tus=4 beats=32 err=0 (3s)
+  [v2_independent_end] ... PASS tus=1 beats=4 err=0 (3s)
+  [v2_reset_h] ... PASS tus=2 beats=8 err=0 (3s)
+  [v2_reset_dual] ... PASS tus=1 beats=4 err=0 (3s)
+  [b3_full_queue_s01] ... PASS tus=5 beats=124 err=0 (3s)
+  [b3_full_queue_s02] ... PASS tus=5 beats=124 err=0 (3s)
+  [b3_queue_second_store_c13] ... PASS tus=6 beats=128 err=0 (3s)
+  [b3_reset_fill_r2] ... PASS tus=1 beats=4 err=0 (3s)
+  [b3_reset_lfnst_r3] ... PASS tus=1 beats=4 err=0 (3s)
+  [b3_reset_last_v_r5] ... PASS tus=1 beats=4 err=0 (3s)
+  [b3_reset_stalled_output_r4] ... PASS tus=1 beats=7 err=0 (4s)
+  [neg_axis_h_type3] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_axis_v_type3] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_axis_h64_non_dct2] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_axis_v64_non_dct2] ... PASS tus=0 beats=0 err=1 (3s)
+  [neg_lfnst_v_axis] ... PASS tus=0 beats=0 err=1 (3s)
+  [final_reset_slot1_reuse] ... PASS tus=2 beats=15 err=0 (3s)
+[regress] manifest C:\Users\Fine\Documents\Codex\its_cc_b1_1201_102958\batch2\closure_final\RUN_MANIFEST.json
+[regress] artefacts verified: 43 files
+
+=== status ===
+  PASS         43
+=== merged functional coverage ===
+  backpressure   100.00%  bins=4/4
+  clip_signed10  100.00%  bins=2/2
+  descriptor_fifo 100.00%  bins=4/4
+  dual_slot      100.00%  bins=4/4
+  end_arrival    100.00%  bins=8/8
+  end_full_bind  100.00%  bins=2/2
+  intermediate_clip 100.00%  bins=6/6
+  lfnst_config   100.00%  bins=200/200
+  lfnst_enable   100.00%  bins=2/2
+  lfnst_idx      100.00%  bins=2/2
+  lfnst_path     100.00%  bins=4/4
+  lfnst_tr_set_idx 100.00%  bins=4/4
+  out_rail       100.00%  bins=3/3
+  output_position_depth 100.00%  bins=12/12
+  reset_stage    100.00%  bins=9/9
+  shape          100.00%  bins=25/25
+  sparse_input   100.00%  bins=7/7
+  stall_overlap  100.00%  bins=2/2
+  transform_config 100.00%  bins=169/169
+  tu_lifecycle   100.00%  bins=7/7
+  xform          100.00%  bins=9/9
+  OVERALL        100.00%  bins=485/485
+
+summary: 43/43 selected PASS   artefacts verified

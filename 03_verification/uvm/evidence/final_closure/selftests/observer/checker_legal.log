@@ -1,0 +1,70 @@
+CMD: D:\software\Modelsim\win64\vsim.exe -batch -t 1ps +CASE=legal -do run -all; quit -f work.its_kernel_phase_checks_selftest_tb
+
+# vsim -batch -t 1ps "+CASE=legal" -do "run -all; quit -f" work.its_kernel_phase_checks_selftest_tb 
+# Start time: 08:05:03 on Dec 02,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.its_kernel_phase_checks_selftest_tb(fast)
+# 
+# run -all
+# CHECKER_SELFTEST_BEGIN legal
+# CHECKER_SELFTEST_COMPLETE legal
+# ** Note: $finish    : C:/Users/Fine/Documents/deepseek-harness/default-workspace/its_push/03_verification/uvm/its_kernel_phase_checks_selftest_tb.sv(93)
+#    Time: 32 ns  Iteration: 1  Instance: /its_kernel_phase_checks_selftest_tb
+# FSM_B2_SAMPLES active=14 reset=2
+# FSM_B2_HIT index=0 count=4
+# FSM_B2_HIT index=1 count=10
+# FSM_B2_HIT index=2 count=0
+# FSM_B2_HIT index=3 count=0
+# FSM_B2_HIT index=4 count=0
+# FSM_B2_HIT index=5 count=1
+# FSM_B2_HIT index=6 count=0
+# FSM_B2_HIT index=7 count=2
+# FSM_B2_HIT index=8 count=2
+# FSM_B2_HIT index=9 count=4
+# FSM_B2_HIT index=10 count=2
+# FSM_B2_HIT index=11 count=2
+# FSM_B2_HIT index=12 count=2
+# FSM_B2_HIT index=13 count=2
+# FSM_B2_HIT index=14 count=2
+# FSM_B2_AXIS axis=0 same_edge=1 later_last=0 feed=1 drain=1
+# FSM_B2_AXIS axis=1 same_edge=1 later_last=0 feed=1 drain=1
+# FSM_B2_TU shape=0 lfnst=0 done=1
+# FSM_B2_TU shape=0 lfnst=1 done=0
+# FSM_B2_TU shape=1 lfnst=0 done=0
+# FSM_B2_TU shape=1 lfnst=1 done=0
+# FSM_B2_TU shape=2 lfnst=0 done=0
+# FSM_B2_TU shape=2 lfnst=1 done=0
+# FSM_B2_RESET from_phase=0 count=0
+# FSM_B2_RESET from_phase=1 count=0
+# FSM_B2_RESET from_phase=2 count=0
+# FSM_B2_RESET from_phase=3 count=0
+# FSM_B2_RESET from_phase=4 count=0
+# FSM_B2_RESET from_phase=5 count=0
+# FSM_B2_RESET from_phase=6 count=0
+# FSM_B2_RESET from_phase=7 count=0
+# FSM_B2_RESET from_phase=8 count=0
+# FSM_B2_ARC from_phase=0 to_phase=1 count=1
+# FSM_B2_ARC from_phase=1 to_phase=2 count=1
+# FSM_B2_ARC from_phase=2 to_phase=3 count=1
+# FSM_B2_ARC from_phase=3 to_phase=4 count=1
+# FSM_B2_ARC from_phase=4 to_phase=5 count=1
+# FSM_B2_ARC from_phase=5 to_phase=6 count=1
+# FSM_B2_ARC from_phase=6 to_phase=7 count=1
+# FSM_B2_ARC from_phase=7 to_phase=8 count=1
+# FSM_B2_ARC from_phase=8 to_phase=0 count=1
+# End time: 08:05:05 on Dec 02,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0

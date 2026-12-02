@@ -265,7 +265,8 @@ module its_uvm_tb;
     wire b3_old_tag = dut.gen_input_slots[0].gen_input_banks[0].u_input_cache_bank.valid_mem[0];
     wire [15:0] b3_old_payload =
         dut.gen_input_slots[0].gen_input_banks[0].u_input_cache_bank.data_mem[0];
-    initial void'($value$plusargs("B3_RESET_STAGE=%d", b3_reset_stage));
+    initial if (!$test$plusargs("FINAL_SLOT1"))
+        void'($value$plusargs("B3_RESET_STAGE=%d", b3_reset_stage));
 
     always @(negedge dif.rst_n) begin
         if (b3_reset_stage >= 0 && dut.slot_state[0] !== 3'd0) begin
@@ -392,6 +393,198 @@ module its_uvm_tb;
                         dif.b3_reset_verified = 1;
                         $display("ITS_B3_RESET RECOVERED stage=%0d t=%0t scrub_edges=%0d tag=0 payload=512 beats=%0d done=1",
                                  b3_reset_stage,$time,scrub_edges,recovery_beats);
+                    end
+                end
+            end
+        end
+    end
+
+
+    logic [21:0] final_axis_desc;
+    bit final_axis, axis_seen = 0;
+    initial final_axis = $value$plusargs("FINAL_AXIS_DESC=%h", final_axis_desc);
+    always @(posedge clk) begin : final_axis_checker
+        bit h_ok, v_ok;
+        if (final_axis && dif.rst_n === 1'b1) begin
+            if ({dut.desc_push,dut.bind_event,dut.desc_rd_ptr,dut.desc_wr_ptr,dut.desc_count,
+                 dut.slot_state[0],dut.slot_state[1],dif.it_data_in_req,
+                 dif.it_data_out_vld,dif.it_done} !== '0)
+                $fatal(1, "FINAL_AXIS_STATE");
+            if (dif.protocol_error !== axis_seen)
+                $fatal(1, "FINAL_AXIS_RESPONSE");
+            if (dif.it_info_vld) begin
+                h_ok = dut.axis_supported(dif.it_info[15:14],dif.it_info[6:0]);
+                v_ok = dut.axis_supported(dif.it_info[17:16],dif.it_info[13:7]);
+                if (axis_seen || dif.it_info !== final_axis_desc ||
+                    dut.descriptor_shape_ok !== 1 || dut.descriptor_legal !== 0 ||
+                    {h_ok,v_ok} !== (dif.it_info[21:20] != 0 ? 2'b11 :
+                                      dif.it_info[15:14] != 0 ? 2'b01 : 2'b10))
+                    $fatal(1, "FINAL_AXIS_PATH");
+                axis_seen = 1;
+                $display("FINAL_AXIS t=%0t desc=%h shape=1 h_ok=%0d v_ok=%0d lfnst=%0d push=0",
+                         $time,dif.it_info,h_ok,v_ok,dif.it_info[21:20]);
+            end
+        end
+    end
+
+    int final_write_stage = 0, final_write_mut = 0;
+    int final_wr_slot, final_wr_bank, final_wr_addr;
+    logic [15:0] final_wr_data;
+    logic final_write_check;
+    wire [15:0] final_mem_data [2][4];
+    wire final_mem_tag [2][4];
+    wire [3:0] final_s1_tags;
+    int final_s1_addr = 0;
+    initial begin
+        final_write_check = $test$plusargs("FINAL_WRITE_CHECK");
+        void'($value$plusargs("FINAL_WRITE_MUT=%d",final_write_mut));
+    end
+    for (genvar sl=0; sl<2; sl++) begin : final_observe_slots
+        for (genvar b=0; b<4; b++) begin : final_observe_banks
+            assign final_mem_data[sl][b] =
+                dut.gen_input_slots[sl].gen_input_banks[b].u_input_cache_bank.data_mem[final_wr_addr];
+            assign final_mem_tag[sl][b] =
+                dut.gen_input_slots[sl].gen_input_banks[b].u_input_cache_bank.valid_mem[final_wr_addr];
+            if (sl==1) assign final_s1_tags[b] =
+                dut.gen_input_slots[sl].gen_input_banks[b].u_input_cache_bank.valid_mem[final_s1_addr];
+        end
+    end
+
+    always @(posedge clk) begin : final_write_checker
+        int row, col, width;
+        logic [1:0] enables;
+        logic [9:0] data_addr, valid_addr;
+        logic [15:0] data_word;
+        logic valid_word;
+        if (final_write_check && dif.rst_n === 1'b1) begin
+            case (final_write_stage)
+                0: if (dut.input_fire && dut.input_end_fire) begin
+                    if ($isunknown({dut.fill_slot,dif.it_data_addr,dif.it_data_in,
+                                    dut.slot_width[dut.fill_slot]}) ||
+                        dut.slot_state[dut.fill_slot] !== 3'd1)
+                        $fatal(1, "FINAL_WRITE_CAPTURE");
+                    final_wr_slot = int'(dut.fill_slot);
+                    width = int'(dut.slot_width[final_wr_slot]);
+                    row = int'(dif.it_data_addr) / width;
+                    col = int'(dif.it_data_addr) % width;
+                    final_wr_bank = (row ^ col) & 3;
+                    final_wr_addr = row*16 + col/4;
+                    final_wr_data = dif.it_data_in;
+                    final_write_stage = 1;
+                    $display("FINAL_WRITE ACCEPT t=%0t slot=%0d bank=%0d addr=%0d data=%h",
+                             $time,final_wr_slot,final_wr_bank,final_wr_addr,final_wr_data);
+                end
+                1: begin
+                    if ({dut.fill_wr_cmd_commit,dut.fill_end_pending_q,dut.bind_event} !== 3'b110 ||
+                        dut.fill_end_slot_q !== final_wr_slot[0] ||
+                        dut.slot_state[final_wr_slot] !== 3'd1)
+                        $fatal(1, "FINAL_WRITE_BARRIER");
+                    for (int s=0; s<2; s++) for (int b=0; b<4; b++) begin
+                        enables = {dut.input_data_wr_en[s][b],dut.input_valid_wr_en[s][b]};
+                        if (s==final_wr_slot && b==final_wr_bank) begin
+                            data_addr = dut.input_data_wr_addr[s][b];
+                            valid_addr = dut.input_valid_wr_addr[s][b];
+                            data_word = dut.input_data_wr_data[s][b];
+                            valid_word = dut.input_valid_wr_data[s][b];
+                            // Mutation affects only the checker observation.
+                            case (final_write_mut)
+                                1: enables[1] = 0;
+                                2: valid_addr = valid_addr ^ 10'd1;
+                                3: data_word[0] = 1'bx;
+                                4: valid_word = 0;
+                                default: ;
+                            endcase
+                            if (enables !== 2'b11) $fatal(1, "FINAL_WRITE_WE");
+                            if (data_addr !== final_wr_addr[9:0] || valid_addr !== data_addr)
+                                $fatal(1, "FINAL_WRITE_ADDRESS");
+                            if (data_word !== final_wr_data) $fatal(1, "FINAL_WRITE_DATA");
+                            if (valid_word !== 1) $fatal(1, "FINAL_WRITE_VALID");
+                        end else if (enables !== 0) $fatal(1, "FINAL_WRITE_EXTRA_TARGET");
+                    end
+                    $display("FINAL_WRITE COMMIT t=%0t", $time);
+                    final_write_stage = 2;
+                end
+                2: begin
+                    if (final_mem_tag[final_wr_slot][final_wr_bank] !== 1 ||
+                        final_mem_data[final_wr_slot][final_wr_bank] !== final_wr_data ||
+                        dut.slot_state[final_wr_slot] !== 3'd2 || dut.fill_end_pending_q !== 0)
+                        $fatal(1, "FINAL_WRITE_READBACK");
+                    $display("FINAL_WRITE RAM_READY t=%0t", $time);
+                    final_write_stage = 3;
+                end
+                default: ;
+            endcase
+            if (dif.it_done && final_write_stage != 3) $fatal(1,"FINAL_WRITE_NO_WITNESS");
+        end
+    end
+
+    bit final_s1_case, final_s1_reset = 0;
+    wire [15:0] final_s1_payload = dut.gen_input_slots[1].gen_input_banks[0].u_input_cache_bank.data_mem[0];
+    wire final_s1_old_tag = dut.gen_input_slots[1].gen_input_banks[0].u_input_cache_bank.valid_mem[0];
+    initial final_s1_case = $test$plusargs("FINAL_SLOT1");
+
+    always @(negedge dif.rst_n) if (final_s1_case && dut.output_active === 1) begin
+        if (dut.slot_state[1] !== 3'd2 || final_s1_old_tag !== 1 ||
+            final_s1_payload !== 16'd512 || dif.it_data_out_req !== 0)
+            $fatal(1,"FINAL_SLOT1_PRE");
+        final_s1_reset = 1;
+        $display("FINAL_SLOT1 PRE t=%0t slot=1 tag=1 payload=512",$time);
+    end
+
+    always @(posedge clk) begin : final_slot1_checker
+        static int addresses = 0, done_count = 0, beats = 0;
+        static bit reread = 0, ended = 0;
+        if (final_s1_case && final_s1_reset) begin
+            if (dif.rst_n === 0) begin
+                if ({dut.slot_state[0],dut.slot_state[1],dut.desc_count,dif.it_data_out_vld,
+                     dif.it_done} !== '0 || final_s1_old_tag !== 1 || final_s1_payload !== 16'd512)
+                    $fatal(1,"FINAL_SLOT1_RESET");
+            end else begin
+                if (dut.bind_event && dut.bind_slot === 1) begin
+                    if (dif.final_slot1_bound || dut.slot_state[0] === 0 ||
+                        dut.desc_mem[dut.desc_rd_ptr] !== 22'h000404)
+                        $fatal(1,"FINAL_SLOT1_BIND");
+                    dif.final_slot1_bound = 1;
+                    $display("FINAL_SLOT1 BIND t=%0t slot=1",$time);
+                end
+                // Compare the RAM's stored tag bits after the prior clock writes them.
+                if (reread && ((final_s1_tags ^ ($test$plusargs("FINAL_SLOT1_MUT")
+                                                 ? 4'b0001 : 4'b0000)) !== 4'b0))
+                    $fatal(1,"FINAL_SLOT1_TAG");
+                reread = 0;
+                if (dut.scrub_active && dut.scrub_slot === 1) begin
+                    if (!dif.final_slot1_bound || dut.scrub_index !== addresses[11:0])
+                        $fatal(1,"FINAL_SLOT1_SCRUB");
+                    for (int b=0;b<4;b++)
+                        if ({dut.input_valid_wr_en[1][b],dut.input_valid_wr_data[1][b],
+                             dut.input_data_wr_en[1][b]} !== 3'b100 ||
+                             dut.input_valid_wr_addr[1][b] !== addresses[9:0])
+                            $fatal(1,"FINAL_SLOT1_WE");
+                    final_s1_addr = addresses;
+                    addresses++;
+                    reread = 1;
+                end
+                if (dut.input_end_fire && dut.fill_slot === 1) begin
+                    if (ended || addresses != 1024 || final_s1_payload !== 16'd512 ||
+                        final_s1_old_tag !== 0 || dut.input_fire !== 0)
+                        $fatal(1,"FINAL_SLOT1_END");
+                    ended = 1;
+                    $display("FINAL_SLOT1 SCRUB t=%0t slot=1 addresses=1024 banks=4 payload=512 tag=0",$time);
+                end
+                if (dif.it_data_out_vld && dif.it_data_out_req) begin
+                    beats++;
+                    if (done_count > 1 || dut.output_slot !== done_count[0] ||
+                        dif.it_data_out !== 40'd0 ||
+                        dif.it_done !== (beats == (done_count == 0 ? 4 : 8)) ||
+                        (done_count == 1 && !ended))
+                        $fatal(1,"FINAL_SLOT1_OUTPUT");
+                    if (dif.it_done) begin
+                        done_count++;
+                        beats = 0;
+                        if (done_count == 2) begin
+                            dif.b3_reset_verified = 1;
+                            $display("FINAL_SLOT1 DONE t=%0t slot=1 beats=8",$time);
+                        end
                     end
                 end
             end

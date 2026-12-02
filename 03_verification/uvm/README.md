@@ -1,8 +1,18 @@
 # ITS 功能验证 · UVM 协议层 + 功能覆盖 + 回归 + 代码覆盖
 
+## 最新验证入口｜2026-12-02
+
+- [最终验收](BATCH3_FINAL_ACCEPTANCE.md)记录了 43/43 用例、485/485 原始功能覆盖及 wrapper 代码覆盖。
+- [最终冻结](FINAL_COVERAGE_FREEZE.json)绑定本轮 ModelSim 日志、结果、43 个输入 UCDB 及合并报告。[当前状态索引](FINAL_STATUS.md)保留两个历史冻结入口。
+- 在本目录执行 `python run_final_closure.py --check` 可只读复验仓库内证据。使用 `python run_final_closure.py --run C:/temp/its_final_replay` 在独立空目录重跑。需 ModelSim SE-64 2020.4、随安装提供的 UVM 1.1d 和 Python。
+
+以下 25 项阶段说明属于 B3 历史记录。
+
+---
+
 V2 entry point: [coverage model, acceptance and replay](COVERAGE_V2.md). The B3 figures below describe the historical baseline.
 
-## 当前状态（2026-11-29，技术基线 `7933460`，分支 `dv/d10-checker-hardening`）
+## B3 历史状态（2026-11-29，技术基线 `7933460`，分支 `dv/d10-checker-hardening`）
 
 | 项 | 值 |
 | --- | --- |
@@ -123,7 +133,7 @@ prep：生成向量 + 编译），所以**不要**在它前面再单独跑一遍
 纯报告脚本（`cov_classify_gaps.py`、`cov_list_live_gaps.py`、`probe_case.py`）不进
 指纹，由 git 追踪。
 
-## D3 冒烟结果（2026-11-10 历史，8 个用例；当前回归是 25 条，见「复现方法」）
+## D3 冒烟结果（2026-11-10 历史，8 个用例；B3 基线为 25 条）
 
 | 用例 | 期望 | TU | beat | 重叠接纳 | UVM_ERROR | 结论 |
 |---|---|---:|---:|---:|---:|---|
@@ -436,7 +446,7 @@ selftest: PASS (14/14)
 端到端也验过一次：把 `single_tu` 的期望改成 `beats=999`，runner 报
 `FAIL/BEATS_MISMATCH`、退出码 1——说明失败确实能被分类出来，不是只会报 PASS。
 
-### 结果（2026-11-10，22 例；当前 25/25，见文首）
+### 结果（2026-11-10，22 例；B3 基线为 25/25）
 
 ```
 [regress] 16 case(s) from cases.json

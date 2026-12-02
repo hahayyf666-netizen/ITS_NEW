@@ -1,5 +1,13 @@
 # ITS 第三批四种 Reset 验收
 
+## 最终补充｜Slot 1 复用独立定向
+
+`final_reset_slot1_reuse` 归入最终 43 项中的复位专项场景。Slot 0 的四个原始证据保持独立。断言复位前实际观察到 Slot 1 的 bank 0 地址 0 保存 `tag=1, payload=512`。复位后，先安排新 TU 占据 Slot 0，再实测新描述符绑定 Slot 1。每个 bank 的 1,024 个 valid 地址在写沿核对写端口并于下一沿读回，确认全部清零；旧地址 payload 保持 512。恢复 TU 依顺序输出 4、8 个零 beat，各有一个末拍 done。
+
+[最终验收](BATCH3_FINAL_ACCEPTANCE.md)记录时刻、变异及 43 项全量结果。以下四种复位和专项 8/8 记录为当时的验收证据。
+
+---
+
 从 4a35b6b 继续，按 R2、R3、R5、R4 顺序加入四个 UVM 定向用例。R5 在本组指**最后一次 V 提交后的复位**，对应 Full Spatial Contract 的场景。旧 reset_first_read_tb 中同名 R5 指另一种排队复位。
 
 | 场景 | 复位前逐拍检查 | 复位时刻 ps | 新 TU 接受身份 | 目标 bin |

@@ -1,0 +1,23 @@
+[cov] merge 43 ucdb -> exit=0 (0s)
+[cov] dut Assertions           100.00%
+[cov] dut Branches             89.38%
+[cov] dut Conditions           68.14%
+[cov] dut Expressions          73.29%
+[cov] dut FSM States           100.00%
+[cov] dut FSM Transitions      53.84%
+[cov] dut Statements           94.61%
+[cov] dut Toggles              41.17%
+[cov] wrote run/COVERAGE_CODE.json (43 ucdb, 0 ignored)
+[gaps] vcover report -details -zeros -> exit=0 Errors: 0, Warnings: 0
+[gaps] 93 uncovered item(s) -> UVM_GAPS.csv
+[gaps]   Branch        45 uncovered of  424 items
+[gaps]   Statement     48 uncovered of  892 items
+[gaps] scope -du=unified_its_wrapper (instances OR-ed; a zero count is a gap for the whole design unit)
+[gaps] merged c7e2171fce278a93 from 43 input UCDB(s); rows match the -du totals
+[final] probe write_enable: rejected by FINAL_WRITE_WE
+[final] probe write_address: rejected by FINAL_WRITE_ADDRESS
+[final] probe write_payload_x: rejected by FINAL_WRITE_DATA
+[final] probe write_valid: rejected by FINAL_WRITE_VALID
+[final] probe slot1_tag: rejected by FINAL_SLOT1_TAG
+[final] probe axis_legal_control: rejected by FINAL_AXIS_STATE
+FINAL COVERAGE FREEZE GENERATED: 43 cases, {'hit_bins': 485, 'total_bins': 485, 'pct': 100.0, 'missing_groups': []}

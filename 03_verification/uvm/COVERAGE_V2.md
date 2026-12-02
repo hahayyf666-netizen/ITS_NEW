@@ -1,5 +1,13 @@
 # ITS Functional Coverage V2
 
+## Final closure (2026-12-02)
+
+[FINAL_COVERAGE_FREEZE.json](FINAL_COVERAGE_FREEZE.json) records **43/43 cases and 485/485 raw functional bins** from the complete third-batch regression. All eight legacy open targets have real DUT witnesses in that run. The 485 declarations and their sampling predicates are the same as in the original V2 model. The independent S03/S04 checks and the fault injections have separate evidence and do not contribute any coverage.
+
+The V2 record below remains the historical **30/30, 477/485 (98.35%)** snapshot. See the [final acceptance](BATCH3_FINAL_ACCEPTANCE.md) for measurements and replay instructions.
+
+---
+
 V2 uses ModelSim SE-64 2020.4 and the bundled UVM 1.1d library. The regression
 writes to `run/v2`. The historical B3 snapshot and its commands are associated
 with commit `2325d59`.

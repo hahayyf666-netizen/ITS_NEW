@@ -1,0 +1,94 @@
+design_unit,coverage_type,line,item,bin_kind,count,global_gap,scope,source_text
+unified_its_wrapper,Branch,736,1,branch,0,True,-du=unified_its_wrapper,default: tmp_local_for_vwrite = '0;
+unified_its_wrapper,Branch,750,1,branch,0,True,-du=unified_its_wrapper,default: raster_row_for = 0;
+unified_its_wrapper,Branch,764,1,branch,0,True,-du=unified_its_wrapper,default: raster_col_for = 0;
+unified_its_wrapper,Branch,853,1,branch,0,True,-du=unified_its_wrapper,if (diagonal < 2*side_i-1) begin
+unified_its_wrapper,Branch,853,0,all_false,0,True,-du=unified_its_wrapper,if (diagonal < 2*side_i-1) begin
+unified_its_wrapper,Branch,854,1,branch,0,True,-du=unified_its_wrapper,row_lo = (diagonal < side_i) ? 0 : diagonal - side_i + 1;
+unified_its_wrapper,Branch,854,2,branch,0,True,-du=unified_its_wrapper,row_lo = (diagonal < side_i) ? 0 : diagonal - side_i + 1;
+unified_its_wrapper,Branch,855,1,branch,0,True,-du=unified_its_wrapper,row_hi = (diagonal < side_i) ? diagonal : side_i - 1;
+unified_its_wrapper,Branch,855,2,branch,0,True,-du=unified_its_wrapper,row_hi = (diagonal < side_i) ? diagonal : side_i - 1;
+unified_its_wrapper,Branch,857,1,branch,0,True,-du=unified_its_wrapper,if ((index_i >= count_i) &&
+unified_its_wrapper,Branch,857,0,all_false,0,True,-du=unified_its_wrapper,if ((index_i >= count_i) &&
+unified_its_wrapper,Branch,861,1,branch,0,True,-du=unified_its_wrapper,(row_hi - offset_i) : (row_lo + offset_i);
+unified_its_wrapper,Branch,861,2,branch,0,True,-du=unified_its_wrapper,(row_hi - offset_i) : (row_lo + offset_i);
+unified_its_wrapper,Branch,881,1,branch,0,True,-du=unified_its_wrapper,if (diagonal < 2*side_i-1) begin
+unified_its_wrapper,Branch,881,0,all_false,0,True,-du=unified_its_wrapper,if (diagonal < 2*side_i-1) begin
+unified_its_wrapper,Branch,882,1,branch,0,True,-du=unified_its_wrapper,row_lo = (diagonal < side_i) ? 0 : diagonal - side_i + 1;
+unified_its_wrapper,Branch,882,2,branch,0,True,-du=unified_its_wrapper,row_lo = (diagonal < side_i) ? 0 : diagonal - side_i + 1;
+unified_its_wrapper,Branch,883,1,branch,0,True,-du=unified_its_wrapper,row_hi = (diagonal < side_i) ? diagonal : side_i - 1;
+unified_its_wrapper,Branch,883,2,branch,0,True,-du=unified_its_wrapper,row_hi = (diagonal < side_i) ? diagonal : side_i - 1;
+unified_its_wrapper,Branch,885,1,branch,0,True,-du=unified_its_wrapper,if ((index_i >= count_i) &&
+unified_its_wrapper,Branch,885,0,all_false,0,True,-du=unified_its_wrapper,if ((index_i >= count_i) &&
+unified_its_wrapper,Branch,889,1,branch,0,True,-du=unified_its_wrapper,(row_hi - offset_i) : (row_lo + offset_i);
+unified_its_wrapper,Branch,889,2,branch,0,True,-du=unified_its_wrapper,(row_hi - offset_i) : (row_lo + offset_i);
+unified_its_wrapper,Branch,921,1,branch,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Branch,921,0,all_false,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Branch,921,0,all_false,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Branch,921,0,all_false,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Branch,921,0,all_false,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Branch,921,0,all_false,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Branch,1327,1,branch,0,True,-du=unified_its_wrapper,if (kernel_in_data[lfnst_gather_check_lane*16 +: 16] !==
+unified_its_wrapper,Branch,1343,1,branch,0,True,-du=unified_its_wrapper,if (lfnst_grid_init_q !== 8'hff)
+unified_its_wrapper,Branch,1349,1,branch,0,True,-du=unified_its_wrapper,if (lfnst_grid_valid[lfnst_grid_init_check_i] !== 1'b0)
+unified_its_wrapper,Branch,1353,1,branch,0,True,-du=unified_its_wrapper,if (lfnst_out_valid)
+unified_its_wrapper,Branch,1507,1,branch,0,True,-du=unified_its_wrapper,if (scrub_active)
+unified_its_wrapper,Branch,2143,1,branch,0,True,-du=unified_its_wrapper,if (kernel_h_rd_raw_tail_pending_q) begin
+unified_its_wrapper,Branch,2167,1,branch,0,True,-du=unified_its_wrapper,end else begin
+unified_its_wrapper,Branch,2502,1,branch,0,True,-du=unified_its_wrapper,if (kernel_error)
+unified_its_wrapper,Branch,2504,1,branch,0,True,-du=unified_its_wrapper,if (lfnst_error)
+unified_its_wrapper,Branch,2504,0,all_false,0,True,-du=unified_its_wrapper,if (lfnst_error)
+unified_its_wrapper,Branch,2504,0,all_false,0,True,-du=unified_its_wrapper,if (lfnst_error)
+unified_its_wrapper,Branch,2717,1,branch,0,True,-du=unified_its_wrapper,default: kernel_phase_q <= K_IDLE;
+unified_its_wrapper,Branch,2578,1,branch,0,True,-du=unified_its_wrapper,if (kernel_input_vector_done) begin
+unified_its_wrapper,Branch,2578,0,all_false,0,True,-du=unified_its_wrapper,if (kernel_input_vector_done) begin
+unified_its_wrapper,Branch,2646,1,branch,0,True,-du=unified_its_wrapper,if (kernel_input_vector_done) begin
+unified_its_wrapper,Branch,2646,0,all_false,0,True,-du=unified_its_wrapper,if (kernel_input_vector_done) begin
+unified_its_wrapper,Statement,736,1,statement,0,True,-du=unified_its_wrapper,default: tmp_local_for_vwrite = '0;
+unified_its_wrapper,Statement,750,1,statement,0,True,-du=unified_its_wrapper,default: raster_row_for = 0;
+unified_its_wrapper,Statement,764,1,statement,0,True,-du=unified_its_wrapper,default: raster_col_for = 0;
+unified_its_wrapper,Statement,846,1,statement,0,True,-du=unified_its_wrapper,scan_row = 0;
+unified_its_wrapper,Statement,847,1,statement,0,True,-du=unified_its_wrapper,count_i = 0;
+unified_its_wrapper,Statement,851,1,statement,0,True,-du=unified_its_wrapper,for (diagonal = 0; diagonal < 15;
+unified_its_wrapper,Statement,852,1,statement,0,True,-du=unified_its_wrapper,diagonal = diagonal + 1) begin
+unified_its_wrapper,Statement,854,1,statement,0,True,-du=unified_its_wrapper,row_lo = (diagonal < side_i) ? 0 : diagonal - side_i + 1;
+unified_its_wrapper,Statement,855,1,statement,0,True,-du=unified_its_wrapper,row_hi = (diagonal < side_i) ? diagonal : side_i - 1;
+unified_its_wrapper,Statement,856,1,statement,0,True,-du=unified_its_wrapper,diagonal_count = row_hi - row_lo + 1;
+unified_its_wrapper,Statement,859,1,statement,0,True,-du=unified_its_wrapper,offset_i = index_i - count_i;
+unified_its_wrapper,Statement,860,1,statement,0,True,-du=unified_its_wrapper,scan_row = ((diagonal & 1) != 0) ?
+unified_its_wrapper,Statement,863,1,statement,0,True,-du=unified_its_wrapper,count_i = count_i + diagonal_count;
+unified_its_wrapper,Statement,874,1,statement,0,True,-du=unified_its_wrapper,scan_col = 0;
+unified_its_wrapper,Statement,875,1,statement,0,True,-du=unified_its_wrapper,count_i = 0;
+unified_its_wrapper,Statement,879,1,statement,0,True,-du=unified_its_wrapper,for (diagonal = 0; diagonal < 15;
+unified_its_wrapper,Statement,880,1,statement,0,True,-du=unified_its_wrapper,diagonal = diagonal + 1) begin
+unified_its_wrapper,Statement,882,1,statement,0,True,-du=unified_its_wrapper,row_lo = (diagonal < side_i) ? 0 : diagonal - side_i + 1;
+unified_its_wrapper,Statement,883,1,statement,0,True,-du=unified_its_wrapper,row_hi = (diagonal < side_i) ? diagonal : side_i - 1;
+unified_its_wrapper,Statement,884,1,statement,0,True,-du=unified_its_wrapper,diagonal_count = row_hi - row_lo + 1;
+unified_its_wrapper,Statement,887,1,statement,0,True,-du=unified_its_wrapper,offset_i = index_i - count_i;
+unified_its_wrapper,Statement,888,1,statement,0,True,-du=unified_its_wrapper,selected_row = ((diagonal & 1) != 0) ?
+unified_its_wrapper,Statement,890,1,statement,0,True,-du=unified_its_wrapper,scan_col = diagonal - selected_row;
+unified_its_wrapper,Statement,892,1,statement,0,True,-du=unified_its_wrapper,count_i = count_i + diagonal_count;
+unified_its_wrapper,Statement,921,1,statement,0,True,-du=unified_its_wrapper,default: lfnst_input_coord_lut = 0;
+unified_its_wrapper,Statement,1329,1,statement,0,True,-du=unified_its_wrapper,"$fatal(1,"
+unified_its_wrapper,Statement,1344,1,statement,0,True,-du=unified_its_wrapper,"$fatal(1, ""LFNST grid init tokens lost group alignment: %h"","
+unified_its_wrapper,Statement,1350,1,statement,0,True,-du=unified_its_wrapper,"$fatal(1, ""LFNST grid valid remained set during init addr=%0d"","
+unified_its_wrapper,Statement,1354,1,statement,0,True,-du=unified_its_wrapper,"$fatal(1, ""LFNST output overlapped pending grid initialization"");"
+unified_its_wrapper,Statement,2144,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_data_q <= kernel_h_rd_data_tail_q;
+unified_its_wrapper,Statement,2145,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_group_q <= kernel_h_rd_raw_tail_group_q;
+unified_its_wrapper,Statement,2146,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_vector_q <= kernel_h_rd_raw_tail_vector_q;
+unified_its_wrapper,Statement,2147,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_pending_q <= 1'b1;
+unified_its_wrapper,Statement,2148,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_tail_pending_q <= 1'b0;
+unified_its_wrapper,Statement,2168,1,statement,0,True,-du=unified_its_wrapper,for (kernel_h_seq_capture_bank_i = 0;
+unified_its_wrapper,Statement,2170,1,statement,0,True,-du=unified_its_wrapper,kernel_h_seq_capture_bank_i =
+unified_its_wrapper,Statement,2172,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_data_tail_q[kernel_h_seq_capture_bank_i*16 +: 16] <=
+unified_its_wrapper,Statement,2174,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_tail_group_q <=
+unified_its_wrapper,Statement,2176,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_tail_vector_q <=
+unified_its_wrapper,Statement,2178,1,statement,0,True,-du=unified_its_wrapper,kernel_h_rd_raw_tail_pending_q <= 1'b1;
+unified_its_wrapper,Statement,2503,1,statement,0,True,-du=unified_its_wrapper,protocol_error <= 1'b1;
+unified_its_wrapper,Statement,2505,1,statement,0,True,-du=unified_its_wrapper,protocol_error <= 1'b1;
+unified_its_wrapper,Statement,2579,1,statement,0,True,-du=unified_its_wrapper,kernel_drain_group_q <= 5'd0;
+unified_its_wrapper,Statement,2580,1,statement,0,True,-du=unified_its_wrapper,kernel_phase_q <= K_V_DRAIN;
+unified_its_wrapper,Statement,2647,1,statement,0,True,-du=unified_its_wrapper,kernel_drain_group_q <= 5'd0;
+unified_its_wrapper,Statement,2648,1,statement,0,True,-du=unified_its_wrapper,kernel_h_input_commit_wait_q <= 1'b0;
+unified_its_wrapper,Statement,2649,1,statement,0,True,-du=unified_its_wrapper,kernel_phase_q <= K_H_DRAIN;
+unified_its_wrapper,Statement,2717,1,statement,0,True,-du=unified_its_wrapper,default: kernel_phase_q <= K_IDLE;

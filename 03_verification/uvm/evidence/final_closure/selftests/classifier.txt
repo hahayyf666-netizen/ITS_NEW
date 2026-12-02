@@ -1,0 +1,78 @@
+[selftest] classifier behaviour
+  ok  clean                    -> PASS   want PASS
+  ok  fatal counter            -> FAIL/UVM_FATAL   want FAIL/UVM_FATAL
+  ok  error count              -> FAIL/UVM_ERROR_COUNT   want FAIL/UVM_ERROR_COUNT
+  ok  expected error missing   -> FAIL/EXPECTED_ERROR_MISSING   want FAIL/EXPECTED_ERROR_MISSING
+  ok  error id match           -> PASS   want PASS
+  ok  error id count off       -> FAIL/ERROR_ID_MISMATCH:ITS_DATA_MISMATCH=1   want FAIL/ERROR_ID_MISMATCH:ITS_DATA_MISMATCH=1
+  ok  unexpected error id      -> FAIL/UNEXPECTED_ERROR_ID:ITS_DONE_MISMATCH   want FAIL/UNEXPECTED_ERROR_ID:ITS_DONE_MISMATCH
+  ok  beat count               -> FAIL/BEATS_MISMATCH   want FAIL/BEATS_MISMATCH
+  ok  overlap not observed     -> FAIL/OVERLAP_NOT_OBSERVED   want FAIL/OVERLAP_NOT_OBSERVED
+  ok  tus_min satisfied        -> PASS   want PASS
+  ok  tus_min violated         -> FAIL/TUS_TOO_FEW   want FAIL/TUS_TOO_FEW
+  ok  reset count              -> FAIL/RESETS_MISMATCH   want FAIL/RESETS_MISMATCH
+  ok  native error in log      -> FAIL/NATIVE_ERROR   want FAIL/NATIVE_ERROR
+  ok  native error tolerated   -> PASS   want PASS
+  ok  native fatal in log      -> FAIL/NATIVE_FATAL   want FAIL/NATIVE_FATAL
+  ok  no result file           -> INCOMPLETE/NO_RESULT_FILE   want INCOMPLETE/NO_RESULT_FILE
+  ok  finished but no artefact -> DIRTY/FINISHED_WITHOUT_RESULT   want DIRTY/FINISHED_WITHOUT_RESULT
+  ok  uvm fatal early exit     -> FAIL/UVM_FATAL_EARLY_EXIT   want FAIL/UVM_FATAL_EARLY_EXIT
+  ok  native fatal no result   -> FAIL/NATIVE_FATAL   want FAIL/NATIVE_FATAL
+  ok  timeout                  -> INCOMPLETE/TIMEOUT   want INCOMPLETE/TIMEOUT
+  ok  empty result file        -> INCOMPLETE/EMPTY_RESULT_FILE   want INCOMPLETE/EMPTY_RESULT_FILE
+  ok  duplicate key            -> DIRTY/RESULT_DUPLICATE_KEY:tus   want DIRTY/RESULT_DUPLICATE_KEY:tus
+  ok  missing field            -> DIRTY/MISSING_FIELD:uvm_error   want DIRTY/MISSING_FIELD:uvm_error
+  ok  negative count           -> DIRTY/FIELD_FORMAT:NOT_A_COUNT:uvm_error='-1'   want DIRTY/FIELD_FORMAT:NOT_A_COUNT:uvm_error='-1'
+  ok  garbage count            -> DIRTY/FIELD_FORMAT:NOT_A_COUNT:sig_errors='abc'   want DIRTY/FIELD_FORMAT:NOT_A_COUNT:sig_errors='abc'
+  ok  stale case name          -> DIRTY/CASE_MISMATCH:file=other   want DIRTY/CASE_MISMATCH:file=other
+  ok  stale test name          -> DIRTY/TEST_MISMATCH:file=other   want DIRTY/TEST_MISMATCH:file=other
+  ok  sig error leaked         -> FAIL/SIG_ERRORS_NONZERO   want FAIL/SIG_ERRORS_NONZERO
+  ok  in error leaked          -> FAIL/IN_ERRORS_NONZERO   want FAIL/IN_ERRORS_NONZERO
+  ok  symbolic bound ok        -> PASS   want PASS
+  ok  symbolic bound violated  -> FAIL/ERROR_ID_MISMATCH:X=0   want FAIL/ERROR_ID_MISMATCH:X=0
+  ok  id count mismatch        -> DIRTY/ID_COUNT_MISMATCH   want DIRTY/ID_COUNT_MISMATCH
+  ok  stale run id             -> DIRTY/RUN_ID_MISMATCH:file=stale-run   want DIRTY/RUN_ID_MISMATCH:file=stale-run
+  ok  garbage id value         -> DIRTY/FIELD_FORMAT:NOT_A_COUNT:err.error.BOGUS='garbage'   want DIRTY/FIELD_FORMAT:NOT_A_COUNT:err.error.BOGUS='garbage'
+  ok  missing server total     -> DIRTY/MISSING_FIELD:err_server_total_error   want DIRTY/MISSING_FIELD:err_server_total_error
+  ok  fatal id total mismatch  -> DIRTY/FATAL_ID_COUNT_MISMATCH   want DIRTY/FATAL_ID_COUNT_MISMATCH
+  ok  guard counter leaked     -> FAIL/VLD_STALL_GUARD_NONZERO   want FAIL/VLD_STALL_GUARD_NONZERO
+  ok  guard counter declared   -> PASS   want PASS
+  ok  fatal after result file  -> FAIL/UVM_FATAL_IN_LOG   want FAIL/UVM_FATAL_IN_LOG
+  ok  empty result plus native fatal -> FAIL/NATIVE_FATAL   want FAIL/NATIVE_FATAL
+  ok  timeout plus native error -> FAIL/NATIVE_ERROR   want FAIL/NATIVE_ERROR
+  ok  empty result plus uvm fatal -> FAIL/UVM_FATAL_IN_LOG   want FAIL/UVM_FATAL_IN_LOG
+  ok  empty result plus native error -> FAIL/NATIVE_ERROR   want FAIL/NATIVE_ERROR
+  ok  valid result plus timeout -> INCOMPLETE/TIMEOUT   want INCOMPLETE/TIMEOUT
+  ok  no result, finish, timeout -> INCOMPLETE/TIMEOUT   want INCOMPLETE/TIMEOUT
+  ok  all diagnostics at once  -> FAIL/NATIVE_FATAL   want FAIL/NATIVE_FATAL
+  ok  stale run id with bad count -> DIRTY/RUN_ID_MISMATCH:file=stale-run   want DIRTY/RUN_ID_MISMATCH:file=stale-run
+  ok  abnormal exit, no result -> FAIL/SIMULATOR_ERROR   want FAIL/SIMULATOR_ERROR
+  ok  abnormal exit, clean result -> DIRTY/NONZERO_EXIT_WITH_CLEAN_RESULT   want DIRTY/NONZERO_EXIT_WITH_CLEAN_RESULT
+  ok  fatal with abnormal exit -> FAIL/NATIVE_FATAL   want FAIL/NATIVE_FATAL
+  ok  uvm fatal with abnormal exit -> FAIL/UVM_FATAL_EARLY_EXIT   want FAIL/UVM_FATAL_EARLY_EXIT
+  ok  empty result, native error, bad exit -> FAIL/NATIVE_ERROR   want FAIL/NATIVE_ERROR
+  ok  stale run id with abnormal exit -> DIRTY/RUN_ID_MISMATCH:file=stale-run   want DIRTY/RUN_ID_MISMATCH:file=stale-run
+  ok  truncated result plus timeout -> INCOMPLETE/TIMEOUT   want INCOMPLETE/TIMEOUT
+  ok  struct error plus timeout -> INCOMPLETE/TIMEOUT   want INCOMPLETE/TIMEOUT
+  ok  stale run id plus timeout -> DIRTY/RUN_ID_MISMATCH:file=stale-run   want DIRTY/RUN_ID_MISMATCH:file=stale-run
+  ok  identity under torn artefact -> DIRTY/RUN_ID_MISMATCH:file=old-run   want DIRTY/RUN_ID_MISMATCH:file=old-run
+  ok  case mismatch under torn artefact -> DIRTY/CASE_MISMATCH:file=other   want DIRTY/CASE_MISMATCH:file=other
+  ok  test mismatch under torn artefact -> DIRTY/TEST_MISMATCH:file=other   want DIRTY/TEST_MISMATCH:file=other
+  ok  bad value under torn artefact -> DIRTY/FIELD_FORMAT:NOT_A_COUNT:tus='abc'   want DIRTY/FIELD_FORMAT:NOT_A_COUNT:tus='abc'
+  ok  duplicate key with stale run id -> DIRTY/RUN_ID_MISMATCH:file=old-run   want DIRTY/RUN_ID_MISMATCH:file=old-run
+  ok  duplicated run id is not trusted -> INCOMPLETE/TIMEOUT   want INCOMPLETE/TIMEOUT
+  ok  garbage error id under torn artefact -> DIRTY/FIELD_FORMAT:NOT_A_COUNT:err.error.BOGUS='abc'   want DIRTY/FIELD_FORMAT:NOT_A_COUNT:err.error.BOGUS='abc'
+  ok  both reasons kept        -> ['NATIVE_ERROR', 'TIMEOUT']   want ['NATIVE_ERROR', 'TIMEOUT']
+  ok  all four reasons kept    -> ['NATIVE_FATAL', 'UVM_FATAL_EARLY_EXIT', 'NATIVE_ERROR', 'TIMEOUT']   want ['NATIVE_FATAL', 'UVM_FATAL_EARLY_EXIT', 'NATIVE_ERROR', 'TIMEOUT']
+  ok  timeout alone not a pass -> ('INCOMPLETE', 'TIMEOUT', ['TIMEOUT'])   want ('INCOMPLETE', 'TIMEOUT', ['TIMEOUT'])
+  ok  exit code in reasons     -> ['RUN_ID_MISMATCH:file=stale-run', 'NONZERO_EXIT']   want ['RUN_ID_MISMATCH:file=stale-run', 'NONZERO_EXIT']
+  ok  torn finding kept as reason -> ('INCOMPLETE', 'TIMEOUT', ['TIMEOUT', 'MISSING_FIELD:beats'])   want ('INCOMPLETE', 'TIMEOUT', ['TIMEOUT', 'MISSING_FIELD:beats'])
+  ok  firm beats torn in reasons -> ('DIRTY', 'RUN_ID_MISMATCH:file=old-run', ['RUN_ID_MISMATCH:file=old-run', 'TIMEOUT', 'MISSING_FIELD:tus'])   want ('DIRTY', 'RUN_ID_MISMATCH:file=old-run', ['RUN_ID_MISMATCH:file=old-run', 'TIMEOUT', 'MISSING_FIELD:tus'])
+  ok  duplicate key kept as reason -> ('DIRTY', 'RUN_ID_MISMATCH:file=old-run', ['RUN_ID_MISMATCH:file=old-run', 'TIMEOUT', 'RESULT_DUPLICATE_KEY:tus'])   want ('DIRTY', 'RUN_ID_MISMATCH:file=old-run', ['RUN_ID_MISMATCH:file=old-run', 'TIMEOUT', 'RESULT_DUPLICATE_KEY:tus'])
+  ok  merge unions bins      -> hit=2 pct=8.0  want hit=2
+  ok  'illegal bin 99 refused' -> hit=3/3 pct=100.0 problems=["out_rail: bin identifier(s) ['99'] are not defined by this group (3 bins)"]
+  ok  'illegal counts refused' -> neg=True text=True parse=3/3
+  ok  'truncated group caught' -> ["shape: 23 declared bin(s) missing from the report, e.g. ['0_2', '0_3', '0_4', '1_0', '1_1']"]
+  ok  'merge inputs come from the case list' -> merged=['auc_tu.ucdb', 'multi_tu_4.ucdb'] ignored=['a5_probe.ucdb'] short=["no UCDB for case(s): ['multi_tu_4.ucdb']"]
+
+selftest: PASS (74/74)
